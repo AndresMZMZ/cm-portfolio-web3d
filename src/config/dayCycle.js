@@ -11,6 +11,9 @@ export const DAY_CYCLE = {
   fixedSpeed: 8, // Qué tan rápido avanza el reloj hasta esa hora (8 = ocho veces la rapidez normal)
 
   moonColor: "#9db8ff", // Color de la luz lunar
+  // El faro se enciende cuando 'night' sube de 0.1 a 0.5 y se apaga cuando baja por ese mismo rango.
+  // Sube el segundo valor para que se encienda más tarde; baja el primero para que se encienda antes.
+  lampFade: [0.1, 0.5],
 
   // Hora del ciclo de 0 a 1. El primero debe ser t: 0 y los siguientes van en orden creciente.
   // Para alargar la noche, separa más los fotogramas de t: 0.64 y t: 0.88; para acortarla, júntalos.
@@ -22,6 +25,7 @@ export const DAY_CYCLE = {
       sunColor: "#ffb877", sunIntensity: 2.2, moonIntensity: 0,
       hemiSky: "#ffe2c2", hemiGround: "#2a5578", hemiIntensity: 1.3,
       night: 0,
+      seaSky: "#bfe0ff", seaLight: 1,
     },
     {
       t: 0.25, // Mediodía
@@ -29,6 +33,7 @@ export const DAY_CYCLE = {
       sunColor: "#fff4e0", sunIntensity: 2.6, moonIntensity: 0,
       hemiSky: "#cfe6ff", hemiGround: "#2a5578", hemiIntensity: 1.4,
       night: 0,
+      seaSky: "#cfe8ff", seaLight: 1,
     },
     {
       t: 0.5, // Atardecer
@@ -36,6 +41,7 @@ export const DAY_CYCLE = {
       sunColor: "#ff9a55", sunIntensity: 1.8, moonIntensity: 0,
       hemiSky: "#ffc89a", hemiGround: "#2a4a6e", hemiIntensity: 1.1,
       night: 0.1,
+      seaSky: "#f0b58a", seaLight: 0.9,
     },
     {
       t: 0.56, // El sol toca el horizonte
@@ -43,6 +49,7 @@ export const DAY_CYCLE = {
       sunColor: "#ff7a3d", sunIntensity: 0, moonIntensity: 0.3,
       hemiSky: "#8a6a8f", hemiGround: "#1c3552", hemiIntensity: 0.8,
       night: 0.5,
+      seaSky: "#6a5a80", seaLight: 0.5,
     },
     {
       t: 0.64, // Empieza la noche
@@ -50,6 +57,7 @@ export const DAY_CYCLE = {
       sunColor: "#ff7a3d", sunIntensity: 0, moonIntensity: 0.9,
       hemiSky: "#27407a", hemiGround: "#0b1b30", hemiIntensity: 0.55,
       night: 1,
+      seaSky: "#16264a", seaLight: 0.12,
     },
     {
       t: 0.88, // Termina la noche profunda
@@ -57,6 +65,7 @@ export const DAY_CYCLE = {
       sunColor: "#ff7a3d", sunIntensity: 0, moonIntensity: 0.9,
       hemiSky: "#27407a", hemiGround: "#0b1b30", hemiIntensity: 0.55,
       night: 1,
+      seaSky: "#16264a", seaLight: 0.12,
     },
     {
       t: 0.95, // Alba
@@ -64,6 +73,7 @@ export const DAY_CYCLE = {
       sunColor: "#ff9a55", sunIntensity: 0, moonIntensity: 0.3,
       hemiSky: "#8a7a9a", hemiGround: "#1c3552", hemiIntensity: 0.8,
       night: 0.4,
+      seaSky: "#5a5878", seaLight: 0.4,
     },
   ],
 };

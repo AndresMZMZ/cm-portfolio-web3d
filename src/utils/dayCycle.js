@@ -6,8 +6,9 @@ import * as THREE from "three";
 const NUMBER_FIELDS = [
   "sunElevation", "turbidity", "rayleigh", "sunIntensity",
   "moonIntensity", "hemiIntensity", "night",
+  "seaLight",
 ];
-const COLOR_FIELDS = ["sunColor", "hemiSky", "hemiGround"];
+const COLOR_FIELDS = ["sunColor", "hemiSky", "hemiGround", "seaSky"];
 
 // Los colores hexadecimales se convierten a THREE.Color una sola vez, al cargar el módulo.
 const FRAMES = DAY_CYCLE.keyframes.map((key) => {
@@ -22,6 +23,7 @@ export function createDayState() {
   const state = {};
   NUMBER_FIELDS.forEach((field) => (state[field] = 0));
   COLOR_FIELDS.forEach((field) => (state[field] = new THREE.Color()));
+  state.lamp = 0;// que tan encendido está el faro, de 0 (apagado) a 1 encendido; se deriva de 'night'
   return state;
 }
 
@@ -46,5 +48,6 @@ export function getDayState(time, out = createDayState()) {
   COLOR_FIELDS.forEach((field) => {
     out[field].lerpColors(from[field], to[field], blend);
   });
+   out.lamp = THREE.MathUtils.smoothstep(out.night, DAY_CYCLE.lampFade[0], DAY_CYCLE.lampFade[1]);
   return out;
 }
