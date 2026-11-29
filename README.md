@@ -24,14 +24,14 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 ## 📑 Tabla de Contenidos
 
 - [Funcionalidades](#-funcionalidades)
-- [Tecnologías](#-tecnologías)
+- [Tecnologías](#tecnologias)
 - [Requisitos](#-requisitos)
 - [Instalación y ejecución local](#-instalación-y-ejecución-local)
 - [Controles](#-controles)
 - [Cámara de depuración](#-cámara-de-depuración)
-- [Pruebas de clima](#-pruebas-de-clima)
+- [Pruebas de clima](#pruebas-de-clima)
 - [Comandos](#-comandos)
-- [Estructura del proyecto](#estructura-del-proyecto--sprint-3)
+- [Estructura del proyecto](#estructura-del-proyecto-sprint-3)
 - [Estado del Proyecto](#-estado-del-proyecto)
 - [Créditos y Licencias](#-créditos-y-licencias)
 - [Autor](#-autor)
@@ -52,6 +52,8 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
+
+<a id="tecnologias"></a>
 
 ## 🛠️ Tecnologías
 
@@ -110,6 +112,8 @@ Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la esce
 http://localhost:5173/?debug
 ```
 
+<a id="pruebas-de-clima"></a>
+
 ### 🌦️ Pruebas de clima
 
 El clima se activa desde **Antes de zarpar → Ambiente → Clima**. Si el sistema operativo tiene activada la opción de reducir movimiento, el interruptor empieza desactivado.
@@ -130,6 +134,8 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 | 🏗️ `npm run build`   | Genera la versión de producción en `dist/`. |
 | 🟢 `npm run dev`     | Inicia el servidor de desarrollo.           |
 | 🚀 `npm run preview` | Sirve localmente la versión de producción.  |
+
+<a id="estructura-del-proyecto-sprint-3"></a>
 
 ## 📂 Estructura del proyecto — Sprint 3
 

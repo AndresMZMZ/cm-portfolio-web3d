@@ -31,6 +31,7 @@ import SettingsPanel from "@/components/ui/SettingsPanel";
 import { CAMERA } from "@/config/camera";
 import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
+import { WEATHER } from "@/config/weather";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
 import { useModeKeys } from "@/hooks/useModeKeys";
@@ -106,7 +107,9 @@ function App() {
         <Atmosphere />{" "}
         <NightStars /> {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
         <Moon /> {/* Luna visible opuesta al sol (HU20) */}
-        <Rain /> {/* Gotas de lluvia dentro de una celda de tormenta (HU20) */}
+        {WEATHER.rain.layers.map((layer) => (
+          <Rain key={layer.seed} layer={layer} />
+        ))}
         <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
         <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
         <Lightning /> {/* Rayos, destello ambiental y anillos de impacto (HU20) */}

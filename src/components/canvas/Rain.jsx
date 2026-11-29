@@ -9,6 +9,7 @@ import * as THREE from "three";
 // La posición de cada gota se calcula en el shader a partir del tiempo; la lluvia se repite en el mundo (no se mueve con el barco).
 // Nombres en inglés: Rain (lluvia), drop (gota), fall (caída), density (densidad).
 const VERT = /* glsl */ `
+  #define CELL_COUNT ${WEATHER.storms.length}
   uniform float uTime;
   uniform vec3 uCenter;      // Posición del barco
   uniform vec2 uSize;        // Ancho (x) y alto (y) del volumen de lluvia
@@ -16,14 +17,30 @@ const VERT = /* glsl */ `
   uniform float uSpeed;      // Rapidez de caída
   uniform float uLength;     // Largo de cada gota
   uniform vec2 uSlant;       // Inclinación por el viento
-  uniform float uIntensity;  // Intensidad de tormenta: más intensidad, más gotas visibles
+  uniform vec4 uCells[CELL_COUNT]; // Zonas de tormenta: x, z, radio y actividad (0 a 1)
+  uniform float uEdge;       // Fracción del radio donde empieza el borde suave de la zona
   attribute float aEnd;      // 0 = extremo de arriba, 1 = extremo de abajo
   attribute vec2 aVar;       // x: variación de rapidez y brillo, y: umbral de densidad
   varying float vAlpha;
 
+  // Intensidad de lluvia (0 a 1) en el punto p del mundo: la mayor de todas las zonas
+  float zoneIntensity(vec2 p) {
+    float best = 0.0;
+    for (int i = 0; i < CELL_COUNT; i++) {
+      vec4 cell = uCells[i];
+      float d = distance(p, cell.xy);
+      float inside = 1.0 - smoothstep(cell.z * (1.0 - uEdge), cell.z, d);
+      best = max(best, inside * cell.w);
+    }
+    return best;
+  }
+
   void main() {
-    // Esta gota solo se dibuja si la intensidad supera su umbral: la lluvia aparece y se va de forma gradual
-    if (aVar.y > uIntensity) {
+    // El volumen se repite en el mundo alrededor del barco: las gotas quedan fijas mientras navegas
+    vec2 rel = mod(position.xz * uSize.x - uCenter.xz + 0.5 * uSize.x, uSize.x) - 0.5 * uSize.x;
+    // Esta gota solo se dibuja si el punto donde cae está dentro de una zona: la lluvia termina en el borde de la zona, no en el barco
+    float zone = zoneIntensity(uCenter.xz + rel);
+    if (aVar.y > zone) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       vAlpha = 0.0;
       return;
@@ -31,8 +48,6 @@ const VERT = /* glsl */ `
     float speed = uSpeed * (0.8 + 0.4 * aVar.x);
     float fall = fract(position.y - uTime * speed / uSize.y);
     float h = max(fall * uSize.y - aEnd * uLength, 0.0);
-    // El volumen se repite en el mundo alrededor del barco: las gotas quedan fijas mientras navegas
-    vec2 rel = mod(position.xz * uSize.x - uCenter.xz + 0.5 * uSize.x, uSize.x) - 0.5 * uSize.x;
     vec2 xz = uCenter.xz + rel - uSlant * h;
     gl_Position = projectionMatrix * viewMatrix * vec4(xz.x, uSeaY + h, xz.y, 1.0);
     // Los bordes del volumen se desvanecen y cada gota tiene su propio brillo (no uniforme)
@@ -52,14 +67,16 @@ const FRAG = /* glsl */ `
   }
 `;
 
-export default function Rain() {
-  const { count, width, height, speed, length, slant, color, opacity } = WEATHER.rain;
+// layer (capa): una de WEATHER.rain.layers; App monta una Rain por capa.
+export default function Rain({ layer }) {
+  const { color, slant } = WEATHER.rain;
+  const { width, height, count, speed, length, opacity, seed } = layer;
 
   const geometry = useMemo(() => {
     const positions = new Float32Array(count * 2 * 3);
     const ends = new Float32Array(count * 2);
     const variation = new Float32Array(count * 2 * 2);
-    THREE.MathUtils.seededRandom(11); // Semilla fija: la lluvia siempre tiene la misma distribución
+    THREE.MathUtils.seededRandom(seed); // Semilla de la capa: cada capa tiene su propia distribución
     for (let i = 0; i < count; i++) {
       const x = THREE.MathUtils.seededRandom();
       const y = THREE.MathUtils.seededRandom();
@@ -78,7 +95,7 @@ export default function Rain() {
     g.setAttribute("aEnd", new THREE.BufferAttribute(ends, 1));
     g.setAttribute("aVar", new THREE.BufferAttribute(variation, 2));
     return g;
-  }, [count]);
+  }, [count, seed]);
 
   const material = useMemo(() => {
     const windSlant = new THREE.Vector2(...WEATHER.wind.direction).normalize().multiplyScalar(slant);
@@ -91,7 +108,13 @@ export default function Rain() {
         uSpeed: { value: speed },
         uLength: { value: length },
         uSlant: { value: windSlant },
-        uIntensity: { value: 0 },
+        uCells: {
+          value: Array.from(
+            { length: WEATHER.storms.length },
+            () => new THREE.Vector4(),
+          ),
+        },
+        uEdge: { value: WEATHER.edgeSoftness },
         uColor: { value: new THREE.Color(color) },
         uOpacity: { value: opacity },
       },
@@ -121,13 +144,18 @@ export default function Rain() {
 
   // oxlint-disable react/immutability -- La lluvia usa un objeto y uniforms Three.js mutables por frame.
   useFrame(({ clock }) => {
-    const intensity = worldState.storm;
-    rain.visible = intensity > 0.01; // Sin tormenta no se dibuja nada
-    if (!rain.visible) return;
+    // El shader recibe las zonas de este frame y solo se dibuja si alguna está activa
+    const { cells } = worldState;
     const uniforms = material.uniforms;
+    let anyActive = false;
+    for (let i = 0; i < cells.length; i++) {
+      uniforms.uCells.value[i].set(cells[i].x, cells[i].z, cells[i].radius, cells[i].active);
+      if (cells[i].active > 0.01) anyActive = true;
+    }
+    rain.visible = anyActive; // Sin ninguna zona activa no se dibuja nada
+    if (!anyActive) return;
     uniforms.uTime.value = clock.elapsedTime;
     uniforms.uCenter.value.copy(worldState.shipPosition);
-    uniforms.uIntensity.value = intensity;
   });
   // oxlint-enable react/immutability
 

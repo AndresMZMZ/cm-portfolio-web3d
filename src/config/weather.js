@@ -5,13 +5,20 @@ export const WEATHER = {
   // Para probar: pon un número de 0 a 1 y habrá tormenta de esa intensidad en cualquier parte. null = comportamiento normal.
   forceIntensity: null,
 
+  // Qué tan suave es el borde de cada zona: fracción del radio donde la lluvia pasa de 100 % a 0 %.
+  // 0.15 = el último 15 % del radio es el borde. Baja el valor para un borde más marcado.
+  edgeSoftness: 0.15,
+
   // Cada celda es una zona circular de tormenta que se mueve despacio y se activa y desactiva con el tiempo.
   // center: [x, z] del centro; radius: radio; wander: cuánto se desplaza en círculo (unidades);
   // wanderPeriod: segundos por vuelta; period: segundos por ciclo de actividad; phase: desfase (cambia cuándo llueve).
-  storms: [
-    { center: [-600, 450], radius: 500, wander: 150, wanderPeriod: 200, period: 180, phase: Math.PI / 2 },
-    { center: [450, -350], radius: 550, wander: 200, wanderPeriod: 260, period: 210, phase: Math.PI / 2 + 2.1 },
-    { center: [-1500, -600], radius: 650, wander: 250, wanderPeriod: 300, period: 240, phase: Math.PI / 2 + 4.2 },
+storms: [
+    // x negativo, z positivo: la zona que ya existía, ahora con su radio ajustado para que el barco inicie sin lluvia
+    { name: "Zona 1", center: [-600, 450], radius: 600, wander: 150, wanderPeriod: 200, period: 180, phase: Math.PI / 2 },
+    // x positivo, z positivo
+    { name: "Zona 2", center: [2200, 1800], radius: 1000, wander: 200, wanderPeriod: 260, period: 210, phase: Math.PI / 2 + 2.1 },
+    // x negativo, z negativo
+    { name: "Zona 3", center: [-2000, -2600], radius: 1100, wander: 250, wanderPeriod: 300, period: 240, phase: Math.PI / 2 + 4.2 },
   ],
 
   rain: {
@@ -23,11 +30,18 @@ export const WEATHER = {
     slant: 0.12, // Inclinación por el viento (desplazamiento horizontal por cada unidad de caída)
     color: "#dfeaff",
     opacity: 0.45,
+    // Capas de lluvia: una cercana y densa y otra lejana, más ancha y tenue, para ver llover a lo lejos en la zona.
+    // width: ancho del volumen alrededor del barco; height: altura de caída; count: gotas; speed: rapidez de caída;
+    // length: largo de la gota; opacity: opacidad; seed: semilla (que las capas no repitan el mismo patrón).
+    layers: [
+      { width: 400, height: 140, count: 5000, speed: 120, length: 7, opacity: 0.45, seed: 11 },
+      { width: 2400, height: 160, count: 9000, speed: 150, length: 28, opacity: 0.22, seed: 29 },
+    ],
   },
 
   splashes: {
-    count: 90, // Salpicaduras simultáneas como máximo
-    radius: 110, // Zona alrededor del barco donde caen
+    count: 160, // Salpicaduras simultáneas como máximo
+    radius: 190, // Zona alrededor del barco donde caen (dentro de una zona de tormenta)
     life: 0.6, // Segundos que dura cada salpicadura
     maxScale: 4, // Tamaño final de la onda
     color: "#e6f1ff",

@@ -1,5 +1,6 @@
 import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
+import { getStormIntensityAt } from "@/utils/storm";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
@@ -39,8 +40,13 @@ export default function RainSplashes() {
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    const intensity = worldState.storm;
-    mesh.visible = intensity > 0.01;
+    // Se dibuja solo si alguna zona de tormenta está activa
+    const { cells } = worldState;
+    let anyActive = false;
+    for (let i = 0; i < cells.length; i++) {
+      if (cells[i].active > 0.01) anyActive = true;
+    }
+    mesh.visible = anyActive;
     if (!mesh.visible) return;
 
     const { shipPosition } = worldState;
@@ -49,13 +55,17 @@ export default function RainSplashes() {
 
     for (let i = 0; i < count; i++) {
       let age = data.age[i] + dt;
-      if (age >= life && Math.random() < intensity * dt * 20) {
-        // Nace una nueva salpicadura en un punto al azar alrededor del barco
+      if (age >= life && Math.random() < dt * 20) {
+        // Se muestrea un punto cercano y solo nace una salpicadura dentro de una zona activa.
         const angle = Math.random() * Math.PI * 2;
         const distance = Math.sqrt(Math.random()) * radius;
-        data.x[i] = shipPosition.x + Math.cos(angle) * distance;
-        data.z[i] = shipPosition.z + Math.sin(angle) * distance;
-        age = 0;
+        const x = shipPosition.x + Math.cos(angle) * distance;
+        const z = shipPosition.z + Math.sin(angle) * distance;
+        if (Math.random() < getStormIntensityAt(cells, x, z)) {
+          data.x[i] = x;
+          data.z[i] = z;
+          age = 0;
+        }
       }
       data.age[i] = age;
 
