@@ -3,7 +3,7 @@
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-Fast-purple?logo=vite)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-3D-black?logo=three.js)](https://threejs.org/)
-[![Status](https://img.shields.io/badge/Status-Sprint%202-yellow)]()
+[![Status](https://img.shields.io/badge/Status-Sprint%203-brightgreen)]()
 
 Portafolio web personal desarrollado con React y Three.js. El visitante navega por un océano en un barco y, al acercarse a islas específicas, puede abrir un panel con información que aporta al portafolio personal del autor.
 
@@ -31,7 +31,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - [Cámara de depuración](#-cámara-de-depuración)
 - [Pruebas de clima](#-pruebas-de-clima)
 - [Comandos](#-comandos)
-- [Estructura del proyecto](#-estructura-del-proyecto--sprint-1)
+- [Estructura del proyecto](#estructura-del-proyecto--sprint-3)
 - [Estado del Proyecto](#-estado-del-proyecto)
 - [Créditos y Licencias](#-créditos-y-licencias)
 - [Autor](#-autor)
@@ -92,9 +92,9 @@ npm run dev
 | Enter o F                  | Abrir el panel cuando el barco está cerca de una isla           |
 | Q / E                      | Seleccionar los cañones de babor (izquierda) o estribor (derecha) |
 | R                          | Seleccionar los cañones de popa                               |
-| W / S                      | Ajustar elevación y alcance estimado de los cañones              |
+| W / S                      | Subir o bajar la mira (ajusta la elevación y el alcance estimado) |
 | A / D                      | Girar la mira de los cañones                                    |
-| Arrastrar botón derecho    | Ajustar la mira y el alcance con el movimiento vertical del mouse |
+| Arrastrar botón derecho    | Ajustar la elevación de la mira con el movimiento vertical del mouse |
 | Arrastrar botón izquierdo  | Orbitar la cámara alrededor del barco                            |
 | Rueda del mouse            | Acercar o alejar la cámara                                       |
 | Espacio                    | Disparar una salva escalonada (con tiempo de recarga)           |
@@ -131,7 +131,7 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 | 🟢 `npm run dev`     | Inicia el servidor de desarrollo.           |
 | 🚀 `npm run preview` | Sirve localmente la versión de producción.  |
 
-## 📂 Estructura del proyecto — Sprint 2
+## 📂 Estructura del proyecto — Sprint 3
 
 <details>
 <summary>Ver estructura de carpetas</summary>
@@ -164,6 +164,7 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ AimReticle.jsx      # Trayectoria y anillos de alcance
 │   │   │   ├── ◈ Bullets.jsx         # Balas y marcas X de impacto
 │   │   │   ├── ◈ CombatControls.jsx  # Apuntado y salvas de cañones
+│   │   │   ├── ◈ DevRenderInfo.jsx   # Estadísticas de renderizado en depuración
 │   │   │   ├── ◈ FollowCamera.jsx    # Cámara que sigue al barco
 │   │   │   ├── ◈ Island.jsx          # Modelo de la isla del faro
 │   │   │   ├── ◈ IslandColliders.jsx # Colisionadores de las islas
@@ -218,6 +219,7 @@ cm-portfolio-web3d/
 │   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo y del clima
 │   ├── 📁 utils/                     # Funciones de utilidad
 │   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
+│   │   ├── ⌨ ballistics.js           # Cálculo de trayectorias balísticas
 │   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
@@ -245,8 +247,6 @@ cm-portfolio-web3d/
 
 Este proyecto se encuentra en desarrollo activo.
 
-Este proyecto se encuentra en desarrollo activo.
-
 | Sprint | Entregable                        | Estado |
 | :----: | --------------------------------- | :----: |
 |   1    | Escena 3D y navegación básica     |   ✅   |
@@ -259,7 +259,11 @@ Este proyecto se encuentra en desarrollo activo.
 |   2    | Colisiones con islas y límites del mundo (HU09) |   ✅   |
 |   2    | Cursor de estrella náutica (HU04) |   ✅   |
 |   2    | Isla de redes y hoja de vida (HU28) |   ✅   |
-|   2    | Ciclo de día y noche y clima dinámico (HU20) |   ✅   |
+|   3    | Ciclo de día y noche y clima dinámico (HU20) |   ✅   |
+|   3    | Guías de luces solo en depuración (HT07) |   ✅   |
+|   3    | Motor físico de balas y colisiones (HT06) |   ✅   |
+|   3    | Modo de combate naval, salvas y retícula táctica (HU13) |   ✅   |
+|   3    | Optimización y validación de rendimiento (HU30) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
