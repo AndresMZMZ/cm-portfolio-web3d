@@ -10,6 +10,7 @@ import IslandColliders from "@/components/canvas/IslandColliders";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
+import WindStreaks from "@/components/canvas/WindStreaks";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
 import Moon from "@/components/canvas/Moon";
 import NightStars from "@/components/canvas/NightStars";
@@ -106,6 +107,7 @@ function App() {
         <Moon /> {/* Luna visible opuesta al sol (HU20) */}
         <Rain /> {/* Gotas de lluvia dentro de una celda de tormenta (HU20) */}
         <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
+        <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}

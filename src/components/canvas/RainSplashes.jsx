@@ -9,6 +9,7 @@ import * as THREE from "three";
 // Salpicaduras de la lluvia (HU20): anillos que se expanden y se desvanecen sobre el agua cerca del barco.
 // Se reutiliza un grupo fijo de anillos (pool): cuando uno termina, vuelve a nacer en otro punto si hay tormenta.
 // Nombres en inglés: splashes (salpicaduras), age (edad), life (vida), progress (avance de la vida), tint (tono).
+export default function RainSplashes() {
   const { count, radius, life, maxScale, color } = WEATHER.splashes;
   const meshRef = useRef();
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura de la ola bajo cada anillo
@@ -62,7 +63,10 @@ import * as THREE from "three";
         tint.setScalar(0);
       } else {
         const progress = age / life;
-        const y = BULLET.seaLevel + sampleWave(data.x[i], data.z[i], time, wave.current).height + 0.2;
+        const y =
+          BULLET.seaLevel +
+          sampleWave(data.x[i], data.z[i], time, wave.current).height +
+          0.2;
         dummy.position.set(data.x[i], y, data.z[i]);
         dummy.scale.setScalar(THREE.MathUtils.lerp(0.4, maxScale, progress)); // El anillo se expande
         tint.setScalar((1 - progress) ** 1.5 * 0.7); // Con mezcla aditiva, menos brillo = más transparente
@@ -77,7 +81,13 @@ import * as THREE from "three";
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[null, null, count]} frustumCulled={false} renderOrder={1} visible={false}>
+    <instancedMesh
+      ref={meshRef}
+      args={[null, null, count]}
+      frustumCulled={false}
+      renderOrder={1}
+      visible={false}
+    >
       <ringGeometry args={[0.55, 1, 20]} />
       <meshBasicMaterial
         color={color}
