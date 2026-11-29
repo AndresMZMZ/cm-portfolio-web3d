@@ -1,6 +1,7 @@
 import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
 import { useWorldStore } from "@/store/useWorldStore";
+import { getStormIntensityAt } from "@/utils/storm";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
@@ -134,32 +135,37 @@ export default function Lightning() {
     }
 
     if (!state.active && now >= state.next) {
-      const { shipPosition } = worldState;
-      let angle;
-      let distance;
-
-      if (Math.random() < nearShipChance) {
-        angle = Math.random() * Math.PI * 2;
-        distance = Math.random() * nearShipRadius;
-      } else {
-        camera.getWorldDirection(forward);
-        angle =
-          Math.atan2(forward.z, forward.x) +
-          (Math.random() - 0.5) * 2.2;
-        distance = THREE.MathUtils.lerp(120, range, Math.random());
-      }
-
-      state.x = shipPosition.x + Math.cos(angle) * distance;
-      state.z = shipPosition.z + Math.sin(angle) * distance;
-      state.start = now;
-      state.active = true;
-
+      const { shipPosition, cells } = worldState;
       const safeMinInterval = Math.max(minInterval, 1);
       const safeMaxInterval = Math.max(maxInterval, safeMinInterval);
       state.next =
         now +
         safeMinInterval +
         Math.random() * (safeMaxInterval - safeMinInterval);
+
+      camera.getWorldDirection(forward);
+      const forwardAngle = Math.atan2(forward.z, forward.x);
+      let foundStrikePoint = false;
+      for (let attempt = 0; attempt < 64; attempt++) {
+        const nearShip = Math.random() < nearShipChance;
+        const angle = nearShip
+          ? Math.random() * Math.PI * 2
+          : forwardAngle + (Math.random() - 0.5) * 2.2;
+        const distance = nearShip
+          ? Math.random() * nearShipRadius
+          : THREE.MathUtils.lerp(120, range, Math.random());
+        const x = shipPosition.x + Math.cos(angle) * distance;
+        const z = shipPosition.z + Math.sin(angle) * distance;
+        if (getStormIntensityAt(cells, x, z) < minStorm) continue;
+        state.x = x;
+        state.z = z;
+        foundStrikePoint = true;
+        break;
+      }
+      if (!foundStrikePoint) return;
+
+      state.start = now;
+      state.active = true;
 
       writeBolt(
         geometry.attributes.position.array,

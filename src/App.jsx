@@ -5,6 +5,7 @@ import Atmosphere from "@/components/canvas/Atmosphere";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
 import FollowCamera from "@/components/canvas/FollowCamera";
 import Lightning from "@/components/canvas/Lightning";
+import StormDebug from "@/components/canvas/StormDebug";
 import WorldClock from "@/components/canvas/WorldClock";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
@@ -31,9 +32,11 @@ import SettingsPanel from "@/components/ui/SettingsPanel";
 import { CAMERA } from "@/config/camera";
 import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
+import { WEATHER } from "@/config/weather";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
 import { useModeKeys } from "@/hooks/useModeKeys";
+import { MODES, useGameStore } from "@/store/useGameStore";
 import { KeyboardControls, OrbitControls, Stats } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
@@ -70,6 +73,7 @@ function GameInputs() {
 
 function App() {
   const keyboardMap = useGameKeyboardMap(); // Carga la lista indexada de teclas (flechas, WASD, etc.)
+  const mode = useGameStore((state) => state.mode);
   const [island] = ISLANDS; // Extrae los datos de la primera isla (isla de proyectos) para renderizarla
   const networkIsland = ISLANDS.find((i) => i.id === "redes"); // Extrae los datos de la isla de redes y hoja de vida
 
@@ -102,11 +106,17 @@ function App() {
         
         {/*Permite leer el tiempo */}
         <WorldClock/>
+        {DEBUG_CAMERA &&
+          (mode === MODES.NAVIGATION || mode === MODES.COMBAT) && (
+            <StormDebug />
+          )}
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
         <Atmosphere />{" "}
         <NightStars /> {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
         <Moon /> {/* Luna visible opuesta al sol (HU20) */}
-        <Rain /> {/* Gotas de lluvia dentro de una celda de tormenta (HU20) */}
+        {WEATHER.rain.layers.map((layer) => (
+          <Rain key={layer.seed} layer={layer} />
+        ))}
         <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
         <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
         <Lightning /> {/* Rayos, destello ambiental y anillos de impacto (HU20) */}

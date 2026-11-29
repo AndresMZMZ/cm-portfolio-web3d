@@ -3,7 +3,7 @@ import { SUN_AZIMUTH } from "@/config/environment";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
 import { getDayState } from "@/utils/dayCycle";
-import { getStormIntensity } from "@/utils/storm";
+import { getStormIntensityAt, updateStormCells } from "@/utils/storm"
 import { worldState } from "@/utils/worldState";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef } from "react";
@@ -45,10 +45,14 @@ export default function WorldClock() {
     // Posición del barco y tormenta que le toca. Con el clima desactivado la tormenta vale 0.
     if (!shipRef.current) shipRef.current = scene.getObjectByName("ship") ?? null;
     if (shipRef.current) worldState.shipPosition.copy(shipRef.current.position);
+    // Zonas de tormenta de este frame; con el clima desactivado todas valen 0. La tormenta del barco sale de esas zonas.
     const { weatherEnabled } = useWorldStore.getState();
-    worldState.storm = weatherEnabled
-      ? getStormIntensity(worldState.shipPosition.x, worldState.shipPosition.z, state.clock.elapsedTime)
-      : 0;
+    updateStormCells(worldState.cells, state.clock.elapsedTime, weatherEnabled);
+    worldState.storm = getStormIntensityAt(
+      worldState.cells,
+      worldState.shipPosition.x,
+      worldState.shipPosition.z,
+    );
   });
 
   return null;
