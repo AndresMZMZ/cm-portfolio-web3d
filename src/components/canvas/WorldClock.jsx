@@ -15,14 +15,15 @@ export default function WorldClock() {
     const step = Math.min(delta, 0.1) / DAY_CYCLE.duration;
     const { cycleMode } = useWorldStore.getState();
 
-    if (cycleMode === "auto") {
-      const { mode } = useGameStore.getState();
-      if (mode !== MODES.INTRO && mode !== MODES.SETTINGS) {
-        worldState.time = (worldState.time + step) % 1;
-      }
+    const { mode } = useGameStore.getState();
+    const waiting = mode === MODES.INTRO || mode === MODES.SETTINGS; // Aún no empieza la navegación
+
+    if (cycleMode === "auto" && !waiting) {
+      worldState.time = (worldState.time + step) % 1;
     } else {
-      // Día o noche fijos: el reloj avanza (nunca retrocede) hasta la hora elegida y se queda ahí.
-      const target = DAY_CYCLE.fixedTimes[cycleMode];
+      // Día o noche fijos, o Automático antes de navegar: el reloj avanza (nunca retrocede) hasta la hora objetivo y se queda ahí.
+      // En Automático esa hora es la inicial (la mañana), así que al volver desde Noche recorre el alba hasta amanecer.
+      const target = cycleMode === "auto" ? DAY_CYCLE.startTime : DAY_CYCLE.fixedTimes[cycleMode];
       const remaining = (target - worldState.time + 1) % 1;
       const advance = step * DAY_CYCLE.fixedSpeed;
       worldState.time = remaining <= advance ? target : worldState.time + advance;

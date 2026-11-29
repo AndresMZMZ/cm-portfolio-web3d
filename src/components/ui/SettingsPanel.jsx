@@ -1,5 +1,6 @@
 import { CONTROLS } from "@/config/controls";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { useWorldStore } from "@/store/useWorldStore";
 import { useEffect, useRef } from "react";
 import "./SettingsPanel.css";
 
@@ -7,11 +8,23 @@ import "./SettingsPanel.css";
 // Permite elegir si el audio está activado y muestra las instrucciones de control.
 // Es HTML normal fuera del Canvas, igual que ProjectPanel (clase 6: HTML sobre el canvas).
 // audioEnabled (audio activado), ref (referencia).
+
+// Opciones del ciclo de día y noche (HU20). value (valor) debe coincidir con cycleMode de useWorldStore y con fixedTimes de config/dayCycle.js.
+// Nombres en inglés: CYCLE_OPTIONS (opciones del ciclo), label (etiqueta).
+const CYCLE_OPTIONS = [
+  { value: "auto", label: "Automático" },
+  { value: "day", label: "Día" },
+  { value: "night", label: "Noche" },
+];
+
 export default function SettingsPanel() {
   const mode = useGameStore((s) => s.mode);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const setAudioEnabled = useGameStore((s) => s.SET_AUDIO_ENABLED);
   const confirmSettings = useGameStore((s) => s.confirmSettings);
+
+  const cycleMode = useWorldStore((s) => s.cycleMode); // modo del ciclo elegido
+  const setCycleMode = useWorldStore((s) => s.setCycleMode);
 
   const ref = useRef(null);
   const open = mode === MODES.SETTINGS;
@@ -53,6 +66,25 @@ export default function SettingsPanel() {
               {audioEnabled ? "Activado" : "Desactivado"}
             </span>
           </button>
+        </div>
+
+        <h3>Ambiente</h3>
+        <div className="sp-row">
+          <span id="sp-cycle-label">Ciclo de día y noche</span>
+          {/* aria-pressed: los lectores de pantalla anuncian cuál opción está activa. */}
+          <div className="sp-segments" role="group" aria-labelledby="sp-cycle-label">
+            {CYCLE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={cycleMode === option.value}
+                className={`sp-segment ${cycleMode === option.value ? "sp-segment-on" : ""}`}
+                onClick={() => setCycleMode(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <h3>Controles</h3>

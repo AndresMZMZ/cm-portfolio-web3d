@@ -84,6 +84,36 @@
   transform: translateX(2px);
 }
 
+/* Selector de tres opciones del ciclo de día y noche (HU20) */
+.sp-segments {
+  display: inline-flex;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.sp-segment {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sp-segment-on {
+  background: rgba(56, 189, 248, 0.25);
+  color: #ffffff;
+}
+
+.sp-segment:focus-visible {
+  outline: 2px solid #f3f4f6;
+  outline-offset: -2px;
+}
+
 .sp-switch:focus-visible,
 .sp-start:focus-visible {
   outline: 2px solid #f3f4f6;
@@ -175,6 +205,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-switch,
   .sp-switch-knob,
+  .sp-segment,
   .sp-start {
     transition: none;
   }
