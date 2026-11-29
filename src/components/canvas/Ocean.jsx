@@ -2,6 +2,7 @@ import { createOceanDiscGeometry } from "@/utils/oceanGeometry";
 import { wavesToGlsl } from "@/utils/waves";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useEffect } from "react";
+import { worldState } from "@/utils/worldState";
 import * as THREE from "three";
 
 //  CONFIGURACIÓN DEL ENTORNO DEL OCÉANO:
@@ -159,7 +160,7 @@ export default function Ocean() {
            float fres = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.0);
            totalEmissiveRadiance += uSky * fres * uFresnel;  // Reflejo del color celeste del cielo
            totalEmissiveRadiance += diffuseColor.rgb * uGlow; // Luz interna simulada del agua
-           totalEmissiveRadiance += vec3(foam) * 0.3;         // Brillo sutil para destacar la espuma`,
+           totalEmissiveRadiance += vec3(foam) * uGlow;       // Brillo sutil de la espuma; baja de noche junto con el brillo del agua`,
         );
       
       // Guarda la referencia del shader compilado para actualizarlo dinámicamente
@@ -174,7 +175,13 @@ export default function Ocean() {
   // useFrame únicamente se encarga de enviar el contador de tiempo global para la animación.
   useFrame(({ clock }) => {
     const shader = shaderRef.current;
-    if (shader) shader.uniforms.uTime.value = clock.elapsedTime;
+    if (shader) {
+      shader.uniforms.uTime.value = clock.elapsedTime;
+      // El reflejo del cielo y el brillo propio del agua siguen la hora del ciclo (HU20).
+      const { day } = worldState;
+      shader.uniforms.uSky.value.copy(day.seaSky);
+      shader.uniforms.uGlow.value = SEA.glow * day.seaLight;
+    }
   });
 
   const geometry = useMemo(

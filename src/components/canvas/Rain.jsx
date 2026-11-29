@@ -1,0 +1,135 @@
+import { BULLET } from "@/config/bullets";
+import { WEATHER } from "@/config/weather";
+import { worldState } from "@/utils/worldState";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import * as THREE from "three";
+
+// Lluvia (HU20): gotas como segmentos de línea que caen en un volumen alrededor del barco.
+// La posición de cada gota se calcula en el shader a partir del tiempo; la lluvia se repite en el mundo (no se mueve con el barco).
+// Nombres en inglés: Rain (lluvia), drop (gota), fall (caída), density (densidad).
+const VERT = /* glsl */ `
+  uniform float uTime;
+  uniform vec3 uCenter;      // Posición del barco
+  uniform vec2 uSize;        // Ancho (x) y alto (y) del volumen de lluvia
+  uniform float uSeaY;       // Altura del mar
+  uniform float uSpeed;      // Rapidez de caída
+  uniform float uLength;     // Largo de cada gota
+  uniform vec2 uSlant;       // Inclinación por el viento
+  uniform float uIntensity;  // Intensidad de tormenta: más intensidad, más gotas visibles
+  attribute float aEnd;      // 0 = extremo de arriba, 1 = extremo de abajo
+  attribute vec2 aVar;       // x: variación de rapidez y brillo, y: umbral de densidad
+  varying float vAlpha;
+
+  void main() {
+    // Esta gota solo se dibuja si la intensidad supera su umbral: la lluvia aparece y se va de forma gradual
+    if (aVar.y > uIntensity) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      vAlpha = 0.0;
+      return;
+    }
+    float speed = uSpeed * (0.8 + 0.4 * aVar.x);
+    float fall = fract(position.y - uTime * speed / uSize.y);
+    float h = max(fall * uSize.y - aEnd * uLength, 0.0);
+    // El volumen se repite en el mundo alrededor del barco: las gotas quedan fijas mientras navegas
+    vec2 rel = mod(position.xz * uSize.x - uCenter.xz + 0.5 * uSize.x, uSize.x) - 0.5 * uSize.x;
+    vec2 xz = uCenter.xz + rel - uSlant * h;
+    gl_Position = projectionMatrix * viewMatrix * vec4(xz.x, uSeaY + h, xz.y, 1.0);
+    // Los bordes del volumen se desvanecen y cada gota tiene su propio brillo (no uniforme)
+    float r = length(rel) / (0.5 * uSize.x);
+    vAlpha = (1.0 - smoothstep(0.6, 1.0, r)) * (0.4 + 0.6 * aVar.x);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vAlpha;
+
+  void main() {
+    gl_FragColor = vec4(uColor, vAlpha * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+export default function Rain() {
+  const { count, width, height, speed, length, slant, color, opacity } = WEATHER.rain;
+
+  const geometry = useMemo(() => {
+    const positions = new Float32Array(count * 2 * 3);
+    const ends = new Float32Array(count * 2);
+    const variation = new Float32Array(count * 2 * 2);
+    THREE.MathUtils.seededRandom(11); // Semilla fija: la lluvia siempre tiene la misma distribución
+    for (let i = 0; i < count; i++) {
+      const x = THREE.MathUtils.seededRandom();
+      const y = THREE.MathUtils.seededRandom();
+      const z = THREE.MathUtils.seededRandom();
+      const vary = THREE.MathUtils.seededRandom();
+      const threshold = THREE.MathUtils.seededRandom();
+      for (let end = 0; end < 2; end++) {
+        const vertex = i * 2 + end; // Cada gota tiene dos vértices con los mismos datos
+        positions.set([x, y, z], vertex * 3);
+        ends[vertex] = end;
+        variation.set([vary, threshold], vertex * 2);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    g.setAttribute("aEnd", new THREE.BufferAttribute(ends, 1));
+    g.setAttribute("aVar", new THREE.BufferAttribute(variation, 2));
+    return g;
+  }, [count]);
+
+  const material = useMemo(() => {
+    const windSlant = new THREE.Vector2(...WEATHER.wind.direction).normalize().multiplyScalar(slant);
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uCenter: { value: new THREE.Vector3() },
+        uSize: { value: new THREE.Vector2(width, height) },
+        uSeaY: { value: BULLET.seaLevel },
+        uSpeed: { value: speed },
+        uLength: { value: length },
+        uSlant: { value: windSlant },
+        uIntensity: { value: 0 },
+        uColor: { value: new THREE.Color(color) },
+        uOpacity: { value: opacity },
+      },
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    });
+  }, [width, height, speed, length, slant, color, opacity]);
+
+  const rain = useMemo(() => {
+    const lines = new THREE.LineSegments(geometry, material);
+    lines.frustumCulled = false; // Sus posiciones se calculan en el shader
+    lines.renderOrder = 2; // Se dibuja después del mar (que es transparente)
+    lines.visible = false;
+    return lines;
+  }, [geometry, material]);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+
+  // oxlint-disable react/immutability -- La lluvia usa un objeto y uniforms Three.js mutables por frame.
+  useFrame(({ clock }) => {
+    const intensity = worldState.storm;
+    rain.visible = intensity > 0.01; // Sin tormenta no se dibuja nada
+    if (!rain.visible) return;
+    const uniforms = material.uniforms;
+    uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uCenter.value.copy(worldState.shipPosition);
+    uniforms.uIntensity.value = intensity;
+  });
+  // oxlint-enable react/immutability
+
+  return <primitive object={rain} />;
+}
