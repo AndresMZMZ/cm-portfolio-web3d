@@ -28,6 +28,8 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - [Requisitos](#-requisitos)
 - [Instalación y ejecución local](#-instalación-y-ejecución-local)
 - [Controles](#-controles)
+- [Cámara de depuración](#-cámara-de-depuración)
+- [Pruebas de clima](#-pruebas-de-clima)
 - [Comandos](#-comandos)
 - [Estructura del proyecto](#-estructura-del-proyecto--sprint-1)
 - [Estado del Proyecto](#-estado-del-proyecto)
@@ -44,7 +46,8 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Panel con información del perfil y los proyectos.
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
 - Vaivén del barco con el oleaje, calculado con las mismas funciones de ola del océano.
-- Panel de configuración inicial con interruptor de audio e instrucciones de control.
+- Ciclo de día y noche configurable y clima localizado con lluvia, salpicaduras, viento y rayos.
+- Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
 - Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, Facebook) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
@@ -101,11 +104,23 @@ npm run dev
 
 ### 🐛 Cámara de depuración
 
-Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la escena con controles de cámara:
+Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la escena con cámara libre y controles de cámara:
 
 ```text
 http://localhost:5173/?debug
 ```
+
+### 🌦️ Pruebas de clima
+
+El clima se activa desde **Antes de zarpar → Ambiente → Clima**. Si el sistema operativo tiene activada la opción de reducir movimiento, el interruptor empieza desactivado.
+
+Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
+
+1. En `src/config/weather.js`, cambia temporalmente `forceIntensity: null` por `forceIntensity: 1`.
+2. Ejecuta `npm run dev`, abre `http://localhost:5173/?debug` y activa **Clima** en el panel de configuración.
+3. Restaura `forceIntensity: null` después de la prueba para volver a las zonas de tormenta naturales.
+
+También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una celda de tormenta. No hay atajos de teclado para forzar los efectos.
 
 ## 💻 Comandos
 
@@ -156,9 +171,16 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ IslandSigns.jsx     # Carteles clicables de la isla de redes
 │   │   │   ├── ◈ IslandTitle.jsx     # Título 3D de la isla
 │   │   │   ├── ◈ LighthouseBeam.jsx  # Haz giratorio del faro
+│   │   │   ├── ◈ Lightning.jsx       # Rayos, destellos ambientales y marcas en el agua
+│   │   │   ├── ◈ Moon.jsx            # Luna y luz nocturna
+│   │   │   ├── ◈ NightStars.jsx      # Estrellas que aparecen de noche
 │   │   │   ├── ◈ Ocean.jsx           # Océano animado
+│   │   │   ├── ◈ Rain.jsx            # Gotas de lluvia
+│   │   │   ├── ◈ RainSplashes.jsx    # Salpicaduras sobre el agua
 │   │   │   ├── ◈ SalvoController.jsx # Ejecución escalonada de las salvas
 │   │   │   ├── ◈ Ship.jsx            # Movimiento y colisiones del barco
+│   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
+│   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
 │   │   │   └── ◈ WorldBounds.jsx     # Muros y sensores del límite del mundo
 │   │   └── 📁 ui/                    # Interfaz HTML y estilos
 │   │       ├── ◈ BoundaryWarning.jsx # Aviso al acercarse al borde del mundo
@@ -171,17 +193,19 @@ cm-portfolio-web3d/
 │   │       ├── ◈ ProjectPanel.jsx    # Panel de proyectos y trayectoria
 │   │       ├── ◈ ResumePanel.jsx     # Panel de estudios, gustos y redes
 │   │       ├── ▤ SettingsPanel.css   # Estilos del panel de configuración
-│   │       └── ◈ SettingsPanel.jsx   # Audio e instrucciones de control
+│   │       └── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
 │   ├── 📁 config/                    # Parámetros ajustables de la escena
 │   │   ├── ⌨ bullets.js              # Física, mira y dispersión del disparo
 │   │   ├── ⌨ camera.js               # Configuración de la cámara
 │   │   ├── ⌨ cannons.js              # Distribución de las baterías del barco
 │   │   ├── ⌨ controls.js             # Controles mostrados en el panel de configuración
+│   │   ├── ⌨ dayCycle.js             # Horas y paletas del ciclo de día y noche
 │   │   ├── ⌨ environment.js          # Luz y posición del sol
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco
+│   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
 │   │   └── ⌨ world.js                # Límites del mundo
 │   ├── 📁 data/                      # Datos y contenido
@@ -190,13 +214,17 @@ cm-portfolio-web3d/
 │   │   └── ⟲ useModeKeys.js          # Acciones de teclado y cambios de modo
 │   ├── 📁 store/                     # Estado global (Zustand)
 │   │   ├── ⊞ useBulletStore.js       # Balas, impactos, mira y salvas pendientes
-│   │   └── ⊞ useGameStore.js         # Estado de navegación e interfaz
+│   │   ├── ⊞ useGameStore.js         # Estado de navegación e interfaz
+│   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo y del clima
 │   ├── 📁 utils/                     # Funciones de utilidad
 │   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
+│   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
+│   │   ├── ⌨ storm.js                # Cálculo de intensidad de tormenta
 │   │   ├── ⌨ signActions.js          # Acción de cada cartel (panel o enlace)
-│   │   └── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   ├── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   └── ⌨ worldState.js           # Estado compartido del mundo 3D
 │   ├── ▤ App.css                     # Estilos globales de la App
 │   ├── ◈ App.jsx                     # Composición de la app y escena
 │   ├── ▤ index.css                   # Estilos base
@@ -231,6 +259,7 @@ Este proyecto se encuentra en desarrollo activo.
 |   2    | Colisiones con islas y límites del mundo (HU09) |   ✅   |
 |   2    | Cursor de estrella náutica (HU04) |   ✅   |
 |   2    | Isla de redes y hoja de vida (HU28) |   ✅   |
+|   2    | Ciclo de día y noche y clima dinámico (HU20) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
