@@ -1,5 +1,6 @@
 import { DAY_CYCLE } from "@/config/dayCycle";
 import { createDayState, getDayState } from "@/utils/dayCycle";
+import * as THREE from "three";
 
 // Estado compartido del mundo (HU20). Es un objeto mutable a propósito: WorldClock lo escribe en cada frame
 // y los demás componentes lo leen dentro de useFrame, sin re-renderizar React 60 veces por segundo.
@@ -8,4 +9,5 @@ import { createDayState, getDayState } from "@/utils/dayCycle";
 export const worldState = {
   time: DAY_CYCLE.startTime,
   day: getDayState(DAY_CYCLE.startTime, createDayState()),
+  sunDirection: new THREE.Vector3(1, 0, 0), // Vector unitario hacia el sol; WorldClock lo recalcula en cada frame y la luna usa el opuesto
 };

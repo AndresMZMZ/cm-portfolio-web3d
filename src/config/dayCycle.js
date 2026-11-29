@@ -77,3 +77,17 @@ export const DAY_CYCLE = {
     },
   ],
 };
+// Cielo nocturno (HU20): estrellas y luna visible. Todo se ajusta aquí.
+// Nombres en inglés: fade (desvanecimiento), star (estrella), twinkle (titileo), moon (luna). Puedes renombrarlos a tu gusto.
+export const NIGHT_SKY = {
+  fade: [0.4, 0.9], // Estrellas y luna aparecen cuando 'night' sube de 0.4 a 0.9 (y se van al revés)
+  starCount: 1500, // Cantidad de estrellas
+  starRadius: 1000, // Radio de la bóveda de estrellas; no cambia su tamaño aparente porque siempre están al fondo del cielo
+  starMinSize: 1.5, // Tamaño mínimo de una estrella, en píxeles
+  starMaxSize: 3.5, // Tamaño máximo, en píxeles
+  twinkleSpeed: 1.8, // Rapidez del titileo (más alto = más rápido). Es suave y sin destellos bruscos
+  starColor: "#dfe8ff", // Color de las estrellas
+  moonDistance: 6000, // Distancia a la que se dibuja la luna (debe ser menor que far de la cámara: 30000)
+  moonRadius: 230, // Radio del disco lunar en unidades 3D; con 6000 de distancia se ve de unos 2 grados
+  moonDiscColor: "#eef3ff", // Color del disco y el halo de la luna
+};

@@ -1,4 +1,4 @@
-import { DAY_CYCLE } from "@/config/dayCycle";
+import { DAY_CYCLE, NIGHT_SKY } from "@/config/dayCycle";
 import * as THREE from "three";
 
 // Interpola la paleta del ciclo según la hora (de 0 a 1). Es una función pura: no toca la escena.
@@ -24,6 +24,7 @@ export function createDayState() {
   NUMBER_FIELDS.forEach((field) => (state[field] = 0));
   COLOR_FIELDS.forEach((field) => (state[field] = new THREE.Color()));
   state.lamp = 0;// que tan encendido está el faro, de 0 (apagado) a 1 encendido; se deriva de 'night'
+  state.nightSky = 0; // Visibilidad de estrellas y luna, de 0 a 1; se deriva de 'night'
   return state;
 }
 
@@ -49,5 +50,6 @@ export function getDayState(time, out = createDayState()) {
     out[field].lerpColors(from[field], to[field], blend);
   });
    out.lamp = THREE.MathUtils.smoothstep(out.night, DAY_CYCLE.lampFade[0], DAY_CYCLE.lampFade[1]);
-  return out;
+   out.nightSky = THREE.MathUtils.smoothstep(out.night, NIGHT_SKY.fade[0], NIGHT_SKY.fade[1]);
+   return out;
 }

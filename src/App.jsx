@@ -11,6 +11,8 @@ import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
+import Moon from "@/components/canvas/Moon";
+import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
@@ -98,6 +100,8 @@ function App() {
         <WorldClock/>
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
         <Atmosphere />{" "}
+        <NightStars /> {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
+        <Moon /> {/* Luna visible opuesta al sol (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}

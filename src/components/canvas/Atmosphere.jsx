@@ -1,7 +1,6 @@
 import { DAY_CYCLE } from "@/config/dayCycle";
 import {
   LIGHT_DISTANCE,
-  SUN_AZIMUTH,
   SUN_POSITION,
 } from "@/config/environment";
 import { worldState } from "@/utils/worldState";
@@ -15,8 +14,6 @@ const DEBUG_LIGHTS =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).has("debug");
 const SUN_DISTANCE = Math.hypot(...SUN_POSITION); // Se conserva la distancia original del sol para el Sky
-const sunDirection = new THREE.Vector3(); // Se reutiliza en cada frame para no crear objetos nuevos
-
 export default function Atmosphere() {
   const lightRef = useRef();
   const shipRef = useRef(null); // Acceso al modelo 3D del barco
@@ -52,14 +49,8 @@ export default function Atmosphere() {
     const x = shipRef.current ? shipRef.current.position.x : 0;
     const z = shipRef.current ? shipRef.current.position.z : 0;
 
-    // Dirección del sol según la hora del ciclo (HU20). El azimut sale de SUN_POSITION; la elevación cambia con el reloj.
     const day = worldState.day;
-    const elevation = THREE.MathUtils.degToRad(day.sunElevation);
-    sunDirection.set(
-      Math.cos(elevation) * Math.cos(SUN_AZIMUTH),
-      Math.sin(elevation),
-      Math.cos(elevation) * Math.sin(SUN_AZIMUTH),
-    );
+    const { sunDirection } = worldState;
     // luz del sol manteniéndola siempre a una distancia fija del barco (como antes, pero con la dirección del ciclo)
     light.position.set(
       x + sunDirection.x * LIGHT_DISTANCE,
