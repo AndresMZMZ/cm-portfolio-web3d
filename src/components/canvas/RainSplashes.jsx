@@ -35,6 +35,7 @@ export default function RainSplashes() {
     mesh.instanceColor.needsUpdate = true;
   }, [count]);
 
+  // oxlint-disable react/immutability -- La simulación actualiza buffers y objetos Three.js en cada frame.
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
@@ -79,6 +80,7 @@ export default function RainSplashes() {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
+  // oxlint-enable react/immutability
 
   return (
     <instancedMesh

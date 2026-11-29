@@ -119,6 +119,7 @@ export default function Rain() {
     [geometry, material],
   );
 
+  // oxlint-disable react/immutability -- La lluvia usa un objeto y uniforms Three.js mutables por frame.
   useFrame(({ clock }) => {
     const intensity = worldState.storm;
     rain.visible = intensity > 0.01; // Sin tormenta no se dibuja nada
@@ -128,6 +129,7 @@ export default function Rain() {
     uniforms.uCenter.value.copy(worldState.shipPosition);
     uniforms.uIntensity.value = intensity;
   });
+  // oxlint-enable react/immutability
 
   return <primitive object={rain} />;
 }

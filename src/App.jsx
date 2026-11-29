@@ -4,6 +4,7 @@ import AimReticle from "@/components/canvas/AimReticle";
 import Atmosphere from "@/components/canvas/Atmosphere";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
 import FollowCamera from "@/components/canvas/FollowCamera";
+import Lightning from "@/components/canvas/Lightning";
 import WorldClock from "@/components/canvas/WorldClock";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
@@ -108,6 +109,7 @@ function App() {
         <Rain /> {/* Gotas de lluvia dentro de una celda de tormenta (HU20) */}
         <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
         <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
+        <Lightning /> {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}

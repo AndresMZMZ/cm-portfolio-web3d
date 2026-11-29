@@ -116,6 +116,7 @@ export default function LighthouseBeam() {
 
   // BUCLE DE ANIMACIÓN (ROTACIÓN DEL FARO):
   // period define los segundos por vuelta; delta mantiene la misma velocidad en cualquier pantalla (Hz).
+  // oxlint-disable react/immutability -- React Three Fiber actualiza estos recursos Three.js imperativamente por frame.
   useFrame((_, delta) => {
     if (spinRef.current) {
       spinRef.current.rotation.y += ((Math.PI * 2) / period) * delta;
@@ -127,6 +128,7 @@ export default function LighthouseBeam() {
     // La luz no se oculta con 'visible': cambiar la cantidad de luces obligaría a recompilar los materiales.
     if (spotRef.current) spotRef.current.intensity = spotIntensity * lamp;
   });
+  // oxlint-enable react/immutability
 
   return (
     <group position={lampPosition}>

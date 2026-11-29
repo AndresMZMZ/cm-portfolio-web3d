@@ -3,6 +3,7 @@ import {
   LIGHT_DISTANCE,
   SUN_POSITION,
 } from "@/config/environment";
+import { WEATHER } from "@/config/weather";
 import { worldState } from "@/utils/worldState";
 import { Sky, useHelper } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -91,7 +92,8 @@ export default function Atmosphere() {
     if (hemi) {
       hemi.color.copy(day.hemiSky);
       hemi.groundColor.copy(day.hemiGround);
-      hemi.intensity = day.hemiIntensity;
+      hemi.intensity =
+        day.hemiIntensity + worldState.flash * WEATHER.lightning.flashStrength;
     }
     shadowHelperRef.current?.update();
   });

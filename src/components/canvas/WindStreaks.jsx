@@ -1,4 +1,3 @@
-import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
 import { useWorldStore } from "@/store/useWorldStore";
 import { useFrame } from "@react-three/fiber";
@@ -64,10 +63,10 @@ export default function WindStreaks() {
     const lineObjects = [];
     for (let s = 0; s < streakCount; s++) {
       // Eje X: dirección del viento; Y: altura; Z: lado
-      const startX = rand(0, 30);
+      const streakLength = rand(90, 160);
+      const startX = -streakLength / 2 + rand(-10, 10);
       const startY = rand(0, 28);
       const startZ = rand(-70, 70);
-      const streakLength = rand(90, 160);
       const wobbleY = rand(2, 5); // Ondulación vertical
       const wobbleZ = rand(2, 5); // Ondulación lateral
       const frequency = rand(1.5, 3);
@@ -103,6 +102,7 @@ export default function WindStreaks() {
     [geometries, material],
   );
 
+  // oxlint-disable react/immutability -- Los vectores y recursos Three.js se reutilizan y mutan por frame.
   useFrame(({ camera, clock }) => {
     const group = groupRef.current;
     if (!group) return;
@@ -115,14 +115,13 @@ export default function WindStreaks() {
       if (enabled && now >= state.next) {
         // Nace una ráfaga delante de la cámara, a una distancia y altura al azar
         camera.getWorldDirection(forward);
-        forward.y = 0;
         if (forward.lengthSq() < 1e-6) forward.set(0, 0, -1);
         forward.normalize();
-        const distance = 120 + Math.random() * 140;
-        const side = (Math.random() - 0.5) * distance * 0.9; // Lado izquierdo o derecho, dentro del campo visual
+        const distance = 240 + Math.random() * 60;
+        const side = (Math.random() - 0.5) * 24; // Variación lateral pequeña para mantener la ráfaga en el encuadre
         group.position.set(
           camera.position.x + forward.x * distance + -forward.z * side,
-          BULLET.seaLevel + 10 + Math.random() * 35,
+          camera.position.y + forward.y * distance - 14 + Math.random() * 28,
           camera.position.z + forward.z * distance + forward.x * side,
         );
         group.rotation.y = WIND_ANGLE + (Math.random() - 0.5) * 0.5; // Pequeña variación en cada ráfaga
@@ -143,6 +142,7 @@ export default function WindStreaks() {
     material.uniforms.uProgress.value = progress;
     material.uniforms.uOpacity.value = Math.sin(progress * Math.PI) * opacity; // Entra y sale con suavidad
   });
+  // oxlint-enable react/immutability
 
   return (
     <group ref={groupRef} visible={false} renderOrder={2}>

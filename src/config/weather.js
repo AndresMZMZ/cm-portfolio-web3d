@@ -41,7 +41,23 @@ export const WEATHER = {
     firstDelay: 6, // Segundos hasta la primera ráfaga
     minInterval: 8, // Mínimo de segundos entre ráfagas
     maxInterval: 18, // Máximo de segundos entre ráfagas
-    opacity: 0.55,
-    color: "#eaf4ff",
+    opacity: 0.85, // Contraste suficiente para distinguir las líneas durante el día
+    color: "#9acfff",
+  },
+
+  // Rayos (HU20): solo aparecen cuando la tormenta supera minStorm.
+  lightning: {
+    minStorm: 0.4,
+    firstDelay: 4,
+    minInterval: 6, // Un solo destello por rayo y al menos 6 segundos entre eventos
+    maxInterval: 14,
+    range: 450,
+    nearShipChance: 0.15, // Los rayos cercanos son visuales y no causan daño
+    nearShipRadius: 40,
+    cloudHeight: 260,
+    boltJitter: 18,
+    flashStrength: 1.6,
+    markLife: 1.4,
+    color: "#e6efff",
   },
 };

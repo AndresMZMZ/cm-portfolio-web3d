@@ -102,6 +102,7 @@ export default function NightStars() {
     [geometry, material],
   );
 
+  // oxlint-disable react/immutability -- El shader y el grupo Three.js se actualizan imperativamente por frame.
   useFrame(({ camera, clock }) => {
     // La bóveda acompaña a la cámara: las estrellas no se acercan ni se alejan al navegar.
     groupRef.current?.position.copy(camera.position);
@@ -110,6 +111,7 @@ export default function NightStars() {
     material.uniforms.uOpacity.value = opacity;
     material.visible = opacity > 0.001; // De día no se dibujan
   });
+  // oxlint-enable react/immutability
 
   return (
     <group ref={groupRef}>

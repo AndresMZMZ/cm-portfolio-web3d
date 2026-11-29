@@ -7,18 +7,15 @@ import { getStormIntensity } from "@/utils/storm";
 import { worldState } from "@/utils/worldState";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef } from "react";
-import { worldState } from "@/utils/worldState";
-import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 // Reloj del mundo (HU20): avanza la hora del ciclo y calcula la paleta del momento. No dibuja nada.
 // Nombres en inglés: step (avance por frame), remaining (lo que falta para la hora fija), advance (avance permitido).
 export default function WorldClock() {
-
   const scene = useThree((state) => state.scene);
   const shipRef = useRef(null); // Barco, buscado por nombre una sola vez
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     // Se limita delta para que al volver a la pestaña no se salte medio ciclo de golpe.
     const step = Math.min(delta, 0.1) / DAY_CYCLE.duration;
     const { cycleMode } = useWorldStore.getState();
@@ -38,7 +35,7 @@ export default function WorldClock() {
     }
 
     getDayState(worldState.time, worldState.day);
-        // Dirección hacia el sol: el azimut sale de SUN_POSITION y la elevación del reloj.
+    // Dirección hacia el sol: el azimut sale de SUN_POSITION y la elevación del reloj.
     const elevation = THREE.MathUtils.degToRad(worldState.day.sunElevation);
     worldState.sunDirection.set(
       Math.cos(elevation) * Math.cos(SUN_AZIMUTH),

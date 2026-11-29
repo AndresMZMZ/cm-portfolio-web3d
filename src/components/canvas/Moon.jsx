@@ -56,6 +56,7 @@ export default function Moon() {
   // Tamaño del plano: el radio del disco es DISC_RATIO de la mitad del plano.
   const size = (NIGHT_SKY.moonRadius / DISC_RATIO) * 2;
 
+  // oxlint-disable react/immutability -- El shader y el mesh Three.js se actualizan imperativamente por frame.
   useFrame(({ camera }) => {
     const mesh = meshRef.current;
     if (!mesh) return;
@@ -72,6 +73,7 @@ export default function Moon() {
     );
     mesh.quaternion.copy(camera.quaternion); // Billboard: siempre de frente a la cámara
   });
+  // oxlint-enable react/immutability
 
   return (
     <mesh ref={meshRef} material={material} scale={[size, size, 1]} visible={false}>
