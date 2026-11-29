@@ -3,6 +3,10 @@ import { SUN_AZIMUTH } from "@/config/environment";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
 import { getDayState } from "@/utils/dayCycle";
+import { getStormIntensity } from "@/utils/storm";
+import { worldState } from "@/utils/worldState";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useRef } from "react";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -10,6 +14,10 @@ import * as THREE from "three";
 // Reloj del mundo (HU20): avanza la hora del ciclo y calcula la paleta del momento. No dibuja nada.
 // Nombres en inglés: step (avance por frame), remaining (lo que falta para la hora fija), advance (avance permitido).
 export default function WorldClock() {
+
+  const scene = useThree((state) => state.scene);
+  const shipRef = useRef(null); // Barco, buscado por nombre una sola vez
+
   useFrame((_, delta) => {
     // Se limita delta para que al volver a la pestaña no se salte medio ciclo de golpe.
     const step = Math.min(delta, 0.1) / DAY_CYCLE.duration;
@@ -37,6 +45,13 @@ export default function WorldClock() {
       Math.sin(elevation),
       Math.cos(elevation) * Math.sin(SUN_AZIMUTH),
     );
+    // Posición del barco y tormenta que le toca. Con el clima desactivado la tormenta vale 0.
+    if (!shipRef.current) shipRef.current = scene.getObjectByName("ship") ?? null;
+    if (shipRef.current) worldState.shipPosition.copy(shipRef.current.position);
+    const { weatherEnabled } = useWorldStore.getState();
+    worldState.storm = weatherEnabled
+      ? getStormIntensity(worldState.shipPosition.x, worldState.shipPosition.z, state.clock.elapsedTime)
+      : 0;
   });
 
   return null;

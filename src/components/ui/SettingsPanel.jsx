@@ -25,6 +25,8 @@ export default function SettingsPanel() {
 
   const cycleMode = useWorldStore((s) => s.cycleMode); // modo del ciclo elegido
   const setCycleMode = useWorldStore((s) => s.setCycleMode);
+  const weatherEnabled = useWorldStore((s) => s.weatherEnabled); // clima activado
+  const setWeatherEnabled = useWorldStore((s) => s.setWeatherEnabled);
 
   const ref = useRef(null);
   const open = mode === MODES.SETTINGS;
@@ -85,6 +87,22 @@ export default function SettingsPanel() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="sp-row">
+          <span id="sp-weather-label">Clima (lluvia, rayos y viento)</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={weatherEnabled}
+            aria-labelledby="sp-weather-label"
+            className={`sp-switch ${weatherEnabled ? "sp-switch-on" : ""}`}
+            onClick={() => setWeatherEnabled(!weatherEnabled)}
+          >
+            <span className="sp-switch-knob" aria-hidden="true" />
+            <span className="sp-switch-text">
+              {weatherEnabled ? "Activado" : "Desactivado"}
+            </span>
+          </button>
         </div>
 
         <h3>Controles</h3>

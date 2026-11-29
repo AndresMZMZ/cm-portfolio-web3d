@@ -114,6 +114,11 @@
   outline-offset: -2px;
 }
 
+/* Separación entre filas consecutivas de ajustes */
+.sp-row + .sp-row {
+  margin-top: 12px;
+}
+
 .sp-switch:focus-visible,
 .sp-start:focus-visible {
   outline: 2px solid #f3f4f6;

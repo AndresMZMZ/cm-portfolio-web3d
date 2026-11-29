@@ -10,4 +10,6 @@ export const worldState = {
   time: DAY_CYCLE.startTime,
   day: getDayState(DAY_CYCLE.startTime, createDayState()),
   sunDirection: new THREE.Vector3(1, 0, 0), // Vector unitario hacia el sol; WorldClock lo recalcula en cada frame y la luna usa el opuesto
+  storm: 0, // Intensidad de tormenta en la posición del barco, de 0 a 1 (0 si el clima está desactivado)
+  shipPosition: new THREE.Vector3(), // Posición del barco; la leen la lluvia, las salpicaduras y las ráfagas
 };
