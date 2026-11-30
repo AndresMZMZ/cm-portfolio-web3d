@@ -22,8 +22,7 @@
   - **Nombre:** Pirata One
   - **Autor:** Tart Workshop (Diseñador: Rodrigo Fuenzalida)
   - **Fuente:** <a href="https://fonts.google.com/specimen/Pirata+One?preview.script=Latn" target="_blank">Google Fonts - Pirata One</a>
-  - **Licencia:** <a href="https://openfontlicense.org" target="_blank">SIL Open Font License, 1.1 (SIL OFL)</a> — Texto completo incluido en `public/fonts/OFL.txt`.(SIL OFL)</a>
-
+  - **Licencia:** <a href="https://openfontlicense.org" target="_blank">SIL Open Font License, 1.1 (SIL OFL)</a> — Texto completo incluido en `public/fonts/OFL.txt`.
 ---
 
 <h2 style="border-bottom: none;">Imágenes</h2>
