@@ -1,0 +1,6 @@
+/* Filas de datos de cada crédito (HU32). Se escribe .pp-card .cp-row para ganarle en especificidad a ".pp-card p" de ProjectPanel.css */
+.pp-card .cp-row {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere; /* Los enlaces largos no desbordan la tarjeta en celular */
+}

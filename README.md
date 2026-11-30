@@ -46,11 +46,13 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Panel con información del perfil y los proyectos.
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
 - Vaivén del barco con el oleaje, calculado con las mismas funciones de ola del océano.
-- Ciclo de día y noche configurable y clima localizado con lluvia, salpicaduras, viento y rayos.
+- Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
 - Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
 - Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, Facebook) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
+- Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
+- Panel de créditos, abierto con el botón "Créditos" durante la navegación, con autor, fuente y licencia de cada recurso externo.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
 
 <a id="tecnologias"></a>
@@ -66,6 +68,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 
 - Node.js `20.19` o superior.
 - npm.
+- Un navegador con WebGL 2 y la aceleración por hardware activada. Si no los tiene, la app muestra un mensaje con los pasos para solucionarlo y enlaces a los proyectos en GitHub.
 
 ## 🚀 Instalación y ejecución local
 
@@ -112,6 +115,8 @@ Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la esce
 http://localhost:5173/?debug
 ```
 
+Con `?debug` también se dibujan las zonas de tormenta: un círculo de color vivo por zona (borde y núcleo), un poste con la etiqueta "ZONA DE LLUVIA Y TRUENOS" que indica si está activa, y una flecha con la dirección del viento. Sin `?debug` no se ve nada de esto.
+
 <a id="pruebas-de-clima"></a>
 
 ### 🌦️ Pruebas de clima
@@ -124,7 +129,9 @@ Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
 2. Ejecuta `npm run dev`, abre `http://localhost:5173/?debug` y activa **Clima** en el panel de configuración.
 3. Restaura `forceIntensity: null` después de la prueba para volver a las zonas de tormenta naturales.
 
-También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una celda de tormenta. No hay atajos de teclado para forzar los efectos.
+También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. No hay atajos de teclado para forzar los efectos.
+
+**Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
 
 ## 💻 Comandos
 
@@ -186,12 +193,16 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ RainSplashes.jsx    # Salpicaduras sobre el agua
 │   │   │   ├── ◈ SalvoController.jsx # Ejecución escalonada de las salvas
 │   │   │   ├── ◈ Ship.jsx            # Movimiento y colisiones del barco
+│   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
 │   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
 │   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
 │   │   │   └── ◈ WorldBounds.jsx     # Muros y sensores del límite del mundo
 │   │   └── 📁 ui/                    # Interfaz HTML y estilos
 │   │       ├── ◈ BoundaryWarning.jsx # Aviso al acercarse al borde del mundo
 │   │       ├── ◈ CombatHud.jsx        # Estado, alcance y controles de combate
+│   │       ├── ◈ CreditsButton.jsx   # Botón que abre los créditos durante la navegación
+│   │       ├── ▤ CreditsPanel.css    # Estilos de las filas de créditos
+│   │       ├── ◈ CreditsPanel.jsx    # Créditos: autor, fuente y licencia
 │   │       ├── ◈ ExternalLink.jsx    # Enlace externo o "Próximamente"
 │   │       ├── ◈ IslandPrompt.jsx    # Botón para abrir la isla cercana
 │   │       ├── ▤ LoadingScreen.css   # Estilos de la pantalla de carga
@@ -200,7 +211,10 @@ cm-portfolio-web3d/
 │   │       ├── ◈ ProjectPanel.jsx    # Panel de proyectos y trayectoria
 │   │       ├── ◈ ResumePanel.jsx     # Panel de estudios, gustos y redes
 │   │       ├── ▤ SettingsPanel.css   # Estilos del panel de configuración
-│   │       └── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
+│   │       ├── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
+│   │       ├── ◈ SceneErrorBoundary.jsx # Límite de errores de la escena 3D
+│   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
+│   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
 │   ├── 📁 config/                    # Parámetros ajustables de la escena
 │   │   ├── ⌨ bullets.js              # Física, mira y dispersión del disparo
 │   │   ├── ⌨ camera.js               # Configuración de la cámara
@@ -216,7 +230,7 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
 │   │   └── ⌨ world.js                # Límites del mundo
 │   ├── 📁 data/                      # Datos y contenido
-│   │   └── ⌨ portfolio.js            # Perfil, prácticas y enlaces
+│   │   └── ⌨ portfolio.js            # Perfil, prácticas, enlaces y créditos
 │   ├── 📁 hooks/                     # Hooks personalizados
 │   │   └── ⟲ useModeKeys.js          # Acciones de teclado y cambios de modo
 │   ├── 📁 store/                     # Estado global (Zustand)
@@ -229,9 +243,11 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
-│   │   ├── ⌨ storm.js                # Cálculo de intensidad de tormenta
+│   │   ├── ⌨ oceanGeometry.js        # Malla circular del océano
 │   │   ├── ⌨ signActions.js          # Acción de cada cartel (panel o enlace)
+│   │   ├── ⌨ storm.js                # Zonas de tormenta e intensidad por punto
 │   │   ├── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   ├── ⌨ webgl.js                # Comprobación de soporte de WebGL 2
 │   │   └── ⌨ worldState.js           # Estado compartido del mundo 3D
 │   ├── ▤ App.css                     # Estilos globales de la App
 │   ├── ◈ App.jsx                     # Composición de la app y escena
@@ -270,13 +286,16 @@ Este proyecto se encuentra en desarrollo activo.
 |   3    | Motor físico de balas y colisiones (HT06) |   ✅   |
 |   3    | Modo de combate naval, salvas y retícula táctica (HU13) |   ✅   |
 |   3    | Optimización y validación de rendimiento (HU30) |   ✅   |
+|   3    | Zonas de clima amplias y visualizador de depuración (HT10) |   ✅   |
+|   3    | Mensaje claro si el navegador no soporta 3D (HU31) |   ✅   |
+|   3    | Créditos de modelos y texturas de terceros (HU32) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 
 ## 📜 Créditos y Licencias
 
-Los modelos 3D, tipografías e imágenes utilizadas tienen sus respectivas atribuciones. Consulta el archivo [CREDITOS.md](docs/CREDITOS.md) para más detalles.
+Los modelos 3D, tipografías e imágenes utilizadas tienen sus respectivas atribuciones, que también puedes ver dentro del portafolio con el botón "Créditos". Consulta el archivo [CREDITOS.md](docs/CREDITOS.md) para más detalles.
 
 El código fuente de este proyecto se distribuye bajo licencia MIT con atribución, mientras que los datos personales e identidad del autor tienen todos los derechos reservados. Consulta el archivo [LICENSE](LICENSE) para más información.
 
