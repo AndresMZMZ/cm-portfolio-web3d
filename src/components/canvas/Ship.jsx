@@ -21,6 +21,7 @@ function isValidPosition({ x, y, z }) {
   const centerX = (left + right) / 2;
   const centerZ = (back + front) / 2;
   const radius = Math.min((right - left) / 2, (front - back) / 2);
+
   return (
     Number.isFinite(x) &&
     Number.isFinite(y) &&
@@ -158,8 +159,7 @@ export default function Ship() {
     if (!position || !point) return;
 
     if (
-      outward.x * (position.x - point.x) +
-        outward.z * (position.z - point.z) <
+      outward.x * (position.x - point.x) + outward.z * (position.z - point.z) <
       0
     ) {
       outward.negate();
@@ -171,6 +171,8 @@ export default function Ship() {
   const handleCollisionExit = ({ other }) => {
     contactNormals.current.delete(other.collider.handle);
   };
+  // Solo activar esta linea de código si queremos hacer el tes de falla de renderizado en la escena 3D
+  // throw new Error("prueba HU31");
 
   return (
     // Cuerpo rígido del barco: name="ship" permite que FollowCamera y Atmosphere lo rastreen.
@@ -193,14 +195,8 @@ export default function Ship() {
       onCollisionExit={handleCollisionExit}
     >
       {SHIP.colliders.map((c, index) => {
-        const radius = Math.min(
-          (c.right - c.left) / 2,
-          (c.top - c.bottom) / 2,
-        );
-        const halfHeight = Math.max(
-          0.1,
-          (c.front - c.back) / 2 - radius,
-        );
+        const radius = Math.min((c.right - c.left) / 2, (c.top - c.bottom) / 2);
+        const halfHeight = Math.max(0.1, (c.front - c.back) / 2 - radius);
 
         return (
           <CapsuleCollider

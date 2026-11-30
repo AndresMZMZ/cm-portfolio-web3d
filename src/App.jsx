@@ -40,7 +40,7 @@ import { MODES, useGameStore } from "@/store/useGameStore";
 import { KeyboardControls, OrbitControls, Stats } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
@@ -49,6 +49,8 @@ const DEBUG_CAMERA =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).has("debug");
 const IS_DEV = import.meta.env.DEV;
+// Segundos que se espera a que el navegador devuelva el contexto WebGL antes de mostrar el mensaje (HU31). Puedes cambiar el valor a tu gusto.
+const CONTEXT_RESTORE_WAIT_MS = 3000;
 
 // CÁLCULO DE CÁMARA LIBRE (Aplica al modo debug la misma posición inicial de la FollowCamera):
 const DEBUG_CAMERA_POSITION = [
@@ -76,6 +78,9 @@ function App() {
   const mode = useGameStore((state) => state.mode);
   const [island] = ISLANDS; // Extrae los datos de la primera isla (isla de proyectos) para renderizarla
   const networkIsland = ISLANDS.find((i) => i.id === "redes"); // Extrae los datos de la isla de redes y hoja de vida
+  const [contextLost, setContextLost] = useState(false); // contexto perdido (puedes renombrarlo a tu gusto)
+  // Lanzar el error durante el render hace que SceneErrorBoundary (en main.jsx) muestre el mensaje (HU31, escenario 2)
+  if (contextLost) throw new Error("Se perdió el contexto WebGL");
 
   return (
     /* PROVEEDOR DE TECLADO: Envuelve toda la app para que cualquier componente pueda capturar pulsaciones */
@@ -99,6 +104,15 @@ function App() {
           fov: 50, // Campo de visión (Field of View): Ángulo de apertura del lente de la cámara
           near: 1,
           far: 30000, // Deja margen para ver el océano al alejar la cámara en modo debug.
+        }}
+                onCreated={({ gl }) => {
+          // Si el navegador suelta el contexto WebGL y no lo devuelve en unos segundos, se muestra el mensaje.
+          // Se espera un poco porque en celulares el contexto puede perderse y volver al cambiar de pestaña.
+          let timer;
+          gl.domElement.addEventListener("webglcontextlost", () => {
+            timer = setTimeout(() => setContextLost(true), CONTEXT_RESTORE_WAIT_MS);
+          });
+          gl.domElement.addEventListener("webglcontextrestored", () => clearTimeout(timer));
         }}
       >
         {IS_DEV && <Stats showPanel={0} />}

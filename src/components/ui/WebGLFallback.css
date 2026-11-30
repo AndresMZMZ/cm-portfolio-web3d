@@ -1,0 +1,59 @@
+/* Mensaje sin soporte 3D (HU31): mismos colores y tipografía de la pantalla de carga.
+   html y body tienen overflow: hidden en index.css, así que el contenedor tiene su propio scroll como respaldo en pantallas muy bajas. */
+.wf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  overflow-y: auto;
+  padding: 20px;
+  background: radial-gradient(circle at center, #23272e 0%, #0d0f12 100%);
+  color: #d1d5db;
+  font-family: "Georgia", serif;
+}
+
+/* margin: auto centra la tarjeta sin recortar su parte superior si no cabe */
+.wf-card {
+  margin: auto;
+  width: 100%;
+  max-width: 560px;
+}
+
+.wf-title {
+  font-size: clamp(20px, 5vw, 28px);
+  color: #d4af37;
+  margin-bottom: 12px;
+}
+
+.wf-text {
+  font-size: clamp(14px, 3.6vw, 16px);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.wf-subtitle {
+  font-size: clamp(14px, 3.6vw, 16px);
+  color: #f3f4f6;
+  margin-bottom: 6px;
+}
+
+.wf-steps,
+.wf-links {
+  font-size: clamp(14px, 3.6vw, 16px);
+  line-height: 1.5;
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+
+.wf-links a {
+  color: #d4af37;
+}
+
+.wf-links a:hover {
+  color: #f3f4f6;
+}
+
+.wf-links a:focus-visible {
+  outline: 2px solid #f3f4f6;
+  outline-offset: 3px;
+}
