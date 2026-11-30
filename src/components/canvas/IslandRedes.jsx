@@ -55,6 +55,7 @@ export default function IslandRedes({ island }) {
 
   return (
     <group
+      name={`island-model-${island.id}`}
       position={[island.position[0], island.beachY, island.position[2]]}
       rotation={[0, island?.rotationY ?? 0, 0]}
       scale={island.modelScale}

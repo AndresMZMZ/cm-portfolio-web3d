@@ -1,9 +1,10 @@
 import { BULLET } from "@/config/bullets";
 import { useBulletStore } from "@/store/useBulletStore";
 import { sampleWave } from "@/utils/waves";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { BallCollider, RigidBody } from "@react-three/rapier";
 import { useRef } from "react";
+import * as THREE from "three";
 
 // Motor de balas (HT06): cada bala es un cuerpo dinámico de Rapier que cae por gravedad y avisa cuando choca.
 // Debe ir dentro de <Physics> (clase 07). HU13 llamará a fireBullet con getMuzzle; HU14 y HU15 leerán los impactos.
@@ -12,21 +13,37 @@ function Bullet({ bullet }) {
   const bodyRef = useRef();
   const age = useRef(0); // Segundos de vida acumulados
   const done = useRef(false); // Evita registrar dos veces el mismo impacto
+  const scene = useThree((state) => state.scene);
+  const clock = useThree((state) => state.clock);
+  const raycaster = useRef(new THREE.Raycaster());
+  const rayOrigin = useRef(new THREE.Vector3());
+  const rayDirection = useRef(new THREE.Vector3());
+  const impactNormal = useRef(new THREE.Vector3());
+  const normalMatrix = useRef(new THREE.Matrix3());
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura de la ola bajo la bala
   const previousWave = useRef({ height: 0, slopeX: 0, slopeZ: 0 });
   const previousPosition = useRef(null);
 
   // Registra el impacto en su punto de contacto y retira la bala.
-  const land = (kind, target, impactPosition) => {
+  const land = (kind, target, impactPosition, impactNormal) => {
     const body = bodyRef.current;
     if (!body || done.current) return;
     done.current = true;
     const p = body.translation();
-    useBulletStore.getState().addImpact({
-      position: impactPosition ?? [p.x, p.y, p.z],
-      kind,
-      target,
-    });
+    const position = impactPosition ?? [p.x, p.y, p.z];
+    if (kind !== "island") {
+      useBulletStore.getState().addImpact({
+        position,
+        kind,
+        target,
+      });
+    } else if (impactNormal) {
+      useBulletStore.getState().addIslandImpact({
+        position,
+        normal: impactNormal,
+        createdAt: clock.elapsedTime,
+      });
+    }
     useBulletStore.getState().removeBullet(bullet.id);
   };
 
@@ -90,8 +107,40 @@ function Bullet({ bullet }) {
   const handleCollision = ({ other }) => {
     const name = other.rigidBodyObject?.name ?? "";
     if (name === "ship" || name === "bullet") return;
-    if (name.startsWith("island-")) land("island", name);
-    else if (name.startsWith("world-")) land("bounds", name);
+    if (name.startsWith("island-")) {
+      const body = bodyRef.current;
+      if (!body) return;
+      const bulletPosition = body.translation();
+      const velocity = body.linvel();
+      const direction = rayDirection.current.set(velocity.x, velocity.y, velocity.z);
+      if (direction.lengthSq() < 1e-6) return;
+      direction.normalize();
+
+      const islandId = name.slice("island-".length);
+      const model = scene.getObjectByName(`island-model-${islandId}`);
+      if (!model) return;
+
+      rayOrigin.current
+        .set(bulletPosition.x, bulletPosition.y, bulletPosition.z)
+        .addScaledVector(direction, -BULLET.radius * 2);
+      raycaster.current.set(rayOrigin.current, direction);
+      raycaster.current.far = 400;
+      const surface = raycaster.current.intersectObject(model, true)[0];
+      if (!surface?.face) return;
+
+      normalMatrix.current.getNormalMatrix(surface.object.matrixWorld);
+      impactNormal.current
+        .copy(surface.face.normal)
+        .applyMatrix3(normalMatrix.current)
+        .normalize();
+      if (impactNormal.current.dot(direction) > 0) impactNormal.current.negate();
+      land(
+        "island",
+        name,
+        surface.point.toArray(),
+        impactNormal.current.toArray(),
+      );
+    } else if (name.startsWith("world-")) land("bounds", name);
     else land("object", name);
   };
 
@@ -152,13 +201,14 @@ function ImpactMarker({ impact }) {
 export default function Bullets() {
   const bullets = useBulletStore((s) => s.bullets);
   const impacts = useBulletStore((s) => s.impacts);
+  const visibleImpacts = impacts.filter((impact) => impact.kind !== "island");
 
   return (
     <>
       {bullets.map((bullet) => (
         <Bullet key={bullet.id} bullet={bullet} />
       ))}
-      {impacts.map((impact) => (
+      {visibleImpacts.map((impact) => (
         <ImpactMarker key={impact.id} impact={impact} />
       ))}
     </>
