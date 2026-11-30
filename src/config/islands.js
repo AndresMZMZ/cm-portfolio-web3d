@@ -16,17 +16,17 @@ export const ISLANDS = [
     minSpeed: 0.35, // Velocidad mínima permitida dentro del radio, como fracción de SHIP.speed (0.35 = 35%).
     description: 'Isla principal del portafolio con proyectos de desarrollo web y diseño 3D.',
 
-    // Collider continuo para la roca y el muelle; evita juntas y solapes entre cajas.
+    // Collider continuo que envuelve la roca visible y bloquea el paso del barco.
     // Los bordes son relativos al centro de la isla; los límites del mundo están en config/world.js.
     colliders: [
       {
         label: 'isla',
-        left: -75,   // borde izquierdo (-X)
-        right: 121.52, // borde derecho (+X)
-        back: -167,  // borde trasero (-Z, hacia el fondo)
-        front: 35,   // borde delantero (+Z, hacia donde nace el barco)
-        bottom: -65, // borde inferior (-Y,sumergido bajo el agua)
-        top: 125, // borde superior (+Y)
+        left: -76,   // borde izquierdo (-X), ajustado al terreno visible
+        right: 90, // borde derecho (+X), evita colisiones fuera de la roca
+        back: -158,  // borde trasero (-Z, hacia el fondo)
+        front: 64,   // borde delantero (+Z, hacia donde nace el barco)
+        bottom: -73, // borde inferior (-Y,sumergido bajo el agua)
+        top: 118, // borde superior (+Y)
       },
     ],
   },

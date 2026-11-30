@@ -1,4 +1,5 @@
 import { BULLET } from '@/config/bullets'
+import { IMPACTS } from '@/config/impacts'
 import { getImpactTime } from '@/utils/ballistics'
 import { create } from 'zustand'
 
@@ -21,6 +22,9 @@ function removeSalvoShot(activeSalvos, salvoId, shotId) {
 export const useBulletStore = create((set) => ({
   bullets: [], // Balas en vuelo: { id, position: [x, y, z], velocity: [x, y, z] }
   impacts: [], // Impactos recientes, para dibujar el destello: { id, position, kind, target }
+  scorchMarks: [], // Marcas persistentes de impactos en islas (máximo configurado en config/impacts.js)
+  islandEffects: [], // Fuego y humo temporales de impactos en islas
+  cannonSmokePuffs: [], // Bocanadas ligeras al disparar
   salvoQueue: [], // Disparos individuales pendientes, cada uno con su instante fireAt
   activeSalvos: [], // Salvas programadas o con balas todavía en vuelo
   aim: { elevation: BULLET.elevation, yaw: 0 }, // Mira del modo cañones (HU13): elevación y giro lateral de la mira, en radianes. Se ajusta con W/S y A/D.
@@ -121,4 +125,45 @@ export const useBulletStore = create((set) => ({
 
   // ACCIÓN: Retirar un impacto cuando termina su destello.
   removeImpact: (id) => set((s) => ({ impacts: s.impacts.filter((i) => i.id !== id) })),
+
+  addIslandImpact: (impact) =>
+    set((s) => {
+      const id = nextId++
+      const record = {
+        id,
+        position: [...impact.position],
+        normal: [...impact.normal],
+        createdAt: impact.createdAt,
+      }
+      return {
+        scorchMarks: [...s.scorchMarks, record].slice(-IMPACTS.maxScorchMarks),
+        islandEffects: [...s.islandEffects, record].slice(
+          -IMPACTS.maxActiveIslandEffects,
+        ),
+      }
+    }),
+
+  removeIslandEffect: (id) =>
+    set((s) => ({ islandEffects: s.islandEffects.filter((effect) => effect.id !== id) })),
+
+  pruneScorchMarks: (now) =>
+    set((s) => {
+      const scorchMarks = s.scorchMarks.filter(
+        (mark) => now - mark.createdAt < IMPACTS.scorchMarkDuration,
+      )
+      return scorchMarks.length === s.scorchMarks.length ? s : { scorchMarks }
+    }),
+
+  addCannonSmoke: (position) =>
+    set((s) => ({
+      cannonSmokePuffs: [
+        ...s.cannonSmokePuffs,
+        { id: nextId++, position: [...position] },
+      ].slice(-IMPACTS.maxCannonSmokePuffs),
+    })),
+
+  removeCannonSmoke: (id) =>
+    set((s) => ({
+      cannonSmokePuffs: s.cannonSmokePuffs.filter((puff) => puff.id !== id),
+    })),
 }))

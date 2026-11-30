@@ -47,6 +47,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
 - Vaivén del barco con el oleaje, calculado con las mismas funciones de ola del océano.
 - Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
+- Impactos de cañón no destructivos en las islas: marcas persistentes y efectos ligeros de fuego y humo que se disipan.
 - Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
 - Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, Facebook) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
@@ -176,11 +177,13 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ Atmosphere.jsx      # Cielo e iluminación
 │   │   │   ├── ◈ AimReticle.jsx      # Trayectoria y anillos de alcance
 │   │   │   ├── ◈ Bullets.jsx         # Balas y marcas X de impacto
+│   │   │   ├── ◈ CannonSmoke.jsx     # Bocanadas ligeras al disparar
 │   │   │   ├── ◈ CombatControls.jsx  # Apuntado y salvas de cañones
 │   │   │   ├── ◈ DevRenderInfo.jsx   # Estadísticas de renderizado en depuración
 │   │   │   ├── ◈ FollowCamera.jsx    # Cámara que sigue al barco
 │   │   │   ├── ◈ Island.jsx          # Modelo de la isla del faro
 │   │   │   ├── ◈ IslandColliders.jsx # Colisionadores de las islas
+│   │   │   ├── ◈ IslandImpactEffects.jsx # Marcas persistentes, fuego y humo en impactos
 │   │   │   ├── ◈ IslandRedes.jsx     # Isla de redes y hoja de vida
 │   │   │   ├── ◈ IslandSigns.jsx     # Carteles clicables de la isla de redes
 │   │   │   ├── ◈ IslandTitle.jsx     # Título 3D de la isla
@@ -223,6 +226,7 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ dayCycle.js             # Horas y paletas del ciclo de día y noche
 │   │   ├── ⌨ environment.js          # Luz y posición del sol
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
+│   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco

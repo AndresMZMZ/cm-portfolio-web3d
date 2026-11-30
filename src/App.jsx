@@ -1,4 +1,5 @@
 import Bullets from "@/components/canvas/Bullets";
+import CannonSmoke from "@/components/canvas/CannonSmoke";
 import CombatControls from "@/components/canvas/CombatControls";
 import AimReticle from "@/components/canvas/AimReticle";
 import Atmosphere from "@/components/canvas/Atmosphere";
@@ -9,6 +10,7 @@ import StormDebug from "@/components/canvas/StormDebug";
 import WorldClock from "@/components/canvas/WorldClock";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
+import IslandImpactEffects from "@/components/canvas/IslandImpactEffects";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
@@ -146,6 +148,7 @@ function App() {
         <Suspense fallback={null}>
           {/* Renderiza el terreno de la isla pasándole sus coordenadas y su escala */}
           <Island
+            name={`island-model-${island.id}`}
             position={[island.position[0], island.modelY, island.position[2]]}
             scale={island.modelScale}
             rotationY={island.rotationY}
@@ -177,6 +180,8 @@ function App() {
             <IslandSigns key={i.id} island={i} />
           ))}
         </Suspense>
+        <IslandImpactEffects />
+        <CannonSmoke />
         <CombatControls />{/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
         <AimReticle />{/* Dibuja la línea de trayectoria y el anillo donde caería la bala */}
         {/* GESTIÓN DE CÁMARAS:
