@@ -29,6 +29,8 @@ import LoadingScreen from "@/components/ui/LoadingScreen";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
+import CreditsButton from "@/components/ui/CreditsButton";
+import CreditsPanel from "@/components/ui/CreditsPanel";
 import { CAMERA } from "@/config/camera";
 import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
@@ -92,6 +94,8 @@ function App() {
       <IslandPrompt /> {/* Botón flotante de "Ver Isla" cuando estás cerca */}
       <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
       <ResumePanel />{" "}
+      <CreditsPanel /> {/* Créditos de modelos, fuente e imágenes (HU32) */}
+      <CreditsButton /> {/* Botón Créditos, solo navegando (HU32) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
       <LoadingScreen />{" "}
