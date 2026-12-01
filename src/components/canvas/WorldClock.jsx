@@ -1,5 +1,7 @@
 import { DAY_CYCLE } from "@/config/dayCycle";
 import { SUN_AZIMUTH } from "@/config/environment";
+import { SHIP } from "@/config/ship";
+import { WAKE } from "@/config/wake";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
 import { getDayState } from "@/utils/dayCycle";
@@ -47,10 +49,34 @@ export default function WorldClock() {
     // Posición del barco y tormenta que le toca. Con el clima desactivado la tormenta vale 0.
     if (!shipRef.current) shipRef.current = scene.getObjectByName("ship") ?? null;
     if (shipRef.current) {
+      const previousX = worldState.shipPosition.x; // Posición del frame anterior, para medir el desplazamiento
+      const previousZ = worldState.shipPosition.z;
       worldState.shipPosition.copy(shipRef.current.position);
       shipRef.current.getWorldQuaternion(shipQuat.current);
       shipForward.current.set(0, 0, -1).applyQuaternion(shipQuat.current);
       worldState.shipHeading = Math.atan2(shipForward.current.x, -shipForward.current.z);
+            // Velocidad con signo (HU10): desplazamiento del frame proyectado sobre el rumbo (adelante = (sin h, -cos h)).
+      // Si el barco choca con una isla el desplazamiento es casi 0 y la velocidad baja a 0.
+      // Un teletransporte da una muestra absurda (mayor a SHIP.speed * limitFactor) y se ignora.
+      if (delta > 0) {
+        const alongHeading =
+          (worldState.shipPosition.x - previousX) * Math.sin(worldState.shipHeading) -
+          (worldState.shipPosition.z - previousZ) * Math.cos(worldState.shipHeading);
+        const sample = alongHeading / delta;
+        if (Math.abs(sample) <= SHIP.speed * WAKE.speed.limitFactor) {
+          const currentSpeed = Number.isFinite(worldState.shipSpeed)
+            ? worldState.shipSpeed
+            : 0;
+          worldState.shipSpeed = THREE.MathUtils.damp(
+            currentSpeed,
+            sample,
+            WAKE.speed.smoothing,
+            delta,
+          );
+        } else if (!Number.isFinite(sample)) {
+          worldState.shipSpeed = 0;
+        }
+      }
     }
     // Zonas de tormenta de este frame; con el clima desactivado todas valen 0. La tormenta del barco sale de esas zonas.
     const { weatherEnabled } = useWorldStore.getState();

@@ -1,21 +1,19 @@
+import AimReticle from "@/components/canvas/AimReticle";
+import Atmosphere from "@/components/canvas/Atmosphere";
+import BowWave from "@/components/canvas/BowWave";
 import Bullets from "@/components/canvas/Bullets";
 import CannonSmoke from "@/components/canvas/CannonSmoke";
 import CombatControls from "@/components/canvas/CombatControls";
-import AimReticle from "@/components/canvas/AimReticle";
-import Atmosphere from "@/components/canvas/Atmosphere";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
 import FollowCamera from "@/components/canvas/FollowCamera";
-import Lightning from "@/components/canvas/Lightning";
-import StormDebug from "@/components/canvas/StormDebug";
-import WorldClock from "@/components/canvas/WorldClock";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
 import IslandImpactEffects from "@/components/canvas/IslandImpactEffects";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
-import WindStreaks from "@/components/canvas/WindStreaks";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
+import Lightning from "@/components/canvas/Lightning";
 import Moon from "@/components/canvas/Moon";
 import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
@@ -23,23 +21,26 @@ import Rain from "@/components/canvas/Rain";
 import RainSplashes from "@/components/canvas/RainSplashes";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
+import StormDebug from "@/components/canvas/StormDebug";
+import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBounds from "@/components/canvas/WorldBounds";
+import WorldClock from "@/components/canvas/WorldClock";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
+import CreditsButton from "@/components/ui/CreditsButton";
+import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
-import CreditsButton from "@/components/ui/CreditsButton";
-import CreditsPanel from "@/components/ui/CreditsPanel";
-import Minimap from "@/components/ui/Minimap";
-import { CAMERA } from "@/config/camera";
 import { BULLET } from "@/config/bullets";
+import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
-import { WEATHER } from "@/config/weather";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
+import { WEATHER } from "@/config/weather";
 import { useModeKeys } from "@/hooks/useModeKeys";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { KeyboardControls, OrbitControls, Stats } from "@react-three/drei";
@@ -93,13 +94,15 @@ function App() {
       {/* CAPTAS DE ENTRADA Y COMPONENTES DE INTERFAZ HTML (Viven fuera del Canvas 3D) */}
       <GameInputs />
       <BoundaryWarning />
-      <CombatHud />{/* Muestra el lado activo y las teclas disponibles solo en combate */}
+      <CombatHud />
+      {/* Muestra el lado activo y las teclas disponibles solo en combate */}
       <IslandPrompt /> {/* Botón flotante de "Ver Isla" cuando estás cerca */}
       <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
-      <ResumePanel />{" "}
-      <CreditsPanel /> {/* Créditos de modelos, fuente e imágenes (HU32) */}
+      <ResumePanel /> <CreditsPanel />{" "}
+      {/* Créditos de modelos, fuente e imágenes (HU32) */}
       <CreditsButton /> {/* Botón Créditos, solo navegando (HU32) */}
-      <Minimap /> {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
+      <Minimap />{" "}
+      {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
       <LoadingScreen />{" "}
@@ -113,37 +116,43 @@ function App() {
           near: 1,
           far: 30000, // Deja margen para ver el océano al alejar la cámara en modo debug.
         }}
-                onCreated={({ gl }) => {
+        onCreated={({ gl }) => {
           // Si el navegador suelta el contexto WebGL y no lo devuelve en unos segundos, se muestra el mensaje.
           // Se espera un poco porque en celulares el contexto puede perderse y volver al cambiar de pestaña.
           let timer;
           gl.domElement.addEventListener("webglcontextlost", () => {
-            timer = setTimeout(() => setContextLost(true), CONTEXT_RESTORE_WAIT_MS);
+            timer = setTimeout(
+              () => setContextLost(true),
+              CONTEXT_RESTORE_WAIT_MS,
+            );
           });
-          gl.domElement.addEventListener("webglcontextrestored", () => clearTimeout(timer));
+          gl.domElement.addEventListener("webglcontextrestored", () =>
+            clearTimeout(timer),
+          );
         }}
       >
         {IS_DEV && <Stats showPanel={0} />}
         {IS_DEV && <DevRenderInfo />}
-        
         {/*Permite leer el tiempo */}
-        <WorldClock/>
+        <WorldClock />
         {DEBUG_CAMERA &&
           (mode === MODES.NAVIGATION || mode === MODES.COMBAT) && (
             <StormDebug />
           )}
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
-        <Atmosphere />{" "}
-        <NightStars /> {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
+        <Atmosphere /> <NightStars />{" "}
+        {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
         <Moon /> {/* Luna visible opuesta al sol (HU20) */}
         {WEATHER.rain.layers.map((layer) => (
           <Rain key={layer.seed} layer={layer} />
         ))}
         <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
         <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
-        <Lightning /> {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
+        <Lightning />{" "}
+        {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
+        <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
@@ -184,8 +193,10 @@ function App() {
         </Suspense>
         <IslandImpactEffects />
         <CannonSmoke />
-        <CombatControls />{/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
-        <AimReticle />{/* Dibuja la línea de trayectoria y el anillo donde caería la bala */}
+        <CombatControls />
+        {/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
+        <AimReticle />
+        {/* Dibuja la línea de trayectoria y el anillo donde caería la bala */}
         {/* GESTIÓN DE CÁMARAS:
             Si entraste en modo debug, monta <OrbitControls> para poder orbitar y arrastrar el mundo con el ratón.
             Si juegas normalmente, monta <FollowCamera />, que persigue cinemáticamente la popa del barco. */}

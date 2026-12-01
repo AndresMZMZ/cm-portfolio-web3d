@@ -1,0 +1,130 @@
+import { BULLET } from "@/config/bullets";
+import { SHIP } from "@/config/ship";
+import { WAKE } from "@/config/wake";
+import { createFoamTexture } from "@/utils/foamTexture";
+import { createRibbon, finishRibbon, writeSection } from "@/utils/wakeRibbon";
+import { sampleWave } from "@/utils/waves";
+import { worldState } from "@/utils/worldState";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+
+// Ola de proa (HU10-2): dos brazos de espuma en V que salen de la proa y se abren con el ángulo de Kelvin.
+// Cada brazo es una cinta (wakeRibbon.js) que se reescribe en cada frame; crece con la velocidad hacia adelante y desaparece al detenerse o ir en reversa.
+// La espuma va a y = nivel del mar + altura de la ola + yOffset, con la receta anti parpadeo del proyecto (renderOrder, depthWrite en false, toneMapped en false).
+// Nombres en inglés: arm (brazo), side (lado: -1 babor, 1 estribor), strength (fuerza de la ola), origin (origen).
+const KELVIN = THREE.MathUtils.degToRad(WAKE.kelvinAngle);
+const SIDES = [-1, 1];
+const FOAM = new THREE.Color(WAKE.foamColor);
+const TINT = new THREE.Color(WAKE.tintColor);
+const [BOW_X, BOW_Z] = WAKE.hull.bow;
+
+export default function BowWave() {
+  const { sections, armLength, startOffset, startWidth, endWidth, fadePower, minSpeedRatio, fullSpeedRatio, tile, flow } =
+    WAKE.bow;
+  const groupRef = useRef();
+  const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura de la ola bajo cada sección
+
+  const { ribbons, material, texture } = useMemo(() => {
+    const foamTexture = createFoamTexture(WAKE.texture);
+    const foamMaterial = new THREE.MeshBasicMaterial({
+      map: foamTexture,
+      vertexColors: true, // Con color de 4 componentes (RGBA) el alpha de cada vértice controla la transparencia
+      transparent: true,
+      opacity: WAKE.opacity,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    });
+    return { ribbons: SIDES.map(() => createRibbon(sections)), material: foamMaterial, texture: foamTexture };
+  }, [sections]);
+
+  useEffect(
+    () => () => {
+      ribbons.forEach((ribbon) => ribbon.geometry.dispose());
+      material.dispose();
+      texture.dispose();
+    },
+    [ribbons, material, texture],
+  );
+
+  // oxlint-disable react/immutability -- Los buffers, el material y la textura de Three.js se actualizan en cada frame.
+  useFrame((state) => {
+    const group = groupRef.current;
+    if (!group) return;
+
+    // Solo cuenta la velocidad hacia adelante: en reversa no hay V.
+    const shipSpeed = Number.isFinite(worldState.shipSpeed)
+      ? worldState.shipSpeed
+      : 0;
+    const forwardRatio = Math.max(shipSpeed, 0) / SHIP.speed;
+    const strength = THREE.MathUtils.smoothstep(forwardRatio, minSpeedRatio, fullSpeedRatio);
+    group.visible = strength > 0.001;
+    if (!group.visible) return;
+
+    const heading = worldState.shipHeading;
+    const forwardX = Math.sin(heading); // Vector unitario hacia donde mira el barco
+    const forwardZ = -Math.cos(heading);
+    const rightX = Math.cos(heading); // Vector unitario hacia estribor
+    const rightZ = Math.sin(heading);
+    const { x: shipX, z: shipZ } = worldState.shipPosition;
+    const time = state.clock.elapsedTime;
+    const length = THREE.MathUtils.lerp(armLength * 0.35, armLength, strength);
+    const sinK = Math.sin(KELVIN);
+    const cosK = Math.cos(KELVIN);
+
+    ribbons.forEach((ribbon, index) => {
+      const side = SIDES[index];
+      // Dirección del brazo: hacia atrás y hacia su lado, formando el ángulo de Kelvin con la quilla.
+      const dirX = rightX * side * sinK - forwardX * cosK;
+      const dirZ = rightZ * side * sinK - forwardZ * cosK;
+      // Origen: la proa en el mundo (con una pequeña separación lateral por brazo).
+      const originX = shipX + rightX * (BOW_X + side * startOffset) - forwardX * BOW_Z;
+      const originZ = shipZ + rightZ * (BOW_X + side * startOffset) - forwardZ * BOW_Z;
+
+      for (let i = 0; i < sections; i++) {
+        const t = i / (sections - 1);
+        const distance = t * length;
+        const x = originX + dirX * distance;
+        const z = originZ + dirZ * distance;
+        const y = BULLET.seaLevel + sampleWave(x, z, time, wave.current).height + WAKE.yOffset;
+        const alpha = strength * THREE.MathUtils.smoothstep(t, 0, 0.12) * (1 - t) ** fadePower;
+        writeSection(
+          ribbon,
+          i,
+          x,
+          y,
+          z,
+          dirX,
+          dirZ,
+          THREE.MathUtils.lerp(startWidth, endWidth, t),
+          FOAM.r + (TINT.r - FOAM.r) * t, // De blanco a turquesa pálido
+          FOAM.g + (TINT.g - FOAM.g) * t,
+          FOAM.b + (TINT.b - FOAM.b) * t,
+          alpha,
+          distance / tile,
+        );
+      }
+      finishRibbon(ribbon);
+    });
+
+    // De noche la espuma se atenúa con la luz del mar (seaLight: 1 de día, 0.12 de noche); de día queda al máximo.
+    material.color.setScalar(THREE.MathUtils.lerp(WAKE.nightFloor, 1, worldState.day.seaLight));
+    texture.offset.x = -time * flow; // La espuma se aleja de la proa
+  });
+  // oxlint-enable react/immutability
+
+  return (
+    <group ref={groupRef} visible={false}>
+      {ribbons.map((ribbon, index) => (
+        <mesh
+          key={SIDES[index]}
+          geometry={ribbon.geometry}
+          material={material}
+          frustumCulled={false}
+          renderOrder={1}
+        />
+      ))}
+    </group>
+  );
+}
