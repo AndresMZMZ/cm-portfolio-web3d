@@ -14,6 +14,8 @@ import * as THREE from "three";
 export default function WorldClock() {
   const scene = useThree((state) => state.scene);
   const shipRef = useRef(null); // Barco, buscado por nombre una sola vez
+  const shipQuat = useRef(new THREE.Quaternion());
+  const shipForward = useRef(new THREE.Vector3());
 
   useFrame((state, delta) => {
     // Se limita delta para que al volver a la pestaña no se salte medio ciclo de golpe.
@@ -44,7 +46,12 @@ export default function WorldClock() {
     );
     // Posición del barco y tormenta que le toca. Con el clima desactivado la tormenta vale 0.
     if (!shipRef.current) shipRef.current = scene.getObjectByName("ship") ?? null;
-    if (shipRef.current) worldState.shipPosition.copy(shipRef.current.position);
+    if (shipRef.current) {
+      worldState.shipPosition.copy(shipRef.current.position);
+      shipRef.current.getWorldQuaternion(shipQuat.current);
+      shipForward.current.set(0, 0, -1).applyQuaternion(shipQuat.current);
+      worldState.shipHeading = Math.atan2(shipForward.current.x, -shipForward.current.z);
+    }
     // Zonas de tormenta de este frame; con el clima desactivado todas valen 0. La tormenta del barco sale de esas zonas.
     const { weatherEnabled } = useWorldStore.getState();
     updateStormCells(worldState.cells, state.clock.elapsedTime, weatherEnabled);

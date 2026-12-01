@@ -2,7 +2,9 @@ import { MODES, useGameStore } from "@/store/useGameStore";
 
 // Botón que abre el panel de créditos (HU32). Solo se ve navegando: en combate se oculta para no estorbar al HUD,
 // y así la barra espaciadora (disparo) nunca puede activarlo por tener el foco.
-// Estilos en línea, igual que IslandPrompt. Abajo a la izquierda para no chocar con los avisos centrados.
+// Estilos en línea, igual que IslandPrompt. Arriba a la derecha
+//  (HU11): abajo a la izquierda está el minimapa,
+
 export default function CreditsButton() {
   const mode = useGameStore((s) => s.mode);
   const openPanel = useGameStore((s) => s.openPanel);
@@ -12,11 +14,16 @@ export default function CreditsButton() {
   return (
     <button
       type="button"
+      aria-label="Abrir créditos y atribuciones"
       onClick={() => openPanel("creditos")}
       style={{
         position: "fixed",
-        left: 16,
-        bottom: 16,
+        right: 16,
+        top: 16,
+        left: "auto",
+        bottom: "auto",
+        width: "auto",
+        height: "auto",
         zIndex: 10,
         padding: "8px 14px",
         fontSize: 14,

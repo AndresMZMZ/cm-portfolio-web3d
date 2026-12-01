@@ -54,6 +54,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
 - Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
 - Panel de créditos, abierto con el botón "Créditos" durante la navegación, con autor, fuente y licencia de cada recurso externo.
+- Minimapa circular heading-up con indicador dinámico del Norte, niebla de guerra e íconos temáticos para las islas y futuros contactos.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
 
 <a id="tecnologias"></a>
@@ -210,6 +211,7 @@ cm-portfolio-web3d/
 │   │       ├── ◈ IslandPrompt.jsx    # Botón para abrir la isla cercana
 │   │       ├── ▤ LoadingScreen.css   # Estilos de la pantalla de carga
 │   │       ├── ◈ LoadingScreen.jsx   # Pantalla inicial y progreso
+│   │       ├── ◈ Minimap.jsx         # Minimapa, brújula y contactos del radar (HU11)
 │   │       ├── ▤ ProjectPanel.css    # Estilos del panel de proyectos
 │   │       ├── ◈ ProjectPanel.jsx    # Panel de proyectos y trayectoria
 │   │       ├── ◈ ResumePanel.jsx     # Panel de estudios, gustos y redes
@@ -229,6 +231,7 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
+│   │   ├── ⌨ minimap.js              # Configuración del minimapa
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco
 │   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
@@ -245,8 +248,10 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
 │   │   ├── ⌨ ballistics.js           # Cálculo de trayectorias balísticas
 │   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
+│   │   ├── ⌨ fogOfWar.js             # Revelación progresiva del minimapa
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
+│   │   ├── ⌨ minimapIcons.js         # Íconos vectoriales del minimapa
 │   │   ├── ⌨ oceanGeometry.js        # Malla circular del océano
 │   │   ├── ⌨ signActions.js          # Acción de cada cartel (panel o enlace)
 │   │   ├── ⌨ storm.js                # Zonas de tormenta e intensidad por punto
@@ -293,6 +298,8 @@ Este proyecto se encuentra en desarrollo activo.
 |   3    | Zonas de clima amplias y visualizador de depuración (HT10) |   ✅   |
 |   3    | Mensaje claro si el navegador no soporta 3D (HU31) |   ✅   |
 |   3    | Créditos de modelos y texturas de terceros (HU32) |   ✅   |
+|   3    | Islas protegidas con efectos visuales de impacto (HU15) |   ✅   |
+|   3    | Minimapa heading-up, indicador de Norte, niebla e íconos temáticos (HU11) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente

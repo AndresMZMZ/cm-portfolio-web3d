@@ -33,6 +33,7 @@ import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
 import CreditsButton from "@/components/ui/CreditsButton";
 import CreditsPanel from "@/components/ui/CreditsPanel";
+import Minimap from "@/components/ui/Minimap";
 import { CAMERA } from "@/config/camera";
 import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
@@ -98,6 +99,7 @@ function App() {
       <ResumePanel />{" "}
       <CreditsPanel /> {/* Créditos de modelos, fuente e imágenes (HU32) */}
       <CreditsButton /> {/* Botón Créditos, solo navegando (HU32) */}
+      <Minimap /> {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
       <LoadingScreen />{" "}
