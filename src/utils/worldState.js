@@ -14,5 +14,7 @@ export const worldState = {
   cells: createStormCells(), // Zonas de tormenta del frame actual (las actualiza WorldClock)
   storm: 0, // Intensidad de tormenta en la posición del barco, de 0 a 1 (0 si el clima está desactivado)
   shipPosition: new THREE.Vector3(), // Posición del barco; la leen la lluvia, las salpicaduras y las ráfagas
+  shipHeading: 0, // Rumbo en radianes (0 = norte -Z, horario); WorldClock lo actualiza y Minimap lo lee
+  contacts: [], // Embarcaciones externas para mostrar en el radar (HU11, escenario 4)
   flash: 0, // Destello de rayo actual, de 0 a 1; Lightning lo escribe y Atmosphere lo lee
 };

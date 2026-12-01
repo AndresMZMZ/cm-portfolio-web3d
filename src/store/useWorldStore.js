@@ -12,4 +12,11 @@ export const useWorldStore = create((set) => ({
   setCycleMode: (cycleMode) => set({ cycleMode }),
   weatherEnabled: !prefersReducedMotion,
   setWeatherEnabled: (weatherEnabled) => set({ weatherEnabled }),
+  discoveredIslands: [], // IDs de islas descubiertas por el jugador (HU11)
+  discoverIsland: (id) =>
+    set((state) =>
+      state.discoveredIslands.includes(id)
+        ? state
+        : { discoveredIslands: [...state.discoveredIslands, id] },
+    ),
 }));
