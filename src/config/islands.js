@@ -24,7 +24,7 @@ export const ISLANDS = [
       {
         label: 'isla',
         left: -76,   // borde izquierdo (-X), ajustado al terreno visible
-        right: 90, // borde derecho (+X), evita colisiones fuera de la roca
+        right: 117, // borde derecho (+X), evita colisiones fuera de la roca
         back: -158,  // borde trasero (-Z, hacia el fondo)
         front: 64,   // borde delantero (+Z, hacia donde nace el barco)
         bottom: -73, // borde inferior (-Y,sumergido bajo el agua)
