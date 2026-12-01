@@ -47,6 +47,7 @@ export default function SternTrail() {
     endWidth,
     widthPower,
     fadePower,
+    fadeStart,
     minSpeedRatio,
     fullSpeedRatio,
     tile,
@@ -59,7 +60,11 @@ export default function SternTrail() {
 
   const { ribbon, material, texture, sim } = useMemo(() => {
     // Semilla distinta a la de la ola de proa para que no repitan el mismo patrón de espuma.
-    const foamTexture = createFoamTexture({ ...WAKE.texture, seed: WAKE.texture.seed + 1 });
+    const foamTexture = createFoamTexture({
+      ...WAKE.texture,
+      seed: WAKE.texture.seed + 1,
+      pattern: "stern",
+    });
     const foamMaterial = new THREE.MeshBasicMaterial({
       map: foamTexture,
       vertexColors: true,
@@ -195,6 +200,8 @@ export default function SternTrail() {
         dirZ = dz / length;
       }
       const ageFraction = Math.min(pointAge[k] / lifetime, 1);
+      const remainingFoam = 1 - THREE.MathUtils.smoothstep(ageFraction, fadeStart, 1);
+      const spreadFraction = THREE.MathUtils.clamp(ageFraction / fadeStart, 0, 1);
       const y = BULLET.seaLevel + sampleWave(pointX[k], pointZ[k], time, wave.current).height + WAKE.yOffset;
       writeSection(
         ribbon,
@@ -204,11 +211,11 @@ export default function SternTrail() {
         pointZ[k],
         dirX,
         dirZ,
-        THREE.MathUtils.lerp(startWidth, endWidth, ageFraction ** widthPower),
+        THREE.MathUtils.lerp(startWidth, endWidth, spreadFraction ** widthPower),
         FOAM.r + (TINT.r - FOAM.r) * ageFraction, // De blanco a turquesa pálido con la edad
         FOAM.g + (TINT.g - FOAM.g) * ageFraction,
         FOAM.b + (TINT.b - FOAM.b) * ageFraction,
-        pointPower[k] * (1 - ageFraction) ** fadePower,
+        pointPower[k] * remainingFoam ** fadePower,
         pointPath[k] / tile, // El recorrido acumulado deja la espuma fija en el agua
       );
     }

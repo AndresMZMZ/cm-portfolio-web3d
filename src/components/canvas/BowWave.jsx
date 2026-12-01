@@ -20,8 +20,23 @@ const TINT = new THREE.Color(WAKE.tintColor);
 const [BOW_X, BOW_Z] = WAKE.hull.bow;
 
 export default function BowWave() {
-  const { sections, armLength, startOffset, startWidth, endWidth, fadePower, minSpeedRatio, fullSpeedRatio, tile, flow } =
-    WAKE.bow;
+  const {
+    sections,
+    armLength,
+    startOffset,
+    startWidth,
+    midWidth,
+    widthPeakAt,
+    collarLength,
+    collarAngle,
+    endWidth,
+    fadePower,
+    fadeStart,
+    minSpeedRatio,
+    fullSpeedRatio,
+    tile,
+    flow,
+  } = WAKE.bow;
   const groupRef = useRef();
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura de la ola bajo cada sección
 
@@ -70,25 +85,51 @@ export default function BowWave() {
     const { x: shipX, z: shipZ } = worldState.shipPosition;
     const time = state.clock.elapsedTime;
     const length = THREE.MathUtils.lerp(armLength * 0.35, armLength, strength);
-    const sinK = Math.sin(KELVIN);
-    const cosK = Math.cos(KELVIN);
 
     ribbons.forEach((ribbon, index) => {
       const side = SIDES[index];
-      // Dirección del brazo: hacia atrás y hacia su lado, formando el ángulo de Kelvin con la quilla.
-      const dirX = rightX * side * sinK - forwardX * cosK;
-      const dirZ = rightZ * side * sinK - forwardZ * cosK;
-      // Origen: la proa en el mundo (con una pequeña separación lateral por brazo).
+      // Origen: en la proa que corta el agua, detrás del bauprés y junto a ambos costados.
       const originX = shipX + rightX * (BOW_X + side * startOffset) - forwardX * BOW_Z;
       const originZ = shipZ + rightZ * (BOW_X + side * startOffset) - forwardZ * BOW_Z;
+      let x = originX;
+      let z = originZ;
+      let previousDistance = 0;
+      const angleAt = (distance) =>
+        THREE.MathUtils.lerp(
+          THREE.MathUtils.degToRad(collarAngle),
+          KELVIN,
+          THREE.MathUtils.smoothstep(distance, 0, collarLength),
+        );
 
       for (let i = 0; i < sections; i++) {
         const t = i / (sections - 1);
         const distance = t * length;
-        const x = originX + dirX * distance;
-        const z = originZ + dirZ * distance;
+        if (i > 0) {
+          const step = distance - previousDistance;
+          const stepAngle = angleAt((distance + previousDistance) / 2);
+          const stepX = rightX * side * Math.sin(stepAngle) - forwardX * Math.cos(stepAngle);
+          const stepZ = rightZ * side * Math.sin(stepAngle) - forwardZ * Math.cos(stepAngle);
+          x += stepX * step;
+          z += stepZ * step;
+        }
+        const angle = angleAt(distance);
+        const dirX = rightX * side * Math.sin(angle) - forwardX * Math.cos(angle);
+        const dirZ = rightZ * side * Math.sin(angle) - forwardZ * Math.cos(angle);
         const y = BULLET.seaLevel + sampleWave(x, z, time, wave.current).height + WAKE.yOffset;
-        const alpha = strength * THREE.MathUtils.smoothstep(t, 0, 0.12) * (1 - t) ** fadePower;
+        const remainingFoam = 1 - THREE.MathUtils.smoothstep(t, fadeStart, 1);
+        const alpha = strength * remainingFoam ** fadePower;
+        const halfWidth =
+          t <= widthPeakAt
+            ? THREE.MathUtils.lerp(
+                startWidth,
+                midWidth,
+                THREE.MathUtils.smoothstep(t, 0, widthPeakAt),
+              )
+            : THREE.MathUtils.lerp(
+                midWidth,
+                endWidth,
+                THREE.MathUtils.smoothstep(t, widthPeakAt, 1),
+              );
         writeSection(
           ribbon,
           i,
@@ -97,13 +138,14 @@ export default function BowWave() {
           z,
           dirX,
           dirZ,
-          THREE.MathUtils.lerp(startWidth, endWidth, t),
+          halfWidth,
           FOAM.r + (TINT.r - FOAM.r) * t, // De blanco a turquesa pálido
           FOAM.g + (TINT.g - FOAM.g) * t,
           FOAM.b + (TINT.b - FOAM.b) * t,
           alpha,
           distance / tile,
         );
+        previousDistance = distance;
       }
       finishRibbon(ribbon);
     });
