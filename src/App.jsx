@@ -21,6 +21,7 @@ import Rain from "@/components/canvas/Rain";
 import RainSplashes from "@/components/canvas/RainSplashes";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
+import SternTrail from "@/components/canvas/SternTrail"
 import StormDebug from "@/components/canvas/StormDebug";
 import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBounds from "@/components/canvas/WorldBounds";
@@ -153,6 +154,7 @@ function App() {
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
         <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
+        <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}

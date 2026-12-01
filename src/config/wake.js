@@ -20,7 +20,7 @@ export const WAKE = {
   // Ola de proa (BowWave.jsx). minSpeedRatio y fullSpeedRatio: fracción de SHIP.speed donde la V aparece y alcanza su fuerza total.
   bow: {
     sections: 16, // Secciones de cada brazo
-    armLength: 110, // Largo de cada brazo a velocidad máxima
+    armLength: 150, // Largo de cada brazo a velocidad máxima
     startOffset: 5, // Separación lateral del arranque de cada brazo respecto a la quilla
     startWidth: 1.2, // Semiancho de la cinta en la proa
     endWidth: 7, // Semiancho al final del brazo
@@ -31,13 +31,23 @@ export const WAKE = {
     flow: 0.6, // Corriente de la espuma alejándose de la proa (cambia el signo si va hacia la proa)
   },
 
-  // Rastro de popa (SternTrail.jsx, Commit 2).
+  // Rastro de popa (SternTrail.jsx). lifetime (vida), dissipateTime (tiempo de disipación), spacing (espaciado), tile (repetido de textura).
   trail: {
-    lifetime: 6, // Segundos que tarda en disiparse al detenerse
-    spacing: 4, // Distancia entre secciones del rastro
-    startWidth: 10,
-    endWidth: 38,
-    reverseFactor: 0.4, // En reversa no hay V y el rastro queda al 40 %
+    lifetime: 14, // Segundos que vive una muestra navegando; a SHIP.speed el rastro mide casi lifetime × 50 u, unos 5 largos de barco
+    dissipateTime: 5.5, // Al detenerse, la cola completa se disipa en este tiempo
+    reverseAgeRate: 3, // En reversa las muestras envejecen 3 veces más rápido: rastro corto
+    reverseFactor: 0.4, // En reversa la intensidad es del 40 %
+    spacing: 5, // Distancia recorrida entre muestras
+    resetDistance: 60, // Si el barco salta más que esto entre muestras (teletransporte), el rastro se reinicia
+    startInset: 14, // El rastro nace esta distancia dentro del casco para que el inicio quede oculto bajo el barco
+    startWidth: 11, // Semiancho en la popa
+    endWidth: 44, // Semiancho al final de la cola
+    widthPower: 0.7, // Menor que 1: se ensancha rápido al inicio y más lento al final
+    fadePower: 1.2, // Qué tan rápido se desvanece con la edad
+    minSpeedRatio: 0.03, // Fracción de SHIP.speed donde empieza a emitir
+    fullSpeedRatio: 0.5, // Fracción de SHIP.speed donde alcanza intensidad total
+    tile: 70, // Largo, en unidades del mundo, de un repetido de la textura
+    opacity: 0.95,
   },
 
   // Textura de espuma procedural (foamTexture.js). seed (semilla) fija: siempre se genera igual.
