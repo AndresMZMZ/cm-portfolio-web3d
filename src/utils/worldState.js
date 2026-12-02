@@ -1,0 +1,21 @@
+import { DAY_CYCLE } from "@/config/dayCycle";
+import { createDayState, getDayState } from "@/utils/dayCycle";
+import { createStormCells } from "@/utils/storm";
+import * as THREE from "three";
+
+// Estado compartido del mundo (HU20). Es un objeto mutable a propósito: WorldClock lo escribe en cada frame
+// y los demás componentes lo leen dentro de useFrame, sin re-renderizar React 60 veces por segundo.
+// Los pasos siguientes agregarán aquí el faro, el clima y los destellos.
+// Nombres en inglés: worldState (estado del mundo), time (hora del ciclo, de 0 a 1), day (paleta del momento).
+export const worldState = {
+  time: DAY_CYCLE.startTime,
+  day: getDayState(DAY_CYCLE.startTime, createDayState()),
+  sunDirection: new THREE.Vector3(1, 0, 0), // Vector unitario hacia el sol; WorldClock lo recalcula en cada frame y la luna usa el opuesto
+  cells: createStormCells(), // Zonas de tormenta del frame actual (las actualiza WorldClock)
+  storm: 0, // Intensidad de tormenta en la posición del barco, de 0 a 1 (0 si el clima está desactivado)
+  shipPosition: new THREE.Vector3(), // Posición del barco; la leen la lluvia, las salpicaduras y las ráfagas
+  shipHeading: 0, // Rumbo en radianes (0 = norte -Z, horario); WorldClock lo actualiza y Minimap lo lee
+  shipSpeed: 0, // Velocidad con signo del barco; WorldClock la actualiza y BowWave la usa
+  contacts: [], // Embarcaciones externas para mostrar en el radar (HU11, escenario 4)
+  flash: 0, // Destello de rayo actual, de 0 a 1; Lightning lo escribe y Atmosphere lo lee
+};

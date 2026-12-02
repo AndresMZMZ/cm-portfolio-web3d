@@ -80,3 +80,90 @@ export const RESUME = {
   interests: ['Fútbol', 'Experiencias web interactivas y 3D'],
   cvUrl: '', // Pega aquí el enlace a tu CV (Google Drive, PDF en public/, etc.) o déjalo '' para mostrar "Próximamente"
 }
+// Créditos de los recursos externos y propios (HU32). Es la misma información de docs/CREDITOS.md: si cambias uno, actualiza el otro.
+// Nombres en inglés: group (grupo), items (elementos), title (título), file (archivo), author (autor), authorUrl (enlace del autor),
+// sourceLabel y sourceUrl (nombre y enlace de la fuente), license y licenseUrl (licencia y su enlace), changes (modificaciones).
+// Un enlace vacío ('') se muestra como texto sin enlace.
+export const CREDITS = [
+  {
+    group: 'Modelos 3D',
+    items: [
+      {
+        title: 'Lighthouse Diorama',
+        file: 'lighthouse.glb',
+        author: 'Jake.Hatt',
+        authorUrl: 'https://sketchfab.com/Jake.Hatt',
+        sourceLabel: 'Sketchfab - Lighthouse Diorama',
+        sourceUrl: 'https://sketchfab.com/3d-models/lighthouse-diorama-de9ba38a375e42619370264a94bdd218',
+        license: 'CC-BY-4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        changes: 'Optimizado para web (compresión Draco y texturas WebP a 1024 px) e integrado con gltfjsx.',
+      },
+      {
+        title: 'The Black Pearl',
+        file: 'barco-prueba.glb',
+        author: 'LakoGibibi',
+        authorUrl: 'https://sketchfab.com/LakoGibibi',
+        sourceLabel: 'Sketchfab - The Black Pearl',
+        sourceUrl: 'https://sketchfab.com/3d-models/the-black-pearl-997a4cce88564232bd1ff01e2287f2b4',
+        license: 'CC-BY-4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        changes: 'Optimizado para web (compresión Draco y texturas WebP a 1024 px) e integrado con gltfjsx.',
+      },
+      {
+        title: 'Sea Keep "Lonely Watcher"',
+        file: 'isla-redes.glb',
+        author: 'Artjoms Horosilovs',
+        authorUrl: 'https://sketchfab.com/Artjoms_Horosilovs',
+        sourceLabel: 'Sketchfab - Sea Keep "Lonely Watcher"',
+        sourceUrl: 'https://sketchfab.com/3d-models/sea-keep-lonely-watcher-09a15a0c14cb4accaf060a92bc70413d',
+        license: 'CC-BY-NC-SA-4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+        changes: 'Mallas separadas en Blender y optimizado para web (compresión Draco y texturas WebP a 1024 px). Esta versión modificada se comparte bajo la misma licencia.',
+      },
+    ],
+  },
+  {
+    group: 'Tipografías',
+    items: [
+      {
+        title: 'Pirata One',
+        file: 'PirataOne-Regular.ttf',
+        author: 'Tart Workshop (diseñador: Rodrigo Fuenzalida)',
+        authorUrl: '',
+        sourceLabel: 'Google Fonts - Pirata One',
+        sourceUrl: 'https://fonts.google.com/specimen/Pirata+One',
+        license: 'SIL Open Font License 1.1 (SIL OFL)',
+        licenseUrl: 'https://openfontlicense.org',
+        changes: '',
+      },
+    ],
+  },
+  {
+    group: 'Imágenes e íconos',
+    items: [
+      {
+        title: 'Rosa de los vientos',
+        file: 'rosaDeLosVientos.webp',
+        author: 'Diseño del equipo asistido por IA (Google Gemini)',
+        authorUrl: '',
+        sourceLabel: 'Referencia visual: Vintage Nautical Wind Rose (Pngtree)',
+        sourceUrl: 'https://pngtree.com/freepng/vintage-nautical-wind-rose-compass-with-sea-monster-and-pocket-watch-vector-for-adventure-map-design_24105489.html',
+        license: 'Uso libre para el proyecto (obra original generada mediante prompt)',
+        licenseUrl: '',
+        changes: 'Optimizada con Squoosh.app (formato WebP).',
+      },
+      {
+        title: 'Cursor de estrella náutica',
+        file: 'cursor-estrella.png',
+        author: 'Diseño propio asistido por IA (Google Gemini)',
+        authorUrl: '',
+        sourceLabel: 'Referencia visual: Pinterest - Rosa náutica / Estrella de compás',
+        sourceUrl: 'https://mx.pinterest.com/pin/682365781073785635/',
+        license: 'Uso libre para el proyecto (obra original generada mediante prompt)',
+        licenseUrl: '',
+        changes: 'Exportado a PNG de 32×32 px con fondo transparente.',
+      },
+    ],
+  },
+]

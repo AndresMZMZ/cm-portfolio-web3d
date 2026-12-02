@@ -1,11 +1,14 @@
+import { createOceanDiscGeometry } from "@/utils/oceanGeometry";
 import { wavesToGlsl } from "@/utils/waves";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useEffect } from "react";
+import { worldState } from "@/utils/worldState";
 import * as THREE from "three";
 
 //  CONFIGURACIÓN DEL ENTORNO DEL OCÉANO:
-const OCEAN_SIZE = 8000;     // Extensión (ancho por largo).
-const OCEAN_SEGMENTS = 512; // Densidad de la malla (subdivisiones); a mayor valor, más detalle en las olas.
+const OCEAN_RADIUS = 8500; // Deja 500 unidades de agua después del límite navegable.
+const OCEAN_RINGS = 360;    // Anillos concéntricos; más anillos, más detalle y más peso para la GPU.
+const OCEAN_SEGMENTS = 360; // Vértices por anillo.
 
 // PARÁMETROS DEL MAR (Variables de control estético y visual):
 const SEA = {
@@ -157,7 +160,7 @@ export default function Ocean() {
            float fres = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.0);
            totalEmissiveRadiance += uSky * fres * uFresnel;  // Reflejo del color celeste del cielo
            totalEmissiveRadiance += diffuseColor.rgb * uGlow; // Luz interna simulada del agua
-           totalEmissiveRadiance += vec3(foam) * 0.3;         // Brillo sutil para destacar la espuma`,
+           totalEmissiveRadiance += vec3(foam) * uGlow;       // Brillo sutil de la espuma; baja de noche junto con el brillo del agua`,
         );
       
       // Guarda la referencia del shader compilado para actualizarlo dinámicamente
@@ -172,8 +175,20 @@ export default function Ocean() {
   // useFrame únicamente se encarga de enviar el contador de tiempo global para la animación.
   useFrame(({ clock }) => {
     const shader = shaderRef.current;
-    if (shader) shader.uniforms.uTime.value = clock.elapsedTime;
+    if (shader) {
+      shader.uniforms.uTime.value = clock.elapsedTime;
+      // El reflejo del cielo y el brillo propio del agua siguen la hora del ciclo (HU20).
+      const { day } = worldState;
+      shader.uniforms.uSky.value.copy(day.seaSky);
+      shader.uniforms.uGlow.value = SEA.glow * day.seaLight;
+    }
   });
+
+  const geometry = useMemo(
+    () => createOceanDiscGeometry(OCEAN_RADIUS, OCEAN_RINGS, OCEAN_SEGMENTS),
+    [],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
     <group>
@@ -182,14 +197,11 @@ export default function Ocean() {
         rotation={[-Math.PI / 2, 0, 0]} // Rota el plano horizontalmente para que actúe como suelo.
         receiveShadow
         material={material}
-      >
-        <planeGeometry
-          args={[OCEAN_SIZE, OCEAN_SIZE, OCEAN_SEGMENTS, OCEAN_SEGMENTS]}
-        />
-      </mesh>
+        geometry={geometry}
+      />
       {/* Ajusta aquí la profundidad y el color del fondo marino. */}
       <mesh position-y={-40} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[OCEAN_SIZE, OCEAN_SIZE, 1, 1]} />
+        <circleGeometry args={[OCEAN_RADIUS, 96]} />
         <meshBasicMaterial color="#052336" />
       </mesh>
     </group>

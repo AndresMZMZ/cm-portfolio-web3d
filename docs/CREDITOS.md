@@ -5,14 +5,14 @@
 - **Lighthouse Diorama (`lighthouse.glb`):**
   - **Autor:** <a href="https://sketchfab.com/Jake.Hatt" target="_blank">Jake.Hatt</a>
   - **Fuente:** <a href="https://sketchfab.com/3d-models/lighthouse-diorama-de9ba38a375e42619370264a94bdd218" target="_blank">Sketchfab - Lighthouse Diorama</a>
-  - **Licencia:** <a href="https://creativecommons.org" target="_blank">CC-BY-4.0</a>
-  - **Modificaciones:** Geometría y texturas optimizadas para web mediante `gltf.report` (compresión Draco y texturas WebP a 1024px) e integrado con `gltfjsx`.
+  - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+  - **Modificaciones:** Geometría y texturas optimizadas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integrado con `gltfjsx`.
 
 - **The Black Pearl (`barco-prueba.glb`):**
   - **Autor:** <a href="https://sketchfab.com/LakoGibibi" target="_blank">LakoGibibi</a>
   - **Fuente:** <a href="https://sketchfab.com/3d-models/the-black-pearl-997a4cce88564232bd1ff01e2287f2b4" target="_blank">Sketchfab - The Black Pearl</a>
-  - **Licencia:** <a href="https://creativecommons.org" target="_blank">CC-BY-4.0</a>
-  - **Modificaciones:** Geometría y texturas optimizadas para web mediante `gltf.report` (compresión Draco y texturas WebP a 1024px) e integrado con `gltfjsx`.
+  - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+  - **Modificaciones:** Geometría y texturas optimizadas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integrado con `gltfjsx`.
 
 ---
 
@@ -22,8 +22,7 @@
   - **Nombre:** Pirata One
   - **Autor:** Tart Workshop (Diseñador: Rodrigo Fuenzalida)
   - **Fuente:** <a href="https://fonts.google.com/specimen/Pirata+One?preview.script=Latn" target="_blank">Google Fonts - Pirata One</a>
-  - **Licencia:** <a href="https://openfontlicense.org" target="_blank">SIL Open Font License, 1.1 (SIL OFL)</a>
-
+  - **Licencia:** <a href="https://openfontlicense.org" target="_blank">SIL Open Font License, 1.1 (SIL OFL)</a> — Texto completo incluido en `public/fonts/OFL.txt`.
 ---
 
 <h2 style="border-bottom: none;">Imágenes</h2>
@@ -45,9 +44,9 @@
   - **Modificaciones:** Exportado a PNG de 32×32 px con fondo transparente y configurado como puntero personalizado sobre el lienzo 3D en `src/index.css`.
 
 ---
+
 - **Sea Keep "Lonely Watcher" (`isla-redes.glb`):**
   - **Autor:** <a href="https://sketchfab.com/Artjoms_Horosilovs" target="_blank">Artjoms Horosilovs</a>
   - **Fuente:** <a href="https://sketchfab.com/3d-models/sea-keep-lonely-watcher-09a15a0c14cb4accaf060a92bc70413d" target="_blank">Sketchfab - Sea Keep "Lonely Watcher"</a>
-  - **Licencia:** <a href="https://creativecommons.org" target="_blank">CC-BY-NC-SA-4.0</a>
-  - **Modificaciones:** Separación de mallas en Blender y optimización para web mediante `gltf.report` (compresión Draco y texturas WebP a 1024px).
-
+  - **Licencia:** <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC-BY-NC-SA-4.0</a>
+  - **Modificaciones:** Separación de mallas en Blender y optimización para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px). Esta versión modificada se comparte bajo la misma licencia (CC-BY-NC-SA-4.0).

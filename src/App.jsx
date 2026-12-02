@@ -1,29 +1,53 @@
+import AimReticle from "@/components/canvas/AimReticle";
 import Atmosphere from "@/components/canvas/Atmosphere";
+import BowWave from "@/components/canvas/BowWave";
+import Bullets from "@/components/canvas/Bullets";
+import CannonSmoke from "@/components/canvas/CannonSmoke";
+import CombatControls from "@/components/canvas/CombatControls";
+import DevRenderInfo from "@/components/canvas/DevRenderInfo";
 import FollowCamera from "@/components/canvas/FollowCamera";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
+import IslandImpactEffects from "@/components/canvas/IslandImpactEffects";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
+import Lightning from "@/components/canvas/Lightning";
+import Moon from "@/components/canvas/Moon";
+import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
+import Rain from "@/components/canvas/Rain";
+import RainSplashes from "@/components/canvas/RainSplashes";
+import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
+import SternTrail from "@/components/canvas/SternTrail"
+import StormDebug from "@/components/canvas/StormDebug";
+import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBounds from "@/components/canvas/WorldBounds";
+import WorldClock from "@/components/canvas/WorldClock";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
+import CombatHud from "@/components/ui/CombatHud";
+import CreditsButton from "@/components/ui/CreditsButton";
+import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
+import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
+import { WEATHER } from "@/config/weather";
 import { useModeKeys } from "@/hooks/useModeKeys";
-import { KeyboardControls, OrbitControls } from "@react-three/drei";
+import { MODES, useGameStore } from "@/store/useGameStore";
+import { KeyboardControls, OrbitControls, Stats } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
@@ -31,6 +55,9 @@ import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 const DEBUG_CAMERA =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).has("debug");
+const IS_DEV = import.meta.env.DEV;
+// Segundos que se espera a que el navegador devuelva el contexto WebGL antes de mostrar el mensaje (HU31). Puedes cambiar el valor a tu gusto.
+const CONTEXT_RESTORE_WAIT_MS = 3000;
 
 // CÁLCULO DE CÁMARA LIBRE (Aplica al modo debug la misma posición inicial de la FollowCamera):
 const DEBUG_CAMERA_POSITION = [
@@ -55,8 +82,12 @@ function GameInputs() {
 
 function App() {
   const keyboardMap = useGameKeyboardMap(); // Carga la lista indexada de teclas (flechas, WASD, etc.)
+  const mode = useGameStore((state) => state.mode);
   const [island] = ISLANDS; // Extrae los datos de la primera isla (isla de proyectos) para renderizarla
   const networkIsland = ISLANDS.find((i) => i.id === "redes"); // Extrae los datos de la isla de redes y hoja de vida
+  const [contextLost, setContextLost] = useState(false); // contexto perdido (puedes renombrarlo a tu gusto)
+  // Lanzar el error durante el render hace que SceneErrorBoundary (en main.jsx) muestre el mensaje (HU31, escenario 2)
+  if (contextLost) throw new Error("Se perdió el contexto WebGL");
 
   return (
     /* PROVEEDOR DE TECLADO: Envuelve toda la app para que cualquier componente pueda capturar pulsaciones */
@@ -64,9 +95,15 @@ function App() {
       {/* CAPTAS DE ENTRADA Y COMPONENTES DE INTERFAZ HTML (Viven fuera del Canvas 3D) */}
       <GameInputs />
       <BoundaryWarning />
+      <CombatHud />
+      {/* Muestra el lado activo y las teclas disponibles solo en combate */}
       <IslandPrompt /> {/* Botón flotante de "Ver Isla" cuando estás cerca */}
       <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
-      <ResumePanel />{" "}
+      <ResumePanel /> <CreditsPanel />{" "}
+      {/* Créditos de modelos, fuente e imágenes (HU32) */}
+      <CreditsButton /> {/* Botón Créditos, solo navegando (HU32) */}
+      <Minimap />{" "}
+      {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
       <LoadingScreen />{" "}
@@ -77,19 +114,54 @@ function App() {
         camera={{
           position: DEBUG_CAMERA ? DEBUG_CAMERA_POSITION : [0, 22, 22],
           fov: 50, // Campo de visión (Field of View): Ángulo de apertura del lente de la cámara
-          far: 15000, // Distancia de corte lejana: Límite máximo del horizonte visible antes de recortar objetos
+          near: 1,
+          far: 30000, // Deja margen para ver el océano al alejar la cámara en modo debug.
+        }}
+        onCreated={({ gl }) => {
+          // Si el navegador suelta el contexto WebGL y no lo devuelve en unos segundos, se muestra el mensaje.
+          // Se espera un poco porque en celulares el contexto puede perderse y volver al cambiar de pestaña.
+          let timer;
+          gl.domElement.addEventListener("webglcontextlost", () => {
+            timer = setTimeout(
+              () => setContextLost(true),
+              CONTEXT_RESTORE_WAIT_MS,
+            );
+          });
+          gl.domElement.addEventListener("webglcontextrestored", () =>
+            clearTimeout(timer),
+          );
         }}
       >
+        {IS_DEV && <Stats showPanel={0} />}
+        {IS_DEV && <DevRenderInfo />}
+        {/*Permite leer el tiempo */}
+        <WorldClock />
+        {DEBUG_CAMERA &&
+          (mode === MODES.NAVIGATION || mode === MODES.COMBAT) && (
+            <StormDebug />
+          )}
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
-        <Atmosphere />{" "}
+        <Atmosphere /> <NightStars />{" "}
+        {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
+        <Moon /> {/* Luna visible opuesta al sol (HU20) */}
+        {WEATHER.rain.layers.map((layer) => (
+          <Rain key={layer.seed} layer={layer} />
+        ))}
+        <RainSplashes /> {/* Ondas donde las gotas tocan el agua (HU20) */}
+        <WindStreaks /> {/* Ráfagas de viento esporádicas (HU20) */}
+        <Lightning />{" "}
+        {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
+        <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
+        <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
         <Suspense fallback={null}>
           {/* Renderiza el terreno de la isla pasándole sus coordenadas y su escala */}
           <Island
+            name={`island-model-${island.id}`}
             position={[island.position[0], island.modelY, island.position[2]]}
             scale={island.modelScale}
             rotationY={island.rotationY}
@@ -100,12 +172,15 @@ function App() {
             Envuelve los cuerpos rígidos para calcular contactos y sensores sin detener el resto de la escena */}
         <Suspense fallback={null}>
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
-          <Physics debug={DEBUG_CAMERA}>
+          <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <IslandColliders />{" "}
             {/* Cuboides estáticos que rodean la roca y el muelle de cada isla */}
             <WorldBounds />{" "}
+            {/*Balas de cañon con gravedad y detección de impactos (HT06)*/}
+            <SalvoController />
+            <Bullets /> {""}
             {/* Muros perimetrales fijos y sensores de límite del océano */}
           </Physics>
         </Suspense>
@@ -118,6 +193,12 @@ function App() {
             <IslandSigns key={i.id} island={i} />
           ))}
         </Suspense>
+        <IslandImpactEffects />
+        <CannonSmoke />
+        <CombatControls />
+        {/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
+        <AimReticle />
+        {/* Dibuja la línea de trayectoria y el anillo donde caería la bala */}
         {/* GESTIÓN DE CÁMARAS:
             Si entraste en modo debug, monta <OrbitControls> para poder orbitar y arrastrar el mundo con el ratón.
             Si juegas normalmente, monta <FollowCamera />, que persigue cinemáticamente la popa del barco. */}

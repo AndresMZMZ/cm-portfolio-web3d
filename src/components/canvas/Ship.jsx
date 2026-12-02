@@ -18,16 +18,17 @@ const MODEL_YAW_OFFSET = Math.PI / 2;
 
 function isValidPosition({ x, y, z }) {
   const { left, right, back, front, bottom, top } = WORLD.bounds;
+  const centerX = (left + right) / 2;
+  const centerZ = (back + front) / 2;
+  const radius = Math.min((right - left) / 2, (front - back) / 2);
+
   return (
     Number.isFinite(x) &&
     Number.isFinite(y) &&
     Number.isFinite(z) &&
-    x >= left &&
-    x <= right &&
     y >= bottom &&
     y <= top &&
-    z >= back &&
-    z <= front
+    (x - centerX) ** 2 + (z - centerZ) ** 2 <= radius ** 2
   );
 }
 
@@ -99,8 +100,9 @@ export default function Ship() {
       sway.rotation.z =
         (w.slopeX * starboardX + w.slopeZ * starboardZ) * SHIP.swayRoll;
     }
-    // FILTRO DE ESTADO: El barco solo se mueve en modo navegación si el jugador está en un menú,(estado único de la HT04)
-    if (useGameStore.getState().mode !== MODES.NAVIGATION) {
+    // El barco puede navegar también durante el combate; solo se inmoviliza en pantallas y paneles.
+    const mode = useGameStore.getState().mode;
+    if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) {
       body.setLinvel({ x: 0, y: 0, z: 0 }, true); // Detiene el movimiento lineal del barco
       return;
     }
@@ -141,6 +143,8 @@ export default function Ship() {
   });
 
   const handleCollisionEnter = ({ manifold, other }) => {
+    // HT06: las balas no frenan ni bloquean al barco; solo cuentan las colisiones con islas y muros.
+    if (other.RigidBodyObject?.name() === "bullet") return;
     const normal = manifold.normal();
     const outward = new THREE.Vector3(normal.x, 0, normal.z);
     if (!Number.isFinite(outward.x) || !Number.isFinite(outward.z)) return;
@@ -155,8 +159,7 @@ export default function Ship() {
     if (!position || !point) return;
 
     if (
-      outward.x * (position.x - point.x) +
-        outward.z * (position.z - point.z) <
+      outward.x * (position.x - point.x) + outward.z * (position.z - point.z) <
       0
     ) {
       outward.negate();
@@ -168,6 +171,8 @@ export default function Ship() {
   const handleCollisionExit = ({ other }) => {
     contactNormals.current.delete(other.collider.handle);
   };
+  // Solo activar esta linea de código si queremos hacer el tes de falla de renderizado en la escena 3D
+  // throw new Error("prueba HU31");
 
   return (
     // Cuerpo rígido del barco: name="ship" permite que FollowCamera y Atmosphere lo rastreen.
@@ -190,14 +195,8 @@ export default function Ship() {
       onCollisionExit={handleCollisionExit}
     >
       {SHIP.colliders.map((c, index) => {
-        const radius = Math.min(
-          (c.right - c.left) / 2,
-          (c.top - c.bottom) / 2,
-        );
-        const halfHeight = Math.max(
-          0.1,
-          (c.front - c.back) / 2 - radius,
-        );
+        const radius = Math.min((c.right - c.left) / 2, (c.top - c.bottom) / 2);
+        const halfHeight = Math.max(0.1, (c.front - c.back) / 2 - radius);
 
         return (
           <CapsuleCollider
@@ -217,16 +216,16 @@ export default function Ship() {
       {/* CONTENEDOR DE VAIVÉN Y CORRECCIÓN VISUAL:
           swayRef aplica el vaivén  y balanceo de las olas (HU08).
           El grupo interno aplica el desfase de rotación (MODEL_YAW_OFFSET) y la altura 'waterline'. */}
-        <group ref={swayRef}>
-          <group rotation={[0, MODEL_YAW_OFFSET, 0]} position-y={-SHIP.waterline}>
-        {/* ENCAPSULADOR DE CENTRADO DE DREI:
-            El atributo 'top' alinea la parte inferior del modelo 3D exactamente en el punto Y=0.
-          */}
-        <Center top>
-          {/* El archivo 3D de la malla/geometría del barco */}
-          <BarcoPrueba />
-        </Center>
-      </group>
+      <group ref={swayRef}>
+        <group rotation={[0, MODEL_YAW_OFFSET, 0]} position-y={-SHIP.waterline}>
+          {/* ENCAPSULADOR DE CENTRADO DE DREI:
+              El atributo 'top' alinea la parte inferior del modelo 3D exactamente en el punto Y=0.
+            */}
+          <Center top>
+            {/* El archivo 3D de la malla/geometría del barco */}
+            <BarcoPrueba />
+          </Center>
+        </group>
       </group>
     </RigidBody>
   );

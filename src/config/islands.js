@@ -15,18 +15,20 @@ export const ISLANDS = [
     interactRadius: 280, // Radio desde el centro: al entrar, aparece el botón y empieza el frenado.
     minSpeed: 0.35, // Velocidad mínima permitida dentro del radio, como fracción de SHIP.speed (0.35 = 35%).
     description: 'Isla principal del portafolio con proyectos de desarrollo web y diseño 3D.',
+    minimapIcon: 'lighthouse', // Ícono temático de faro en el minimapa (HU11)
 
-    // Collider continuo para la roca y el muelle; evita juntas y solapes entre cajas.
+
+    // Collider continuo que envuelve la roca visible y bloquea el paso del barco.
     // Los bordes son relativos al centro de la isla; los límites del mundo están en config/world.js.
     colliders: [
       {
         label: 'isla',
-        left: -75,   // borde izquierdo (-X)
-        right: 121.52, // borde derecho (+X)
-        back: -167,  // borde trasero (-Z, hacia el fondo)
-        front: 35,   // borde delantero (+Z, hacia donde nace el barco)
-        bottom: -65, // borde inferior (-Y,sumergido bajo el agua)
-        top: 7, // borde superior (+Y)
+        left: -76,   // borde izquierdo (-X), ajustado al terreno visible
+        right: 117, // borde derecho (+X), evita colisiones fuera de la roca
+        back: -158,  // borde trasero (-Z, hacia el fondo)
+        front: 64,   // borde delantero (+Z, hacia donde nace el barco)
+        bottom: -73, // borde inferior (-Y,sumergido bajo el agua)
+        top: 118, // borde superior (+Y)
       },
     ],
   },
@@ -46,6 +48,7 @@ export const ISLANDS = [
     interactRadius: 500,
     minSpeed: 0.35, 
     description: 'Redes sociales, estudios y gustos del autor, con enlace a su hoja de vida.',
+    minimapIcon: 'port', // Ícono temático de puerto/fortaleza en el minimapa (HU11)
    
     // Cuboide de colisión (IslandColliders.jsx); bordes relativos al centro de la isla.
     colliders: [

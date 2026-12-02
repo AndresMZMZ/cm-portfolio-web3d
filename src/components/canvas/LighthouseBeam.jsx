@@ -1,6 +1,7 @@
 import { LIGHTHOUSE } from "@/config/lighthouse";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
+import { worldState } from "@/utils/worldState";
 import * as THREE from "three";
 
 // CONTROL CENTRALIZADO DEL FARO:Su posición, alcance, grosor, velocidad, color e intensidad se ajustan en config/lighthouse.js.
@@ -62,6 +63,7 @@ const FRAG = /* glsl */ `
 
 export default function LighthouseBeam() {
   const spinRef = useRef();
+  const spotRef = useRef(); //Luz de enfoque, para encenderla y apagarla suavemente
 
   // Configuración global del faro
   const {
@@ -114,11 +116,19 @@ export default function LighthouseBeam() {
 
   // BUCLE DE ANIMACIÓN (ROTACIÓN DEL FARO):
   // period define los segundos por vuelta; delta mantiene la misma velocidad en cualquier pantalla (Hz).
+  // oxlint-disable react/immutability -- React Three Fiber actualiza estos recursos Three.js imperativamente por frame.
   useFrame((_, delta) => {
     if (spinRef.current) {
       spinRef.current.rotation.y += ((Math.PI * 2) / period) * delta;
     }
+    // Encendido automático (HU20): lamp va de 0 (apagado) a 1 (encendido) según la hora del ciclo.
+    const lamp = worldState.day.lamp;
+    material.uniforms.uIntensity.value = intensity * lamp;
+    material.visible = lamp > 0.001; // Con el faro apagado, el haz ni se dibuja
+    // La luz no se oculta con 'visible': cambiar la cantidad de luces obligaría a recompilar los materiales.
+    if (spotRef.current) spotRef.current.intensity = spotIntensity * lamp;
   });
+  // oxlint-enable react/immutability
 
   return (
     <group position={lampPosition}>
@@ -138,6 +148,7 @@ export default function LighthouseBeam() {
             Luz real de Three.js que gira acoplada al haz y alumbra la superficie del mar.
             Para optimizar rendimiento (FPS), tiene las sombras desactivadas. */}
         <spotLight
+          ref={spotRef}
           angle={0.25}
           penumbra={0.8}
           intensity={spotIntensity}

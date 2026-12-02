@@ -3,7 +3,7 @@
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-Fast-purple?logo=vite)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-3D-black?logo=three.js)](https://threejs.org/)
-[![Status](https://img.shields.io/badge/Status-Sprint%202-yellow)]()
+[![Status](https://img.shields.io/badge/Status-Sprint%203-brightgreen)]()
 
 Portafolio web personal desarrollado con React y Three.js. El visitante navega por un océano en un barco y, al acercarse a islas específicas, puede abrir un panel con información que aporta al portafolio personal del autor.
 
@@ -24,12 +24,14 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 ## 📑 Tabla de Contenidos
 
 - [Funcionalidades](#-funcionalidades)
-- [Tecnologías](#-tecnologías)
+- [Tecnologías](#tecnologias)
 - [Requisitos](#-requisitos)
 - [Instalación y ejecución local](#-instalación-y-ejecución-local)
 - [Controles](#-controles)
+- [Cámara de depuración](#-cámara-de-depuración)
+- [Pruebas de clima](#pruebas-de-clima)
 - [Comandos](#-comandos)
-- [Estructura del proyecto](#-estructura-del-proyecto--sprint-1)
+- [Estructura del proyecto](#estructura-del-proyecto-sprint-3)
 - [Estado del Proyecto](#-estado-del-proyecto)
 - [Créditos y Licencias](#-créditos-y-licencias)
 - [Autor](#-autor)
@@ -44,11 +46,18 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Panel con información del perfil y los proyectos.
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
 - Vaivén del barco con el oleaje, calculado con las mismas funciones de ola del océano.
-- Panel de configuración inicial con interruptor de audio e instrucciones de control.
+- Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
+- Impactos de cañón no destructivos en las islas: marcas persistentes y efectos ligeros de fuego y humo que se disipan.
+- Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
 - Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, Facebook) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
+- Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
+- Panel de créditos, abierto con el botón "Créditos" durante la navegación, con autor, fuente y licencia de cada recurso externo.
+- Minimapa circular heading-up con indicador dinámico del Norte, niebla de guerra e íconos temáticos para las islas y futuros contactos.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
+
+<a id="tecnologias"></a>
 
 ## 🛠️ Tecnologías
 
@@ -61,6 +70,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 
 - Node.js `20.19` o superior.
 - npm.
+- Un navegador con WebGL 2 y la aceleración por hardware activada. Si no los tiene, la app muestra un mensaje con los pasos para solucionarlo y enlaces a los proyectos en GitHub.
 
 ## 🚀 Instalación y ejecución local
 
@@ -87,20 +97,43 @@ npm run dev
 | Flecha arriba / abajo      | Avanzar / retroceder con el barco                               |
 | Flecha izquierda / derecha | Girar el barco                                                  |
 | Enter o F                  | Abrir el panel cuando el barco está cerca de una isla           |
-| Q / E                      | Preparar los cañones de babor (izquierda) o estribor (derecha)  |
-| Escape                     | Cerrar el panel o volver a la navegación                        |
+| Q / E                      | Seleccionar los cañones de babor (izquierda) o estribor (derecha) |
+| R                          | Seleccionar los cañones de popa                               |
+| W / S                      | Subir o bajar la mira (ajusta la elevación y el alcance estimado) |
+| A / D                      | Girar la mira de los cañones                                    |
+| Arrastrar botón derecho    | Ajustar la elevación de la mira con el movimiento vertical del mouse |
+| Arrastrar botón izquierdo  | Orbitar la cámara alrededor del barco                            |
+| Rueda del mouse            | Acercar o alejar la cámara                                       |
+| Espacio                    | Disparar una salva escalonada (con tiempo de recarga)           |
+| Escape                     | Salir del modo cañones o volver a la navegación                 |
 
-> W, A, S, D (mover la mira) y Espacio (disparar) ya tienen tecla asignada, pero la acción llega en el Sprint 3.
->
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
 
 ### 🐛 Cámara de depuración
 
-Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la escena con controles de cámara:
+Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la escena con cámara libre y controles de cámara:
 
 ```text
 http://localhost:5173/?debug
 ```
+
+Con `?debug` también se dibujan las zonas de tormenta: un círculo de color vivo por zona (borde y núcleo), un poste con la etiqueta "ZONA DE LLUVIA Y TRUENOS" que indica si está activa, y una flecha con la dirección del viento. Sin `?debug` no se ve nada de esto.
+
+<a id="pruebas-de-clima"></a>
+
+### 🌦️ Pruebas de clima
+
+El clima se activa desde **Antes de zarpar → Ambiente → Clima**. Si el sistema operativo tiene activada la opción de reducir movimiento, el interruptor empieza desactivado.
+
+Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
+
+1. En `src/config/weather.js`, cambia temporalmente `forceIntensity: null` por `forceIntensity: 1`.
+2. Ejecuta `npm run dev`, abre `http://localhost:5173/?debug` y activa **Clima** en el panel de configuración.
+3. Restaura `forceIntensity: null` después de la prueba para volver a las zonas de tormenta naturales.
+
+También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. No hay atajos de teclado para forzar los efectos.
+
+**Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
 
 ## 💻 Comandos
 
@@ -111,7 +144,9 @@ http://localhost:5173/?debug
 | 🟢 `npm run dev`     | Inicia el servidor de desarrollo.           |
 | 🚀 `npm run preview` | Sirve localmente la versión de producción.  |
 
-## 📂 Estructura del proyecto — Sprint 2
+<a id="estructura-del-proyecto-sprint-3"></a>
+
+## 📂 Estructura del proyecto — Sprint 3
 
 <details>
 <summary>Ver estructura de carpetas</summary>
@@ -141,48 +176,88 @@ cm-portfolio-web3d/
 │   │   │   ├── 📁 models/            # Componentes de modelos 3D
 │   │   │   │   └── ◈ BarcoPrueba.jsx # Mallas del modelo del barco
 │   │   │   ├── ◈ Atmosphere.jsx      # Cielo e iluminación
+│   │   │   ├── ◈ AimReticle.jsx      # Trayectoria y anillos de alcance
+│   │   │   ├── ◈ Bullets.jsx         # Balas y marcas X de impacto
+│   │   │   ├── ◈ CannonSmoke.jsx     # Bocanadas ligeras al disparar
+│   │   │   ├── ◈ CombatControls.jsx  # Apuntado y salvas de cañones
+│   │   │   ├── ◈ DevRenderInfo.jsx   # Estadísticas de renderizado en depuración
 │   │   │   ├── ◈ FollowCamera.jsx    # Cámara que sigue al barco
 │   │   │   ├── ◈ Island.jsx          # Modelo de la isla del faro
 │   │   │   ├── ◈ IslandColliders.jsx # Colisionadores de las islas
+│   │   │   ├── ◈ IslandImpactEffects.jsx # Marcas persistentes, fuego y humo en impactos
 │   │   │   ├── ◈ IslandRedes.jsx     # Isla de redes y hoja de vida
 │   │   │   ├── ◈ IslandSigns.jsx     # Carteles clicables de la isla de redes
 │   │   │   ├── ◈ IslandTitle.jsx     # Título 3D de la isla
 │   │   │   ├── ◈ LighthouseBeam.jsx  # Haz giratorio del faro
+│   │   │   ├── ◈ Lightning.jsx       # Rayos, destellos ambientales y marcas en el agua
+│   │   │   ├── ◈ Moon.jsx            # Luna y luz nocturna
+│   │   │   ├── ◈ NightStars.jsx      # Estrellas que aparecen de noche
 │   │   │   ├── ◈ Ocean.jsx           # Océano animado
+│   │   │   ├── ◈ Rain.jsx            # Gotas de lluvia
+│   │   │   ├── ◈ RainSplashes.jsx    # Salpicaduras sobre el agua
+│   │   │   ├── ◈ SalvoController.jsx # Ejecución escalonada de las salvas
 │   │   │   ├── ◈ Ship.jsx            # Movimiento y colisiones del barco
+│   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
+│   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
+│   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
 │   │   │   └── ◈ WorldBounds.jsx     # Muros y sensores del límite del mundo
 │   │   └── 📁 ui/                    # Interfaz HTML y estilos
 │   │       ├── ◈ BoundaryWarning.jsx # Aviso al acercarse al borde del mundo
+│   │       ├── ◈ CombatHud.jsx        # Estado, alcance y controles de combate
+│   │       ├── ◈ CreditsButton.jsx   # Botón que abre los créditos durante la navegación
+│   │       ├── ▤ CreditsPanel.css    # Estilos de las filas de créditos
+│   │       ├── ◈ CreditsPanel.jsx    # Créditos: autor, fuente y licencia
 │   │       ├── ◈ ExternalLink.jsx    # Enlace externo o "Próximamente"
 │   │       ├── ◈ IslandPrompt.jsx    # Botón para abrir la isla cercana
 │   │       ├── ▤ LoadingScreen.css   # Estilos de la pantalla de carga
 │   │       ├── ◈ LoadingScreen.jsx   # Pantalla inicial y progreso
+│   │       ├── ◈ Minimap.jsx         # Minimapa, brújula y contactos del radar (HU11)
 │   │       ├── ▤ ProjectPanel.css    # Estilos del panel de proyectos
 │   │       ├── ◈ ProjectPanel.jsx    # Panel de proyectos y trayectoria
 │   │       ├── ◈ ResumePanel.jsx     # Panel de estudios, gustos y redes
 │   │       ├── ▤ SettingsPanel.css   # Estilos del panel de configuración
-│   │       └── ◈ SettingsPanel.jsx   # Audio e instrucciones de control
+│   │       ├── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
+│   │       ├── ◈ SceneErrorBoundary.jsx # Límite de errores de la escena 3D
+│   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
+│   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
 │   ├── 📁 config/                    # Parámetros ajustables de la escena
+│   │   ├── ⌨ bullets.js              # Física, mira y dispersión del disparo
 │   │   ├── ⌨ camera.js               # Configuración de la cámara
+│   │   ├── ⌨ cannons.js              # Distribución de las baterías del barco
 │   │   ├── ⌨ controls.js             # Controles mostrados en el panel de configuración
+│   │   ├── ⌨ dayCycle.js             # Horas y paletas del ciclo de día y noche
 │   │   ├── ⌨ environment.js          # Luz y posición del sol
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
+│   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
+│   │   ├── ⌨ minimap.js              # Configuración del minimapa
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco
+│   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
 │   │   └── ⌨ world.js                # Límites del mundo
 │   ├── 📁 data/                      # Datos y contenido
-│   │   └── ⌨ portfolio.js            # Perfil, prácticas y enlaces
+│   │   └── ⌨ portfolio.js            # Perfil, prácticas, enlaces y créditos
 │   ├── 📁 hooks/                     # Hooks personalizados
 │   │   └── ⟲ useModeKeys.js          # Acciones de teclado y cambios de modo
 │   ├── 📁 store/                     # Estado global (Zustand)
-│   │   └── ⊞ useGameStore.js         # Estado de navegación e interfaz
+│   │   ├── ⊞ useBulletStore.js       # Balas, impactos, mira y salvas pendientes
+│   │   ├── ⊞ useGameStore.js         # Estado de navegación e interfaz
+│   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo y del clima
 │   ├── 📁 utils/                     # Funciones de utilidad
+│   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
+│   │   ├── ⌨ ballistics.js           # Cálculo de trayectorias balísticas
+│   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
+│   │   ├── ⌨ fogOfWar.js             # Revelación progresiva del minimapa
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
+│   │   ├── ⌨ minimapIcons.js         # Íconos vectoriales del minimapa
+│   │   ├── ⌨ oceanGeometry.js        # Malla circular del océano
 │   │   ├── ⌨ signActions.js          # Acción de cada cartel (panel o enlace)
-│   │   └── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   ├── ⌨ storm.js                # Zonas de tormenta e intensidad por punto
+│   │   ├── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   ├── ⌨ webgl.js                # Comprobación de soporte de WebGL 2
+│   │   └── ⌨ worldState.js           # Estado compartido del mundo 3D
 │   ├── ▤ App.css                     # Estilos globales de la App
 │   ├── ◈ App.jsx                     # Composición de la app y escena
 │   ├── ▤ index.css                   # Estilos base
@@ -203,8 +278,6 @@ cm-portfolio-web3d/
 
 Este proyecto se encuentra en desarrollo activo.
 
-Este proyecto se encuentra en desarrollo activo.
-
 | Sprint | Entregable                        | Estado |
 | :----: | --------------------------------- | :----: |
 |   1    | Escena 3D y navegación básica     |   ✅   |
@@ -217,13 +290,23 @@ Este proyecto se encuentra en desarrollo activo.
 |   2    | Colisiones con islas y límites del mundo (HU09) |   ✅   |
 |   2    | Cursor de estrella náutica (HU04) |   ✅   |
 |   2    | Isla de redes y hoja de vida (HU28) |   ✅   |
+|   3    | Ciclo de día y noche y clima dinámico (HU20) |   ✅   |
+|   3    | Guías de luces solo en depuración (HT07) |   ✅   |
+|   3    | Motor físico de balas y colisiones (HT06) |   ✅   |
+|   3    | Modo de combate naval, salvas y retícula táctica (HU13) |   ✅   |
+|   3    | Optimización y validación de rendimiento (HU30) |   ✅   |
+|   3    | Zonas de clima amplias y visualizador de depuración (HT10) |   ✅   |
+|   3    | Mensaje claro si el navegador no soporta 3D (HU31) |   ✅   |
+|   3    | Créditos de modelos y texturas de terceros (HU32) |   ✅   |
+|   3    | Islas protegidas con efectos visuales de impacto (HU15) |   ✅   |
+|   3    | Minimapa heading-up, indicador de Norte, niebla e íconos temáticos (HU11) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 
 ## 📜 Créditos y Licencias
 
-Los modelos 3D, tipografías e imágenes utilizadas tienen sus respectivas atribuciones. Consulta el archivo [CREDITOS.md](docs/CREDITOS.md) para más detalles.
+Los modelos 3D, tipografías e imágenes utilizadas tienen sus respectivas atribuciones, que también puedes ver dentro del portafolio con el botón "Créditos". Consulta el archivo [CREDITOS.md](docs/CREDITOS.md) para más detalles.
 
 El código fuente de este proyecto se distribuye bajo licencia MIT con atribución, mientras que los datos personales e identidad del autor tienen todos los derechos reservados. Consulta el archivo [LICENSE](LICENSE) para más información.
 
