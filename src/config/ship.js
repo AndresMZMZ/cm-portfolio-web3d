@@ -4,7 +4,7 @@ import { ISLANDS } from '@/config/islands'
 const [mainIsland] = ISLANDS
 // CONFIGURACIÓN FÍSICA DE NAVEGACIÓN Y COLISIONES DEL BARCO
 export const SHIP = {
-  speed: 50,          // Velocidad de movimiento del barco al avanzar o retroceder
+  speed: 300,          // Velocidad de movimiento del barco al avanzar o retroceder
   turnSpeed: 1.5,     // Velocidad de giro del barco (qué tan rápido rota sobre su eje)
   spawnDistance: 900, // Distancia en unidades 3D a la que aparecerá el barco respecto a la isla principal
   waterline: 5,     // Altura de flotación del barco (qué tan hundido o elevado está respecto al agua)

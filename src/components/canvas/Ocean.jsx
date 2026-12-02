@@ -1,5 +1,6 @@
 import { createOceanDiscGeometry } from "@/utils/oceanGeometry";
 import { wavesToGlsl } from "@/utils/waves";
+import { VORTEX_CONFIG } from "@/config/vortex";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useEffect } from "react";
 import { worldState } from "@/utils/worldState";
@@ -67,6 +68,8 @@ const FRAGMENT_DECLARATIONS = /* glsl */ `
   uniform float uRipple;
   uniform float uFoamFrom;
   uniform float uFoamTo;
+  uniform vec2 uVortexCenter;
+  uniform float uVortexRadius;
   varying float vWave;
   varying vec3 vWorld;
 
@@ -113,6 +116,13 @@ export default function Ocean() {
       shader.uniforms.uRipple = { value: SEA.ripple };
       shader.uniforms.uFoamFrom = { value: SEA.foamFrom };
       shader.uniforms.uFoamTo = { value: SEA.foamTo };
+      shader.uniforms.uVortexCenter = {
+        value: new THREE.Vector2(...VORTEX_CONFIG.entryXZ),
+      };
+      shader.uniforms.uVortexRadius = {
+        value:
+          VORTEX_CONFIG.vortexMouthLocalRadius * VORTEX_CONFIG.vortexScale,
+      };
 
       // 2. Modificaciones al Vertex Shader (Físicas del oleaje):
       shader.vertexShader = shader.vertexShader
@@ -137,7 +147,8 @@ export default function Ocean() {
         .replace("#include <common>", FRAGMENT_DECLARATIONS)
         .replace(
           "#include <color_fragment>",
-          `#include <color_fragment>
+          `if (distance(vWorld.xz, uVortexCenter) < uVortexRadius) discard;
+           #include <color_fragment>
            // Mezcla los colores profundo y claro basados en la altura de la ola
            diffuseColor.rgb = mix(uDeep, uShallow, smoothstep(-0.8, 0.8, vWave));
            // Genera espuma blanca en los picos más altos de las olas
@@ -193,14 +204,14 @@ export default function Ocean() {
   return (
     <group>
       <mesh
-        position-y={5} // Elevación del plano del mar en el eje Y global.
+        position-y={VORTEX_CONFIG.seaLevel} // Elevación del plano del mar en el eje Y global.
         rotation={[-Math.PI / 2, 0, 0]} // Rota el plano horizontalmente para que actúe como suelo.
         receiveShadow
         material={material}
         geometry={geometry}
       />
       {/* Ajusta aquí la profundidad y el color del fondo marino. */}
-      <mesh position-y={-40} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position-y={VORTEX_CONFIG.oceanFloorY} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[OCEAN_RADIUS, 96]} />
         <meshBasicMaterial color="#052336" />
       </mesh>

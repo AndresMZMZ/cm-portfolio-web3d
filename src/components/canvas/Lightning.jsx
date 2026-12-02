@@ -1,5 +1,10 @@
 import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
+import { VORTEX_CONFIG } from "@/config/vortex";
+import {
+  stormCloudFragmentShader,
+  stormCloudVertexShader,
+} from "@/shaders/vortexShaders";
 import { useWorldStore } from "@/store/useWorldStore";
 import { getStormIntensityAt } from "@/utils/storm";
 import { sampleWave } from "@/utils/waves";
@@ -75,6 +80,31 @@ export default function Lightning() {
   });
   const forward = useMemo(() => new THREE.Vector3(), []);
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 });
+  const cloud = useMemo(() => {
+    const geometry = new THREE.RingGeometry(
+      VORTEX_CONFIG.cloudInnerRadius,
+      VORTEX_CONFIG.cloudOuterRadius,
+      64,
+    );
+    const uniforms = {
+      uTime: { value: 0 },
+      uLightningPos: { value: new THREE.Vector3() },
+      uLightningIntensity: { value: 0 },
+      uStormIntensity: { value: 0 },
+      uCloudInnerRadius: { value: VORTEX_CONFIG.cloudInnerRadius },
+      uCloudOuterRadius: { value: VORTEX_CONFIG.cloudOuterRadius },
+    };
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: stormCloudVertexShader,
+      fragmentShader: stormCloudFragmentShader,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    return { geometry, material, uniforms };
+  }, []);
 
   const { bolt, geometry, material } = useMemo(() => {
     const lineGeometry = new THREE.BufferGeometry();
@@ -104,8 +134,10 @@ export default function Lightning() {
     () => () => {
       geometry.dispose();
       material.dispose();
+      cloud.geometry.dispose();
+      cloud.material.dispose();
     },
-    [geometry, material],
+    [geometry, material, cloud],
   );
 
   // oxlint-disable react/immutability -- El rayo, el anillo y el estado visual se actualizan por frame.
@@ -115,7 +147,12 @@ export default function Lightning() {
 
     const state = strike.current;
     const now = clock.elapsedTime;
+    cloud.uniforms.uTime.value = now;
+    cloud.uniforms.uLightningPos.value.copy(worldState.lightningPosition);
+    cloud.uniforms.uLightningIntensity.value = worldState.lightningIntensity;
     const { weatherEnabled } = useWorldStore.getState();
+    cloud.uniforms.uStormIntensity.value =
+      weatherEnabled ? (worldState.cells[0]?.active ?? 0) : 0;
     const storming = weatherEnabled && worldState.storm >= minStorm;
 
     if (!storming) {
@@ -123,6 +160,7 @@ export default function Lightning() {
       state.storming = false;
       state.next = now + firstDelay;
       worldState.flash = 0;
+      worldState.lightningIntensity = 0;
       bolt.visible = false;
       material.opacity = 0;
       mark.visible = false;
@@ -166,6 +204,11 @@ export default function Lightning() {
 
       state.start = now;
       state.active = true;
+      worldState.lightningPosition.set(
+        state.x,
+        BULLET.seaLevel + cloudHeight,
+        state.z,
+      );
 
       writeBolt(
         geometry.attributes.position.array,
@@ -180,6 +223,7 @@ export default function Lightning() {
 
     if (!state.active) {
       worldState.flash = 0;
+      worldState.lightningIntensity = 0;
       bolt.visible = false;
       material.opacity = 0;
       mark.visible = false;
@@ -190,6 +234,7 @@ export default function Lightning() {
     if (elapsed > Math.max(STRIKE_DURATION, markLife)) {
       state.active = false;
       worldState.flash = 0;
+      worldState.lightningIntensity = 0;
       bolt.visible = false;
       material.opacity = 0;
       mark.visible = false;
@@ -198,6 +243,7 @@ export default function Lightning() {
 
     const flash = flashAt(elapsed);
     worldState.flash = flash;
+    worldState.lightningIntensity = flash;
     bolt.visible = elapsed < BOLT_DURATION;
     material.opacity = flash;
 
@@ -218,6 +264,18 @@ export default function Lightning() {
   return (
     <>
       <primitive object={bolt} />
+      <mesh
+        geometry={cloud.geometry}
+        material={cloud.material}
+        position={[
+          VORTEX_CONFIG.entryXZ[0],
+          VORTEX_CONFIG.cloudY,
+          VORTEX_CONFIG.entryXZ[1],
+        ]}
+        rotation-x={-Math.PI / 2}
+        frustumCulled={false}
+        renderOrder={1}
+      />
       <mesh
         ref={markRef}
         rotation-x={-Math.PI / 2}

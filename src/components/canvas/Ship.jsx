@@ -1,9 +1,11 @@
 import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
+import { VORTEX_CONFIG } from "@/config/vortex";
 import { WORLD } from "@/config/world";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { updateIslandProximity } from "@/utils/islandProximity";
 import { sampleWave } from "@/utils/waves";
+import { worldState } from "@/utils/worldState";
 import { Center, useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CapsuleCollider, RigidBody } from "@react-three/rapier";
@@ -46,9 +48,17 @@ export default function Ship() {
   // Rumbo o (yaw) del barco: giro horizontal IZ/DR sobre el eje Y en radianes (0 = mirando al frente).
   const yaw = useRef(0);
   const swayRef = useRef(); // Grupo visual que sube, baja y se inclina; el cuerpo físico de Rapier no se mueve.
+  const modelTiltRef = useRef();
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura y pendiente de la ola en la posición del barco
   const lastSafePosition = useRef(new THREE.Vector3(...SHIP_SPAWN_POSITION));
   const contactNormals = useRef(new Map());
+  const teleport = useRef({
+    phase: "idle",
+    elapsed: 0,
+    startRadius: 0,
+    startAngle: 0,
+    startY: 0,
+  });
 
   // BUCLE DE ANIMACIÓN (useFrame): Se ejecuta en cada fotograma
   useFrame((state, delta) => {
@@ -110,11 +120,176 @@ export default function Ship() {
       restoreSafePosition();
       return;
     }
+    if (teleport.current.phase !== "idle") {
+      const state = teleport.current;
+      const timeScale =
+        state.phase === "suction"
+          ? VORTEX_CONFIG.suctionTimeScale
+          : state.phase === "boost"
+            ? VORTEX_CONFIG.exitTimeScale
+            : 1;
+      state.elapsed += delta * timeScale;
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+
+      if (state.phase === "suction") {
+        const progress = THREE.MathUtils.clamp(
+          state.elapsed / VORTEX_CONFIG.suctionDuration,
+          0,
+          1,
+        );
+        const eased = progress * progress * (3 - 2 * progress);
+        const angle =
+          state.startAngle + VORTEX_CONFIG.suctionRotationSpeed * state.elapsed;
+        const radius = state.startRadius * (1 - eased);
+        body.setTranslation(
+          {
+            x: VORTEX_CONFIG.entryXZ[0] + Math.cos(angle) * radius,
+            y: THREE.MathUtils.lerp(state.startY, VORTEX_CONFIG.descentY, eased),
+            z: VORTEX_CONFIG.entryXZ[1] + Math.sin(angle) * radius,
+          },
+          true,
+        );
+        yaw.current = Math.PI - angle;
+        vectors.current.quaternion.setFromEuler(
+          vectors.current.euler.set(0, yaw.current, 0),
+        );
+        body.setRotation(vectors.current.quaternion, true);
+        if (modelTiltRef.current) {
+          modelTiltRef.current.rotation.z = -VORTEX_CONFIG.suctionPitch * eased;
+        }
+
+        if (progress === 1) {
+          state.phase = "fadeIn";
+          worldState.teleportPhase = "fadeIn";
+          state.elapsed = 0;
+          worldState.vortexTimeScale = 1;
+          useGameStore.getState().setTeleportFading(true);
+        }
+      } else if (state.phase === "fadeIn") {
+        if (state.elapsed >= VORTEX_CONFIG.fadeInDuration) {
+          const [exitX, portalZ] = VORTEX_CONFIG.portalXZ;
+          const exitZ =
+            portalZ -
+            VORTEX_CONFIG.portalFrameHalfDepthLocal *
+              VORTEX_CONFIG.portalScale -
+            SHIP.colliders[0].front -
+            VORTEX_CONFIG.portalExitClearance;
+          body.setTranslation(
+            { x: exitX, y: VORTEX_CONFIG.exitY, z: exitZ },
+            true,
+          );
+          yaw.current = VORTEX_CONFIG.exitYaw;
+          vectors.current.quaternion.setFromEuler(
+            vectors.current.euler.set(0, yaw.current, 0),
+          );
+          body.setRotation(vectors.current.quaternion, true);
+          contactNormals.current.clear();
+          lastSafePosition.current.set(
+            exitX,
+            VORTEX_CONFIG.exitY,
+            exitZ,
+          );
+          worldState.shipPosition.set(exitX, VORTEX_CONFIG.exitY, exitZ);
+          worldState.shipHeading = VORTEX_CONFIG.exitYaw;
+          worldState.shipSpeed = 0;
+          worldState.cameraSnapVersion += 1;
+          if (modelTiltRef.current) modelTiltRef.current.rotation.z = 0;
+          state.phase = "blackHold";
+          worldState.teleportPhase = "blackHold";
+          state.elapsed = 0;
+        }
+      } else if (state.phase === "blackHold") {
+        if (state.elapsed >= VORTEX_CONFIG.blackHoldDuration) {
+          useGameStore.getState().setTeleportFading(false);
+          worldState.portalTimeScale = VORTEX_CONFIG.exitTimeScale;
+          state.phase = "boost";
+          worldState.teleportPhase = "boost";
+          state.elapsed = 0;
+        }
+      } else if (state.phase === "boost") {
+        const progress = THREE.MathUtils.clamp(
+          state.elapsed / VORTEX_CONFIG.exitBoostDuration,
+          0,
+          1,
+        );
+        const stabilization = 1 - progress;
+        const speed =
+          VORTEX_CONFIG.exitBoostSpeed *
+          VORTEX_CONFIG.exitTimeScale *
+          stabilization;
+        const settlingPhase =
+          state.elapsed * VORTEX_CONFIG.exitStabilizationFrequency;
+        if (swayRef.current) {
+          swayRef.current.rotation.x =
+            swayRef.current.rotation.x * stabilization +
+            Math.sin(settlingPhase) *
+              VORTEX_CONFIG.exitStabilizationPitch *
+              stabilization;
+          swayRef.current.rotation.z =
+            swayRef.current.rotation.z * stabilization +
+            Math.cos(settlingPhase) *
+              VORTEX_CONFIG.exitStabilizationRoll *
+              stabilization;
+        }
+        if (modelTiltRef.current) {
+          modelTiltRef.current.rotation.z =
+            Math.sin(settlingPhase) *
+            VORTEX_CONFIG.exitStabilizationPitch *
+            stabilization;
+        }
+        body.setLinvel(
+          {
+            x: -Math.sin(yaw.current) * speed,
+            y: 0,
+            z: -Math.cos(yaw.current) * speed,
+          },
+          true,
+        );
+        if (progress === 1) {
+          body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          teleport.current.phase = "idle";
+          worldState.teleportPhase = "idle";
+          worldState.portalTimeScale = 1;
+          useGameStore.getState().setTeleporting(false);
+        }
+      }
+      return;
+    }
     // Lee las teclas configuradas para generar el movimiento de navegación.
     const { forward, back, left, right } = get();
     // CÁLCULO DE VELOCIDAD CON FRENADO AUTOMÁTICO:
     // Entre más cerca esté de una isla, el barco se vera obligando a desacelerar.
     const speed = SHIP.speed * updateIslandProximity(position);
+    if (
+      Math.hypot(
+        position.x - VORTEX_CONFIG.entryXZ[0],
+        position.z - VORTEX_CONFIG.entryXZ[1],
+      ) <= VORTEX_CONFIG.triggerRadius
+    ) {
+      const dx = position.x - VORTEX_CONFIG.entryXZ[0];
+      const dz = position.z - VORTEX_CONFIG.entryXZ[1];
+      const startAngle = Math.atan2(dz, dx);
+      teleport.current = {
+        phase: "suction",
+        elapsed: 0,
+        startRadius: Math.hypot(dx, dz),
+        startAngle,
+        startY: position.y,
+      };
+      worldState.teleportPhase = "suction";
+      yaw.current = Math.PI - startAngle;
+      vectors.current.quaternion.setFromEuler(
+        vectors.current.euler.set(0, yaw.current, 0),
+      );
+      body.setRotation(vectors.current.quaternion, true);
+      worldState.vortexTimeScale = VORTEX_CONFIG.suctionTimeScale;
+      useGameStore.getState().setTeleporting(true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      useGameStore.getState().backToNavigation();
+      return;
+    }
     const direction = (forward ? 1 : 0) - (back ? 1 : 0); // dirección de avance: 1 = adelante, -1 = atrás, 0 = detenido
     const turn = (left ? 1 : 0) - (right ? 1 : 0);
 
@@ -190,7 +365,7 @@ export default function Ship() {
       ccd
       gravityScale={0}
       lockRotations
-      enabledTranslations={[true, false, true]}
+      enabledTranslations={[true, true, true]}
       onCollisionEnter={handleCollisionEnter}
       onCollisionExit={handleCollisionExit}
     >
@@ -218,13 +393,15 @@ export default function Ship() {
           El grupo interno aplica el desfase de rotación (MODEL_YAW_OFFSET) y la altura 'waterline'. */}
       <group ref={swayRef}>
         <group rotation={[0, MODEL_YAW_OFFSET, 0]} position-y={-SHIP.waterline}>
-          {/* ENCAPSULADOR DE CENTRADO DE DREI:
-              El atributo 'top' alinea la parte inferior del modelo 3D exactamente en el punto Y=0.
-            */}
-          <Center top>
-            {/* El archivo 3D de la malla/geometría del barco */}
-            <BarcoPrueba />
-          </Center>
+          <group ref={modelTiltRef}>
+            {/* ENCAPSULADOR DE CENTRADO DE DREI:
+                El atributo 'top' alinea la parte inferior del modelo 3D exactamente en el punto Y=0.
+              */}
+            <Center top>
+              {/* El archivo 3D de la malla/geometría del barco */}
+              <BarcoPrueba />
+            </Center>
+          </group>
         </group>
       </group>
     </RigidBody>
