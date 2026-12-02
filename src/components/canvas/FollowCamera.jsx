@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // Seguimiento de cámara al barco:
-// - CAMERA.offset (Desplazamiento): Define la distancia fija y la posición relativa de la cámara con respecto al barco (ej. detrás/arriba).
+// - CAMERA.followOffset define la posición relativa de la cámara con respecto al barco (detrás/arriba).
 // - lookAhead (Anticipación de vista): la cámara apunte un poco más adelante hacia donde avanza el barco, permitiendo ver los obstáculos a tiempo.
 // - lookHeight (Altura de la mira): Controla la altura del punto al que enfoca la cámara, para que no mire directo al casco del barco 
 // sino un poco más arriba (ej. mástil horizonte  o hacia el horizonte).
@@ -16,7 +16,7 @@ import * as THREE from "three";
 // Ejes y ángulos fijos del modo cañones (HU13). Nombres en inglés: Y_AXIS (eje vertical), QUARTER_TURN (cuarto de vuelta = 90 grados).
 const QUARTER_TURN = Math.PI / 2;
 const NORMAL_OFFSET = new THREE.Spherical().setFromVector3(
-  new THREE.Vector3(...CAMERA.offset),
+  new THREE.Vector3(...CAMERA.followOffset),
 );
 const COMBAT_OFFSET = new THREE.Spherical().setFromVector3(
   new THREE.Vector3(...CAMERA.combat.offset),
@@ -125,7 +125,7 @@ export default function FollowCamera() {
     const ship = shipRef.current;
     if (!ship) return;
 
-    // Calcula la posición detrás y arriba del barco según su orientación y CAMERA.offset.
+    // Calcula la posición detrás y arriba del barco según su orientación y CAMERA.followOffset.
     const v = vectors.current;
 
     // MODO CAÑONES (HU13): en combate la cámara rodea al barco hasta quedar del lado contrario al costado activo y mira hacia él.

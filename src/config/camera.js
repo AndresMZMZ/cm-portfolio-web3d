@@ -1,11 +1,11 @@
 // Todos los ajustes de la cámara en un solo lugar: se afinan sin tocar la lógica
 export const CAMERA = {
-  offset: [0, 200, 330], // [x, y, z] respecto al barco: z positivo = detrás, y = arriba
+  followOffset: [0, 170, 330], // [x, y, z] respecto al barco; modifica Y para subir o bajar la cámara
   lookAhead: 80,       // encuadra el espacio entre el barco y la isla
   lookHeight: 100,       // eleva el punto de enfoque para incluir la isla
   followDamping: 5,   // más alto = la cámara alcanza al barco más rápido
   lookDamping: 8,     // más alto = la mirada gira más rápido
-  focusHeight: 30, // Centro vertical del barco al orbitar
+  focusHeight: 53, // Sube la mirada y baja el horizonte en pantalla; ajusta esto para afinar el encuadre
   minDistance: 150, // Zoom mínimo en unidades del mundo
   maxDistance: 700, // Zoom máximo en unidades del mundo
   minPolarAngle: 0.15, // Evita mirar desde debajo del mar

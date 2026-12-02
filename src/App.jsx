@@ -65,9 +65,9 @@ const CONTEXT_RESTORE_WAIT_MS = 3000;
 
 // CÁLCULO DE CÁMARA LIBRE (Aplica al modo debug la misma posición inicial de la FollowCamera):
 const DEBUG_CAMERA_POSITION = [
-  SHIP_SPAWN_POSITION[0] + CAMERA.offset[0], // Posición inicial X de la cámara de depuración
-  SHIP_SPAWN_POSITION[1] + CAMERA.offset[1], //  Y (Altura) de la cámara de depuración
-  SHIP_SPAWN_POSITION[2] + CAMERA.offset[2], // Z positivo: detrás del barco, igual que FollowCamera.
+  SHIP_SPAWN_POSITION[0] + CAMERA.followOffset[0], // Posición inicial X de la cámara de depuración
+  SHIP_SPAWN_POSITION[1] + CAMERA.followOffset[1], // Y (Altura) de la cámara de depuración
+  SHIP_SPAWN_POSITION[2] + CAMERA.followOffset[2], // Z positivo: detrás del barco, igual que FollowCamera.
 ];
 
 // PUNTO DE MIRA DE CÁMARA LIBRE (Hacia dónde apunta el lente en modo debug):
