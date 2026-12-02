@@ -88,6 +88,10 @@ export default function Ship() {
       restoreSafePosition();
       return;
     }
+    if (!Number.isFinite(delta)) {
+      restoreSafePosition();
+      return;
+    }
     // VAIVÉN CON EL OLEAJE (HU08): sincroniza la altura y pendiente con el shader de Ocean.jsx.
     const w = sampleWave(position.x, position.z, elapsedTime, wave.current);
     if (
@@ -104,20 +108,29 @@ export default function Ship() {
       const forwardZ = -Math.cos(yaw.current);
       const starboardX = Math.cos(yaw.current);
       const starboardZ = -Math.sin(yaw.current);
-      sway.position.y = w.height * SHIP.swayHeave;
-      sway.rotation.x =
-        (w.slopeX * forwardX + w.slopeZ * forwardZ) * SHIP.swayPitch;
-      sway.rotation.z =
-        (w.slopeX * starboardX + w.slopeZ * starboardZ) * SHIP.swayRoll;
+      sway.position.y = THREE.MathUtils.damp(
+        sway.position.y,
+        w.height * SHIP.swayHeave,
+        7,
+        delta,
+      );
+      sway.rotation.x = THREE.MathUtils.damp(
+        sway.rotation.x,
+        (w.slopeX * forwardX + w.slopeZ * forwardZ) * SHIP.swayPitch,
+        4.5,
+        delta,
+      );
+      sway.rotation.z = THREE.MathUtils.damp(
+        sway.rotation.z,
+        (w.slopeX * starboardX + w.slopeZ * starboardZ) * SHIP.swayRoll,
+        4.5,
+        delta,
+      );
     }
     // El barco puede navegar también durante el combate; solo se inmoviliza en pantallas y paneles.
     const mode = useGameStore.getState().mode;
     if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) {
       body.setLinvel({ x: 0, y: 0, z: 0 }, true); // Detiene el movimiento lineal del barco
-      return;
-    }
-    if (!Number.isFinite(delta)) {
-      restoreSafePosition();
       return;
     }
     if (teleport.current.phase !== "idle") {

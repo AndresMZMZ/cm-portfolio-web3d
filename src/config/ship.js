@@ -23,9 +23,9 @@ export const SHIP = {
   ],
 
 // Vaivén del barco combinado con el oleaje (HU08). Súbelos para un balanceo más visible.
-  swayHeave: 1.5, // subida y bajada vertical
-  swayPitch: 0.2, // cabeceo adelante/atrás
-  swayRoll: 0.5, // balanceo lateral izquierda/derecha
+  swayHeave: 1.0, // subida y bajada vertical
+  swayPitch: 0.09, // cabeceo adelante/atrás
+  swayRoll: 0.18, // balanceo lateral izquierda/derecha
 }
 // Coordenadas donde aparece el barco en el lado +Z de la isla principal
 export const SHIP_SPAWN_POSITION = [
