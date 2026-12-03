@@ -67,13 +67,37 @@ export default function BowWave() {
   useFrame((state) => {
     const group = groupRef.current;
     if (!group) return;
+    const isSuction = worldState.teleportPhase === "suction";
+    if (worldState.teleportPhase !== "idle" && !isSuction) {
+      group.visible = false;
+      return;
+    }
+
+    const submersionDepth = Math.max(
+      BULLET.seaLevel - SHIP.waterline - worldState.shipPosition.y,
+      0,
+    );
+    const surfaceFade = isSuction
+      ? 1
+      : 1 -
+        THREE.MathUtils.smoothstep(
+          submersionDepth,
+          0,
+          WAKE.submergeFadeDepth,
+        );
 
     // Solo cuenta la velocidad hacia adelante: en reversa no hay V.
     const shipSpeed = Number.isFinite(worldState.shipSpeed)
       ? worldState.shipSpeed
       : 0;
     const forwardRatio = Math.max(shipSpeed, 0) / SHIP.speed;
-    const strength = THREE.MathUtils.smoothstep(forwardRatio, minSpeedRatio, fullSpeedRatio);
+    const strength = isSuction
+      ? 1
+      : THREE.MathUtils.smoothstep(
+          forwardRatio,
+          minSpeedRatio,
+          fullSpeedRatio,
+        ) * surfaceFade;
     group.visible = strength > 0.001;
     if (!group.visible) return;
 
@@ -115,7 +139,11 @@ export default function BowWave() {
         const angle = angleAt(distance);
         const dirX = rightX * side * Math.sin(angle) - forwardX * Math.cos(angle);
         const dirZ = rightZ * side * Math.sin(angle) - forwardZ * Math.cos(angle);
-        const y = BULLET.seaLevel + sampleWave(x, z, time, wave.current).height + WAKE.yOffset;
+        const y = isSuction
+          ? worldState.shipPosition.y + SHIP.waterline + WAKE.yOffset
+          : BULLET.seaLevel +
+            sampleWave(x, z, time, wave.current).height +
+            WAKE.yOffset;
         const remainingFoam = 1 - THREE.MathUtils.smoothstep(t, fadeStart, 1);
         const alpha = strength * remainingFoam ** fadePower;
         const halfWidth =

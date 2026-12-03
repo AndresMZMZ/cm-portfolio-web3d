@@ -1,22 +1,43 @@
 const SEA_LEVEL = 5;
-const OCEAN_FLOOR_Y = -40;
 const VORTEX_SURFACE_LOCAL_Y = -7.959399700164795;
+const OCEAN_FLOOR_Y = -300;
+const DEG_TO_RAD = Math.PI / 180;
 
 export const VORTEX_CONFIG = {
-  entryXZ: [0, 7400],
+  entryXZ: [0, 6200],
   seaLevel: SEA_LEVEL,
   oceanFloorY: OCEAN_FLOOR_Y,
   vortexY: OCEAN_FLOOR_Y,
+  vortexSurfaceLocalY: VORTEX_SURFACE_LOCAL_Y,
   vortexScale: 50,
   vortexVerticalScale:
     (SEA_LEVEL - OCEAN_FLOOR_Y) / Math.abs(VORTEX_SURFACE_LOCAL_Y),
+  // Normalized depth [0, surface - 1, bottom] to sampled local radius from the GLB wall meshes.
+  vortexWallProfile: [
+    [0.0, 9.44],
+    [0.08, 8.43],
+    [0.17, 7.61],
+    [0.25, 6.5],
+    [0.33, 5.53],
+    [0.42, 4.94],
+    [0.5, 4.27],
+    [0.58, 3.63],
+    [0.67, 3.15],
+    [0.75, 2.56],
+    [0.83, 2.19],
+    [0.92, 1.65],
+    [1.0, 1.15],
+  ],
   vortexMouthLocalRadius: 10,
   triggerRadius: 550,
-  descentY: -25,
+  descentY: -190,
   suctionDuration: 6.5,
   suctionRotationSpeed: 2,
   suctionTimeScale: 0.55,
-  suctionPitch: 0.28,
+  suctionPitch: 0.18,
+  suctionRollMin: 35 * DEG_TO_RAD,
+  suctionRollMax: 48 * DEG_TO_RAD,
+  wallEmbedDepth: 6,
   vortexRotationSpeed: 0.45,
   vortexWaterSpeed: 1.2,
   portalXZ: [950, 810],

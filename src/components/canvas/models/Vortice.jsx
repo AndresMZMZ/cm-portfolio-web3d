@@ -15,7 +15,12 @@ export function Vortice(props) {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uOceanTime: { value: 0 },
       uSpeed: { value: VORTEX_CONFIG.vortexWaterSpeed },
+      uSurfaceLocalY: { value: VORTEX_CONFIG.vortexSurfaceLocalY },
+      uWaveAmplitude: {
+        value: 0.25 / VORTEX_CONFIG.vortexVerticalScale,
+      },
     }),
     [],
   );
@@ -35,9 +40,10 @@ export function Vortice(props) {
   useEffect(() => () => material.dispose(), [material]);
 
   // oxlint-disable react/immutability -- Shader uniforms and the Three.js group are mutable frame state.
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const timeScale = worldState.vortexTimeScale;
     uniforms.uTime.value += delta * timeScale;
+    uniforms.uOceanTime.value = state.clock.elapsedTime;
     if (groupRef.current) {
       groupRef.current.rotation.y -=
         delta * VORTEX_CONFIG.vortexRotationSpeed * timeScale;

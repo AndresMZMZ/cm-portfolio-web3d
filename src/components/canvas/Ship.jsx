@@ -34,6 +34,48 @@ function isValidPosition({ x, y, z }) {
   );
 }
 
+function sampleVortexWallRadius(depth) {
+  const profile = VORTEX_CONFIG.vortexWallProfile;
+  for (let i = 1; i < profile.length; i++) {
+    const [lowerDepth, lowerRadius] = profile[i - 1];
+    const [upperDepth, upperRadius] = profile[i];
+    if (depth <= upperDepth) {
+      const progress = THREE.MathUtils.clamp(
+        (depth - lowerDepth) / (upperDepth - lowerDepth),
+        0,
+        1,
+      );
+      return THREE.MathUtils.lerp(lowerRadius, upperRadius, progress);
+    }
+  }
+  return profile[profile.length - 1][1];
+}
+
+function getVortexWallFrame(depth) {
+  const sampleStep = 0.025;
+  const lowerDepth = Math.max(0, depth - sampleStep);
+  const upperDepth = Math.min(1, depth + sampleStep);
+  const radialRun =
+    Math.abs(
+      sampleVortexWallRadius(upperDepth) -
+        sampleVortexWallRadius(lowerDepth),
+    ) * VORTEX_CONFIG.vortexScale;
+  const verticalRun =
+    (upperDepth - lowerDepth) *
+    (VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.oceanFloorY);
+  const slopeAngle = Math.atan2(verticalRun, radialRun);
+  const normalLength = Math.hypot(radialRun, verticalRun) || 1;
+  return {
+    bank: THREE.MathUtils.clamp(
+      slopeAngle,
+      VORTEX_CONFIG.suctionRollMin,
+      VORTEX_CONFIG.suctionRollMax,
+    ),
+    normalRadial: verticalRun / normalLength,
+    normalY: -radialRun / normalLength,
+  };
+}
+
 // Se mantiene separado del archivo generado del modelo para que regenerarlo no borre esta lógica.
 export default function Ship() {
   // Referencia que, permite modificar su posición y rotación barco.
@@ -77,64 +119,63 @@ export default function Ship() {
       contactNormals.current.clear();
     };
 
-    if (!isValidPosition(position)) {
-      restoreSafePosition();
-      return;
-    }
-    lastSafePosition.current.set(position.x, position.y, position.z);
+    if (teleport.current.phase === "idle") {
+      if (!isValidPosition(position)) {
+        restoreSafePosition();
+        return;
+      }
+      lastSafePosition.current.set(position.x, position.y, position.z);
 
-    const elapsedTime = state.clock.elapsedTime;
-    if (!Number.isFinite(elapsedTime)) {
-      restoreSafePosition();
-      return;
-    }
-    if (!Number.isFinite(delta)) {
-      restoreSafePosition();
-      return;
-    }
-    // VAIVÉN CON EL OLEAJE (HU08): sincroniza la altura y pendiente con el shader de Ocean.jsx.
-    const w = sampleWave(position.x, position.z, elapsedTime, wave.current);
-    if (
-      !Number.isFinite(w.height) ||
-      !Number.isFinite(w.slopeX) ||
-      !Number.isFinite(w.slopeZ)
-    ) {
-      restoreSafePosition();
-      return;
-    }
-    const sway = swayRef.current;
-    if (sway) {
-      const forwardX = -Math.sin(yaw.current);
-      const forwardZ = -Math.cos(yaw.current);
-      const starboardX = Math.cos(yaw.current);
-      const starboardZ = -Math.sin(yaw.current);
-      sway.position.y = THREE.MathUtils.damp(
-        sway.position.y,
-        w.height * SHIP.swayHeave,
-        7,
-        delta,
-      );
-      sway.rotation.x = THREE.MathUtils.damp(
-        sway.rotation.x,
-        (w.slopeX * forwardX + w.slopeZ * forwardZ) * SHIP.swayPitch,
-        4.5,
-        delta,
-      );
-      sway.rotation.z = THREE.MathUtils.damp(
-        sway.rotation.z,
-        (w.slopeX * starboardX + w.slopeZ * starboardZ) * SHIP.swayRoll,
-        4.5,
-        delta,
-      );
-    }
-    // El barco puede navegar también durante el combate; solo se inmoviliza en pantallas y paneles.
-    const mode = useGameStore.getState().mode;
-    if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) {
-      body.setLinvel({ x: 0, y: 0, z: 0 }, true); // Detiene el movimiento lineal del barco
-      return;
+      const elapsedTime = state.clock.elapsedTime;
+      if (!Number.isFinite(elapsedTime) || !Number.isFinite(delta)) {
+        restoreSafePosition();
+        return;
+      }
+      // VAIVÉN CON EL OLEAJE (HU08): sincroniza la altura y pendiente con el shader de Ocean.jsx.
+      const w = sampleWave(position.x, position.z, elapsedTime, wave.current);
+      if (
+        !Number.isFinite(w.height) ||
+        !Number.isFinite(w.slopeX) ||
+        !Number.isFinite(w.slopeZ)
+      ) {
+        restoreSafePosition();
+        return;
+      }
+      const sway = swayRef.current;
+      if (sway) {
+        const forwardX = -Math.sin(yaw.current);
+        const forwardZ = -Math.cos(yaw.current);
+        const starboardX = Math.cos(yaw.current);
+        const starboardZ = -Math.sin(yaw.current);
+        sway.position.y = THREE.MathUtils.damp(
+          sway.position.y,
+          w.height * SHIP.swayHeave,
+          7,
+          delta,
+        );
+        sway.rotation.x = THREE.MathUtils.damp(
+          sway.rotation.x,
+          (w.slopeX * forwardX + w.slopeZ * forwardZ) * SHIP.swayPitch,
+          4.5,
+          delta,
+        );
+        sway.rotation.z = THREE.MathUtils.damp(
+          sway.rotation.z,
+          (w.slopeX * starboardX + w.slopeZ * starboardZ) * SHIP.swayRoll,
+          4.5,
+          delta,
+        );
+      }
+      // El barco puede navegar también durante el combate; solo se inmoviliza en pantallas y paneles.
+      const mode = useGameStore.getState().mode;
+      if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) {
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        return;
+      }
     }
     if (teleport.current.phase !== "idle") {
       const state = teleport.current;
+      if (!Number.isFinite(delta)) return;
       const timeScale =
         state.phase === "suction"
           ? VORTEX_CONFIG.suctionTimeScale
@@ -142,6 +183,13 @@ export default function Ship() {
             ? VORTEX_CONFIG.exitTimeScale
             : 1;
       state.elapsed += delta * timeScale;
+      if (swayRef.current) {
+        swayRef.current.position.y = 0;
+        if (state.phase !== "boost") {
+          swayRef.current.rotation.x = 0;
+          swayRef.current.rotation.z = 0;
+        }
+      }
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
 
@@ -154,11 +202,47 @@ export default function Ship() {
         const eased = progress * progress * (3 - 2 * progress);
         const angle =
           state.startAngle + VORTEX_CONFIG.suctionRotationSpeed * state.elapsed;
-        const radius = state.startRadius * (1 - eased);
+        const depthRange =
+          VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.oceanFloorY;
+        const startDepth = THREE.MathUtils.clamp(
+          (VORTEX_CONFIG.seaLevel - state.startY) / depthRange,
+          0,
+          1,
+        );
+        const targetDepth = THREE.MathUtils.clamp(
+          (VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.descentY) / depthRange,
+          0,
+          1,
+        );
+        const depth = THREE.MathUtils.lerp(startDepth, targetDepth, eased);
+        const wallRadius =
+          sampleVortexWallRadius(depth) * VORTEX_CONFIG.vortexScale;
+        const hullHalfWidth =
+          (SHIP.colliders[0].right - SHIP.colliders[0].left) / 2;
+        const wallBlend = THREE.MathUtils.smoothstep(progress, 0, 0.08);
+        const wallFrame = getVortexWallFrame(depth);
+        const wallContactRadius = Math.max(
+          wallRadius -
+            hullHalfWidth +
+            VORTEX_CONFIG.wallEmbedDepth * wallFrame.normalRadial,
+          0,
+        );
+        const radius = THREE.MathUtils.lerp(
+          state.startRadius,
+          wallContactRadius,
+          wallBlend,
+        );
+        const targetY =
+          VORTEX_CONFIG.seaLevel -
+          depth * depthRange +
+          VORTEX_CONFIG.wallEmbedDepth *
+            wallFrame.normalY *
+            wallBlend;
+        const wallBank = wallFrame.bank * wallBlend;
         body.setTranslation(
           {
             x: VORTEX_CONFIG.entryXZ[0] + Math.cos(angle) * radius,
-            y: THREE.MathUtils.lerp(state.startY, VORTEX_CONFIG.descentY, eased),
+            y: targetY,
             z: VORTEX_CONFIG.entryXZ[1] + Math.sin(angle) * radius,
           },
           true,
@@ -169,7 +253,10 @@ export default function Ship() {
         );
         body.setRotation(vectors.current.quaternion, true);
         if (modelTiltRef.current) {
-          modelTiltRef.current.rotation.z = -VORTEX_CONFIG.suctionPitch * eased;
+          // Positive local-X rotation tilts the deck toward starboard, facing the vortex center.
+          modelTiltRef.current.rotation.x = wallBank;
+          modelTiltRef.current.rotation.z =
+            -VORTEX_CONFIG.suctionPitch * wallBlend;
         }
 
         if (progress === 1) {
@@ -207,7 +294,10 @@ export default function Ship() {
           worldState.shipHeading = VORTEX_CONFIG.exitYaw;
           worldState.shipSpeed = 0;
           worldState.cameraSnapVersion += 1;
-          if (modelTiltRef.current) modelTiltRef.current.rotation.z = 0;
+          if (modelTiltRef.current) {
+            modelTiltRef.current.rotation.x = 0;
+            modelTiltRef.current.rotation.z = 0;
+          }
           state.phase = "blackHold";
           worldState.teleportPhase = "blackHold";
           state.elapsed = 0;
@@ -290,6 +380,16 @@ export default function Ship() {
         startAngle,
         startY: position.y,
       };
+      contactNormals.current.clear();
+      if (swayRef.current) {
+        swayRef.current.position.y = 0;
+        swayRef.current.rotation.x = 0;
+        swayRef.current.rotation.z = 0;
+      }
+      if (modelTiltRef.current) {
+        modelTiltRef.current.rotation.x = 0;
+        modelTiltRef.current.rotation.z = 0;
+      }
       worldState.teleportPhase = "suction";
       yaw.current = Math.PI - startAngle;
       vectors.current.quaternion.setFromEuler(
@@ -331,6 +431,7 @@ export default function Ship() {
   });
 
   const handleCollisionEnter = ({ manifold, other }) => {
+    if (teleport.current.phase !== "idle") return;
     // HT06: las balas no frenan ni bloquean al barco; solo cuentan las colisiones con islas y muros.
     if (other.RigidBodyObject?.name() === "bullet") return;
     const normal = manifold.normal();

@@ -1,3 +1,5 @@
+import { wavesToGlsl } from "@/utils/waves";
+
 /**
  * Shaders GLSL personalizados para el sistema Vórtice - Nubes Tormentosas - Portal de Salida
  * Implementado bajo las convenciones de la Clase 12 (GLSL en React Three Fiber)
@@ -6,51 +8,95 @@
 // 1. SHADER DEL VÓRTICE (Espiral de agua oceánica con espuma y núcleo oscuro)
 export const vortexWaterVertexShader = /* glsl */ `
   uniform float uTime;
+  uniform float uOceanTime;
+  uniform float uWaveAmplitude;
+  uniform float uSurfaceLocalY;
   varying vec2 vUv;
   varying vec3 vLocalPos;
+
+  void addWave(vec2 p, vec2 dir, float k, float amp, float speed, inout float h, inout vec2 g) {
+    vec2 d = normalize(dir);
+    float phase = dot(d, p) * k + uOceanTime * speed;
+    h += amp * sin(phase);
+    g += amp * k * cos(phase) * d;
+  }
+
+  void waveCalc(vec2 p, out float h, out vec2 g) {
+    h = 0.0;
+    g = vec2(0.0);
+    ${wavesToGlsl()}
+  }
 
   void main() {
     vUv = uv;
     vLocalPos = position;
 
-    // Ligera ondulación vertical en las paredes del remolino
+    float depth = clamp(
+      (position.y - uSurfaceLocalY) / -uSurfaceLocalY,
+      0.0,
+      1.0
+    );
     vec3 pos = position;
     float wave = sin(pos.x * 0.6 + uTime * 2.5) * cos(pos.z * 0.6 + uTime * 2.5);
-    pos.y += wave * 0.08;
+    pos.y += wave * uWaveAmplitude * smoothstep(0.0, 0.08, depth);
 
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+    float surfaceWave;
+    vec2 surfaceGradient;
+    waveCalc(vec2(worldPos.x, -worldPos.z), surfaceWave, surfaceGradient);
+    worldPos.y += surfaceWave * (1.0 - smoothstep(0.0, 0.05, depth));
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
   }
 `;
 
 export const vortexWaterFragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uSpeed;
+  uniform float uSurfaceLocalY;
   varying vec2 vUv;
   varying vec3 vLocalPos;
 
   void main() {
-    // Coordenadas polares desde el centro del embudo (XZ)
     float radius = length(vLocalPos.xz);
     float angle = atan(vLocalPos.z, vLocalPos.x);
+    float depth = clamp(
+      (vLocalPos.y - uSurfaceLocalY) / -uSurfaceLocalY,
+      0.0,
+      1.0
+    );
 
-    // Con uSpeed positivo, el ángulo de la espiral aumenta: giro horario visto desde arriba.
-    float spiral = sin(angle * 5.0 + radius * 1.15 - uTime * uSpeed);
-    float fineRipples = cos(angle * 11.0 - radius * 2.4 - uTime * (uSpeed * 1.4)) * 0.5 + 0.5;
+    // Narrow, continuous current streaks spiral down the funnel and move with its rotation.
+    float phaseA = angle * 7.0 + radius * 2.1 + depth * 8.0 - uTime * uSpeed;
+    float phaseB = angle * 12.0 - radius * 4.8 + depth * 15.0 - uTime * (uSpeed * 1.35);
+    float lineDistanceA = abs(fract(phaseA * 0.15915494 + 0.5) - 0.5);
+    float lineDistanceAInner = abs(fract((phaseA + 0.42) * 0.15915494 + 0.5) - 0.5);
+    float lineDistanceAOuter = abs(fract((phaseA - 0.42) * 0.15915494 + 0.5) - 0.5);
+    float lineDistanceB = abs(fract(phaseB * 0.15915494 + 0.5) - 0.5);
+    float currentACenter = 1.0 - smoothstep(0.009, 0.032, lineDistanceA);
+    float currentAInner = 1.0 - smoothstep(0.009, 0.032, lineDistanceAInner);
+    float currentAOuter = 1.0 - smoothstep(0.009, 0.032, lineDistanceAOuter);
+    float currentA = max(currentACenter, max(currentAInner, currentAOuter));
+    float currentB = 1.0 - smoothstep(0.009, 0.034, lineDistanceB);
+    float strokeVariation = 0.72 + 0.28 * (0.5 + 0.5 * sin(angle * 17.0 + depth * 13.0));
+    float currents = clamp((currentA * 0.72 + currentB * 0.28) * strokeVariation, 0.0, 1.0);
 
-    // Factor de espuma blanca en las crestas de la corriente
-    float foamMask = smoothstep(0.45, 0.92, spiral * 0.65 + fineRipples * 0.35);
+    vec3 abyss = vec3(0.001, 0.002, 0.006);
+    vec3 deepBlue = vec3(0.006, 0.035, 0.075);
+    vec3 seaBlue = vec3(0.025, 0.24, 0.38);
+    vec3 foamBlue = vec3(0.55, 0.88, 0.99);
+    vec3 wallColor = mix(seaBlue, deepBlue, smoothstep(0.0, 1.0, depth));
+    wallColor = mix(wallColor, foamBlue, currents * mix(0.82, 0.42, depth));
 
-    // Paleta oceánica acorde al mundo (Negro abisal -> Azul tormenta -> Blanco espuma)
-    vec3 deepAbyss = vec3(0.01, 0.03, 0.06);
-    vec3 oceanStorm = vec3(0.10, 0.32, 0.46);
-    vec3 foamWhite = vec3(0.88, 0.95, 0.99);
+    // The central eye darkens into a compact, sharply defined abyss near the bottom.
+    float lowerBasin = smoothstep(0.72, 0.96, depth);
+    float coreRadius = mix(1.65, 0.72, depth);
+    float core = (1.0 - smoothstep(coreRadius * 0.55, coreRadius, radius)) * lowerBasin;
+    float coreRim = (1.0 - smoothstep(coreRadius, coreRadius + 0.28, radius)) * lowerBasin;
+    vec3 finalColor = mix(wallColor, abyss, core);
+    finalColor += vec3(0.025, 0.12, 0.18) * coreRim * (1.0 - core);
 
-    // Gradiente de profundidad: cuanto más cerca del centro (radius bajo), más oscuro
-    float depthFactor = smoothstep(0.6, 8.5, radius);
-    vec3 waterColor = mix(deepAbyss, oceanStorm, depthFactor);
-    vec3 finalColor = mix(waterColor, foamWhite, foamMask * depthFactor * 0.85);
-
-    gl_FragColor = vec4(finalColor, 0.96);
+    gl_FragColor = vec4(finalColor, mix(0.94, 1.0, core));
   }
 `;
 
