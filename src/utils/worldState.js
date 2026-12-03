@@ -18,4 +18,10 @@ export const worldState = {
   shipSpeed: 0, // Velocidad con signo del barco; WorldClock la actualiza y BowWave la usa
   contacts: [], // Embarcaciones externas para mostrar en el radar (HU11, escenario 4)
   flash: 0, // Destello de rayo actual, de 0 a 1; Lightning lo escribe y Atmosphere lo lee
+  lightningPosition: new THREE.Vector3(), // Posición del rayo más reciente; la nube la usa para iluminarse localmente
+  lightningIntensity: 0, // Intensidad localizada del destello en la nube
+  cameraSnapVersion: 0, // Cambia al teletransportarse para recolocar la cámara de seguimiento al instante
+  teleportPhase: "idle", // Fase activa del teletransporte, leída por la cámara cinematográfica
+  vortexTimeScale: 1, // Factor de tiempo visual del vórtice, reducido durante la succión
+  portalTimeScale: 1, // Factor de tiempo del núcleo del portal durante la expulsión
 };

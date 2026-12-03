@@ -1,5 +1,6 @@
 import { ISLANDS } from "@/config/islands";
 import { MINIMAP } from "@/config/minimap";
+import { VORTEX_CONFIG } from "@/config/vortex";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { createFogOfWar } from "@/utils/fogOfWar";
 import { drawMinimapIcon } from "@/utils/minimapIcons";
@@ -16,6 +17,10 @@ const SIDE = MINIMAP.size + MINIMAP.pad * 2; // Lado del canvas: el círculo má
 const CENTER = SIDE / 2;
 const RADIUS = MINIMAP.size / 2; // Radio del círculo en píxeles
 const SCALE = RADIUS / MINIMAP.viewRadius; // Píxeles por unidad del mundo
+const VORTEX_MARKERS = [
+  { position: VORTEX_CONFIG.entryXZ, icon: "vortex" },
+  { position: VORTEX_CONFIG.portalXZ, icon: "portal" },
+];
 
 // Dibuja un fotograma. El canvas se escala por dpr, así que aquí se dibuja en píxeles CSS.
 function drawMinimap(ctx, dpr, fog) {
@@ -81,6 +86,17 @@ function drawMinimap(ctx, dpr, fog) {
     ctx.translate(dx * SCALE, dz * SCALE);
     ctx.rotate(heading); // Contrarresta la rotación para que el faro/ancla no queden boca abajo
     drawMinimapIcon(ctx, island.minimapIcon ?? "island", 0, 0, iconSize.island);
+    ctx.restore();
+  }
+  // Vórtice y portal: coordenadas tomadas de VORTEX_CONFIG, con el mismo tamaño y estilo que las islas.
+  for (const marker of VORTEX_MARKERS) {
+    const dx = marker.position[0] - ship.x;
+    const dz = marker.position[1] - ship.z;
+    if (Math.hypot(dx, dz) > viewRadius + margin) continue;
+    ctx.save();
+    ctx.translate(dx * SCALE, dz * SCALE);
+    ctx.rotate(heading);
+    drawMinimapIcon(ctx, marker.icon, 0, 0, iconSize.island);
     ctx.restore();
   }
   // Capa de niebla de guerra rotada junto con el mundo

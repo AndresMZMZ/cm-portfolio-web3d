@@ -19,6 +19,8 @@ export const useGameStore = create((set) => ({
   nearIsland: null,      // Almacena el ID de la isla si el barco está en su radio de choque, o null si está en alta mar.
   combatSide: null,      // Batería activa (HU13): 'left', 'right', 'stern' o null si no hay combate.
   outOfBounds: false,    // Bandera booleana (true/false) indica si el barco entró en la franja límite del océano (HU09).
+  isTeleporting: false,
+  isTeleportFading: false,
   audioEnabled: true,    // Audio activado (activado = enabled): lo elige el visitante en el panel de HU02 y lo usará HU03 (puedes renombrarla a tu gusto).
   
   // ACCIÓN: Registrar cercanía con una isla
@@ -27,6 +29,8 @@ export const useGameStore = create((set) => ({
   // ACCIÓN: Activar o desactivar la alerta de límite del mundo (HU09)
   // Invocada por los sensores de WorldBounds.jsx para que BoundaryWarning.jsx muestre el cartel "Regresa al mar abierto".
   setOutOfBounds: (value) => set({ outOfBounds: value }),
+  setTeleporting: (value) => set({ isTeleporting: value }),
+  setTeleportFading: (value) => set({ isTeleportFading: value }),
 
   // ACCIÓN: Pasar de la pantalla de carga al panel de configuración (Botón INICIAR de la pantalla de carga)
   // Regla estricta: Solo cambia el modo a CONFIGURACIÓN (SETTINGS) si el jugador se encuentra actualmente en la fase INTRO.
@@ -41,14 +45,18 @@ export const useGameStore = create((set) => ({
   // ACCIÓN: Activa el modo combate o cambia de flanco (Q: babor, E: estribor). Solo disponible desde navegación en mar abierto o ya en combate.
   startCombat: (side) =>
     set((s) =>
-      s.mode === MODES.NAVIGATION || s.mode === MODES.COMBAT
+      !s.isTeleporting &&
+      (s.mode === MODES.NAVIGATION || s.mode === MODES.COMBAT)
         ? { mode: MODES.COMBAT, combatSide: side }
         : s,
     ),
 
   // ACCIÓN: Desplegar el portafolio de una isla (Teclas Enter / F o clic en el botón)
   // Cambia el modo a PANEL e inyecta el ID correspondiente para saber qué lista de proyectos renderizar en el HTML.
-  openPanel: (id) => set({ mode: MODES.PANEL, activePanel: id }),
+  openPanel: (id) =>
+    set((s) =>
+      s.isTeleporting ? s : { mode: MODES.PANEL, activePanel: id },
+    ),
 
   // ACCIÓN: Salir de menús o combate (Tecla Esc o botón "Sigue Navegando")
   // Regla estricta: Si el jugador presiona Esc estando todavía en la pantalla de carga (INTRO), el estado se ignora (s)

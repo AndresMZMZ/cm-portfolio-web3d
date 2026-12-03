@@ -7,6 +7,7 @@ export const WAKE = {
   opacity: 1,
   yOffset: 0.35, // Altura sobre la ola; evita el parpadeo por profundidad igual con el agua (z-fighting)
   nightFloor: 0.25, // Brillo mínimo de la espuma de noche (1 de día); se mezcla con worldState.day.seaLight
+  submergeFadeDepth: 28, // Profundidad bajo la línea de flotación para ocultar suavemente la espuma.
 
   // Anclas relativas al centro del barco; la proa visual que corta el agua queda detrás del bauprés (-Z).
   hull: { bow: [0, -26], stern: [0, 79], halfWidth: 18 },

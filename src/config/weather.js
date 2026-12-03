@@ -1,3 +1,5 @@
+import { VORTEX_CONFIG } from "@/config/vortex";
+
 // Clima localizado (HU20): celdas de tormenta, lluvia, salpicaduras y viento. Todo se ajusta aquí.
 // Nombres en inglés: WEATHER (clima), storms (tormentas), wander (vagabundeo: cuánto se mueve la celda), period (periodo),
 // splashes (salpicaduras), gusts/wind (ráfagas/viento), streakCount (cantidad de líneas por ráfaga).
@@ -12,9 +14,21 @@ export const WEATHER = {
   // Cada celda es una zona circular de tormenta que se mueve despacio y se activa y desactiva con el tiempo.
   // center: [x, z] del centro; radius: radio; wander: cuánto se desplaza en círculo (unidades);
   // wanderPeriod: segundos por vuelta; period: segundos por ciclo de actividad; phase: desfase (cambia cuándo llueve).
-storms: [
-    // x negativo, z positivo: la zona que ya existía, ahora con su radio ajustado para que el barco inicie sin lluvia
-    { name: "Zona 1", center: [-600, 450], radius: 600, wander: 150, wanderPeriod: 200, period: 180, phase: Math.PI / 2 },
+  storms: [
+    // Tormenta fija sobre el vórtice
+    {
+      name: "Zona 1",
+      center: VORTEX_CONFIG.entryXZ,
+      radius: Math.max(
+        600,
+        VORTEX_CONFIG.vortexMouthLocalRadius * VORTEX_CONFIG.vortexScale + 100,
+        VORTEX_CONFIG.triggerRadius + 50,
+      ),
+      wander: 0,
+      wanderPeriod: 200,
+      period: 180,
+      phase: Math.PI / 2,
+    },
     // x positivo, z positivo
     { name: "Zona 2", center: [2200, 1800], radius: 1000, wander: 200, wanderPeriod: 260, period: 210, phase: Math.PI / 2 + 2.1 },
     // x negativo, z negativo

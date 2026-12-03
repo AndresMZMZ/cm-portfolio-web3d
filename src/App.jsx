@@ -23,6 +23,11 @@ import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
 import SternTrail from "@/components/canvas/SternTrail"
 import StormDebug from "@/components/canvas/StormDebug";
+import {
+  PortalSalida,
+  PortalSalidaColliders,
+} from "@/components/canvas/models/PortalSalida";
+import { Vortice } from "@/components/canvas/models/Vortice";
 import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
@@ -36,11 +41,13 @@ import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
+import TeleportFade from "@/components/ui/TeleportFade";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
+import { VORTEX_CONFIG } from "@/config/vortex";
 import { WEATHER } from "@/config/weather";
 import { useModeKeys } from "@/hooks/useModeKeys";
 import { MODES, useGameStore } from "@/store/useGameStore";
@@ -61,9 +68,9 @@ const CONTEXT_RESTORE_WAIT_MS = 3000;
 
 // CÁLCULO DE CÁMARA LIBRE (Aplica al modo debug la misma posición inicial de la FollowCamera):
 const DEBUG_CAMERA_POSITION = [
-  SHIP_SPAWN_POSITION[0] + CAMERA.offset[0], // Posición inicial X de la cámara de depuración
-  SHIP_SPAWN_POSITION[1] + CAMERA.offset[1], //  Y (Altura) de la cámara de depuración
-  SHIP_SPAWN_POSITION[2] + CAMERA.offset[2], // Z positivo: detrás del barco, igual que FollowCamera.
+  SHIP_SPAWN_POSITION[0] + CAMERA.followOffset[0], // Posición inicial X de la cámara de depuración
+  SHIP_SPAWN_POSITION[1] + CAMERA.followOffset[1], // Y (Altura) de la cámara de depuración
+  SHIP_SPAWN_POSITION[2] + CAMERA.followOffset[2], // Z positivo: detrás del barco, igual que FollowCamera.
 ];
 
 // PUNTO DE MIRA DE CÁMARA LIBRE (Hacia dónde apunta el lente en modo debug):
@@ -108,6 +115,7 @@ function App() {
       {/* Panel de configuración inicial con audio e instrucciones */}
       <LoadingScreen />{" "}
       {/* Pantalla negra inicial con la brújula dorada de carga */}
+      <TeleportFade />
       {/* LIENZO GRÁFICO PRINCIPAL (CANVAS DE THREE.JS) Todo lo que esté dentro de esta etiqueta se procesará mediante WebGL / Tarjeta Gráfica.*/}
       <Canvas
         shadows // Activa el cálculo dinámico de sombras en el motor gráfico
@@ -159,6 +167,27 @@ function App() {
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
         <Suspense fallback={null}>
+          <Vortice
+            position={[
+              VORTEX_CONFIG.entryXZ[0],
+              VORTEX_CONFIG.vortexY,
+              VORTEX_CONFIG.entryXZ[1],
+            ]}
+            scale={[
+              VORTEX_CONFIG.vortexScale,
+              VORTEX_CONFIG.vortexVerticalScale,
+              VORTEX_CONFIG.vortexScale,
+            ]}
+          />
+          <PortalSalida
+            position={[
+              VORTEX_CONFIG.portalXZ[0],
+              VORTEX_CONFIG.portalY,
+              VORTEX_CONFIG.portalXZ[1],
+            ]}
+            scale={VORTEX_CONFIG.portalScale}
+            rotation={[0, VORTEX_CONFIG.portalRotationY, 0]}
+          />
           {/* Renderiza el terreno de la isla pasándole sus coordenadas y su escala */}
           <Island
             name={`island-model-${island.id}`}
@@ -175,6 +204,14 @@ function App() {
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
+            <PortalSalidaColliders
+              position={[
+                VORTEX_CONFIG.portalXZ[0],
+                VORTEX_CONFIG.portalY,
+                VORTEX_CONFIG.portalXZ[1],
+              ]}
+              rotation={[0, VORTEX_CONFIG.portalRotationY, 0]}
+            />
             <IslandColliders />{" "}
             {/* Cuboides estáticos que rodean la roca y el muelle de cada isla */}
             <WorldBounds />{" "}

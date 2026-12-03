@@ -89,6 +89,85 @@ function port(ctx, size, color) {
   strokes()
 }
 
+// Remolino cartográfico: brazos curvos radiales que giran y convergen al núcleo.
+function vortex(ctx, size, color) {
+  const s = size
+  const arms = () => {
+    const armCount = 10
+    ctx.beginPath()
+    for (let i = 0; i < armCount; i++) {
+      const angle = (i / armCount) * Math.PI * 2
+      const point = (radius, turn) => [
+        Math.cos(angle + turn) * radius * s,
+        Math.sin(angle + turn) * radius * s,
+      ]
+      const start = point(0.48, 0)
+      const control1 = point(0.4, 0.35)
+      const control2 = point(0.18, 1.0)
+      const end = point(0.045, 1.35)
+      ctx.moveTo(...start)
+      ctx.bezierCurveTo(
+        ...control1,
+        ...control2,
+        ...end,
+      )
+    }
+    ctx.stroke()
+  }
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = outline
+  ctx.lineWidth = 0.17 * s
+  arms()
+  ctx.strokeStyle = color
+  ctx.lineWidth = 0.08 * s
+  arms()
+  ctx.beginPath()
+  ctx.arc(0, 0, 0.045 * s, 0, Math.PI * 2)
+  paint(ctx, color, size)
+}
+
+// Portal: arco luminoso sobre una base, con un destello en el núcleo.
+function portal(ctx, size, color) {
+  const s = size
+  const strokes = () => {
+    ctx.beginPath()
+    ctx.moveTo(-0.34 * s, 0.3 * s)
+    ctx.lineTo(-0.34 * s, -0.08 * s)
+    ctx.arc(0, -0.08 * s, 0.34 * s, Math.PI, 0)
+    ctx.lineTo(0.34 * s, 0.3 * s)
+    ctx.moveTo(-0.45 * s, 0.34 * s)
+    ctx.lineTo(0.45 * s, 0.34 * s)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(0, -0.28 * s)
+    ctx.lineTo(0.055 * s, -0.13 * s)
+    ctx.lineTo(0.2 * s, -0.08 * s)
+    ctx.lineTo(0.055 * s, -0.025 * s)
+    ctx.lineTo(0, 0.12 * s)
+    ctx.lineTo(-0.055 * s, -0.025 * s)
+    ctx.lineTo(-0.2 * s, -0.08 * s)
+    ctx.lineTo(-0.055 * s, -0.13 * s)
+    ctx.closePath()
+    ctx.stroke()
+  }
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = outline
+  ctx.lineWidth = 0.17 * s
+  strokes()
+  ctx.strokeStyle = color
+  ctx.lineWidth = 0.08 * s
+  strokes()
+  ctx.beginPath()
+  ctx.moveTo(-0.42 * s, 0.4 * s)
+  ctx.lineTo(0.42 * s, 0.4 * s)
+  ctx.lineTo(0.34 * s, 0.5 * s)
+  ctx.lineTo(-0.34 * s, 0.5 * s)
+  ctx.closePath()
+  paint(ctx, color, size)
+}
+
 // Isla genérica: un montículo. Se usa cuando una isla no define su minimapIcon.
 function island(ctx, size, color) {
   const s = size
@@ -100,7 +179,7 @@ function island(ctx, size, color) {
   paint(ctx, color, size)
 }
 
-export const MINIMAP_ICONS = { ship, lighthouse, port, island }
+export const MINIMAP_ICONS = { ship, lighthouse, port, vortex, portal, island }
 
 // Dibuja el ícono 'key' centrado en (x, y), de lado 'size' y girado 'rotation' radianes (en sentido horario).
 // Si la clave no existe se usa la isla genérica.

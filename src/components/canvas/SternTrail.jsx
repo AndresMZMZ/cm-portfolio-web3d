@@ -20,9 +20,10 @@ const TINT = new THREE.Color(WAKE.tintColor);
 const [STERN_X, STERN_Z] = WAKE.hull.stern;
 
 // Guarda una muestra nueva en la cabeza del buffer y avanza; si está lleno, sobrescribe la más vieja.
-function pushSample(sim, x, z, power, path, capacity) {
+function pushSample(sim, x, y, z, power, path, capacity) {
   const i = sim.head;
   sim.x[i] = x;
+  sim.y[i] = y;
   sim.z[i] = z;
   sim.age[i] = 0;
   sim.power[i] = power;
@@ -30,6 +31,7 @@ function pushSample(sim, x, z, power, path, capacity) {
   sim.head = (i + 1) % capacity;
   sim.count = Math.min(sim.count + 1, capacity);
   sim.lastX = x;
+  sim.lastY = y;
   sim.lastZ = z;
   sim.hasLast = true;
 }
@@ -82,6 +84,7 @@ export default function SternTrail() {
       sim: {
         // Buffer circular de muestras
         x: new Float32Array(capacity),
+        y: new Float32Array(capacity),
         z: new Float32Array(capacity),
         age: new Float32Array(capacity),
         power: new Float32Array(capacity),
@@ -89,12 +92,15 @@ export default function SternTrail() {
         head: 0,
         count: 0,
         hasLast: false,
+        wasSuction: false,
         lastX: 0,
+        lastY: 0,
         lastZ: 0,
         traveled: 0, // Odómetro: distancia acumulada entre muestras
         rate: 1, // Rapidez con la que envejecen las muestras (suavizada)
         // Puntos ordenados de la popa hacia atrás, reescritos en cada frame
         pointX: new Float32Array(sections),
+        pointY: new Float32Array(sections),
         pointZ: new Float32Array(sections),
         pointAge: new Float32Array(sections),
         pointPower: new Float32Array(sections),
@@ -118,11 +124,49 @@ export default function SternTrail() {
     if (!group) return;
     const dt = Math.min(delta, 0.1);
     const time = state.clock.elapsedTime;
+    const isSuction = worldState.teleportPhase === "suction";
+    if (worldState.teleportPhase !== "idle" && !isSuction) {
+      sim.count = 0;
+      sim.head = 0;
+      sim.hasLast = false;
+      sim.wasSuction = false;
+      sim.traveled = 0;
+      group.visible = false;
+      return;
+    }
+    if (isSuction && !sim.wasSuction) {
+      sim.count = 0;
+      sim.head = 0;
+      sim.hasLast = false;
+      sim.traveled = 0;
+    }
+    sim.wasSuction = isSuction;
+
+    const submersionDepth = Math.max(
+      BULLET.seaLevel - SHIP.waterline - worldState.shipPosition.y,
+      0,
+    );
+    const surfaceFade = isSuction
+      ? 1
+      : 1 -
+        THREE.MathUtils.smoothstep(
+          submersionDepth,
+          0,
+          WAKE.submergeFadeDepth,
+        );
 
     const speed = Number.isFinite(worldState.shipSpeed) ? worldState.shipSpeed : 0;
     const speedRatio = speed / SHIP.speed;
-    const strength = THREE.MathUtils.smoothstep(Math.abs(speedRatio), minSpeedRatio, fullSpeedRatio);
-    const power = strength * (speedRatio < 0 ? reverseFactor : 1); // En reversa, al 40 %
+    const strength = isSuction
+      ? 1
+      : THREE.MathUtils.smoothstep(
+          Math.abs(speedRatio),
+          minSpeedRatio,
+          fullSpeedRatio,
+        );
+    const power = isSuction
+      ? 1
+      : strength * (speedRatio < 0 ? reverseFactor : 1); // En reversa, al 40 %
 
     // Ancla: la popa en el mundo, unas unidades dentro del casco para que el inicio de la cinta quede oculto.
     const heading = worldState.shipHeading;
@@ -133,13 +177,20 @@ export default function SternTrail() {
     const localZ = STERN_Z - startInset;
     const anchorX = worldState.shipPosition.x + rightX * STERN_X - forwardX * localZ;
     const anchorZ = worldState.shipPosition.z + rightZ * STERN_X - forwardZ * localZ;
+    const anchorY = isSuction
+      ? worldState.shipPosition.y + SHIP.waterline + WAKE.yOffset
+      : BULLET.seaLevel +
+        sampleWave(anchorX, anchorZ, time, wave.current).height +
+        WAKE.yOffset;
 
     // Envejecimiento: navegando a ritmo normal (reversa: más rápido); detenido, la cola se disipa en dissipateTime.
     const movingRate = speedRatio < 0 ? reverseAgeRate : 1;
     const targetRate = THREE.MathUtils.lerp(lifetime / dissipateTime, movingRate, strength);
     sim.rate = THREE.MathUtils.damp(sim.rate, targetRate, 3, dt);
-    for (let j = 0; j < sim.count; j++) {
-      sim.age[(sim.head - 1 - j + capacity) % capacity] += dt * sim.rate;
+    if (!isSuction) {
+      for (let j = 0; j < sim.count; j++) {
+        sim.age[(sim.head - 1 - j + capacity) % capacity] += dt * sim.rate;
+      }
     }
     // Las muestras más viejas están al final: se descartan las que cumplieron su vida.
     while (sim.count > 0 && sim.age[(sim.head - sim.count + capacity) % capacity] >= lifetime) {
@@ -147,25 +198,40 @@ export default function SternTrail() {
     }
 
     // Emisión: una muestra cada "spacing" unidades recorridas. Un salto grande (teletransporte) reinicia el rastro.
-    if (strength > 0.02) {
-      const gap = Math.hypot(anchorX - sim.lastX, anchorZ - sim.lastZ);
+    if ((isSuction || strength > 0.02) && surfaceFade > 0.02) {
+      const gap = Math.hypot(
+        anchorX - sim.lastX,
+        anchorY - sim.lastY,
+        anchorZ - sim.lastZ,
+      );
       if (!sim.hasLast || gap > resetDistance) {
         sim.count = 0;
-        pushSample(sim, anchorX, anchorZ, power, sim.traveled, capacity);
+        pushSample(sim, anchorX, anchorY, anchorZ, power, sim.traveled, capacity);
       } else if (gap >= spacing) {
         sim.traveled += gap;
-        pushSample(sim, anchorX, anchorZ, power, sim.traveled, capacity);
+        pushSample(sim, anchorX, anchorY, anchorZ, power, sim.traveled, capacity);
       }
     }
-    if (sim.count === 0 && strength <= 0.001) {
+    if (
+      sim.count === 0 &&
+      (strength <= 0.001 || surfaceFade <= 0.001)
+    ) {
       group.visible = false;
       return;
     }
 
     // Puntos de la cinta: la sección viva en la popa y luego las muestras de la más nueva a la más vieja.
     const { pointX, pointZ, pointAge, pointPower, pointPath } = sim;
-    const liveGap = sim.hasLast ? Math.hypot(anchorX - sim.lastX, anchorZ - sim.lastZ) : 0;
+    const { pointY } = sim;
+    const liveGap = sim.hasLast
+      ? Math.hypot(
+          anchorX - sim.lastX,
+          anchorY - sim.lastY,
+          anchorZ - sim.lastZ,
+        )
+      : 0;
     pointX[0] = anchorX;
+    pointY[0] = anchorY;
     pointZ[0] = anchorZ;
     pointAge[0] = 0;
     pointPower[0] = power;
@@ -174,6 +240,7 @@ export default function SternTrail() {
     for (let j = 0; j < sim.count; j++) {
       const idx = (sim.head - 1 - j + capacity) % capacity;
       pointX[used] = sim.x[idx];
+      pointY[used] = sim.y[idx];
       pointZ[used] = sim.z[idx];
       pointAge[used] = sim.age[idx];
       pointPower[used] = sim.power[idx];
@@ -184,7 +251,8 @@ export default function SternTrail() {
       group.visible = false;
       return;
     }
-    group.visible = true;
+    group.visible = surfaceFade > 0.001;
+    if (!group.visible) return;
 
     // La dirección de cada sección apunta hacia el barco (de la muestra vieja a la nueva): así el lado de la cinta nunca se invierte.
     let dirX = forwardX;
@@ -199,10 +267,16 @@ export default function SternTrail() {
         dirX = dx / length;
         dirZ = dz / length;
       }
-      const ageFraction = Math.min(pointAge[k] / lifetime, 1);
+      const ageFraction = isSuction
+        ? 0
+        : Math.min(pointAge[k] / lifetime, 1);
       const remainingFoam = 1 - THREE.MathUtils.smoothstep(ageFraction, fadeStart, 1);
       const spreadFraction = THREE.MathUtils.clamp(ageFraction / fadeStart, 0, 1);
-      const y = BULLET.seaLevel + sampleWave(pointX[k], pointZ[k], time, wave.current).height + WAKE.yOffset;
+      const y = isSuction
+        ? pointY[k]
+        : BULLET.seaLevel +
+          sampleWave(pointX[k], pointZ[k], time, wave.current).height +
+          WAKE.yOffset;
       writeSection(
         ribbon,
         k,
@@ -215,7 +289,7 @@ export default function SternTrail() {
         FOAM.r + (TINT.r - FOAM.r) * ageFraction, // De blanco a turquesa pálido con la edad
         FOAM.g + (TINT.g - FOAM.g) * ageFraction,
         FOAM.b + (TINT.b - FOAM.b) * ageFraction,
-        pointPower[k] * remainingFoam ** fadePower,
+        pointPower[k] * remainingFoam ** fadePower * surfaceFade,
         pointPath[k] / tile, // El recorrido acumulado deja la espuma fija en el agua
       );
     }

@@ -4,7 +4,7 @@ import { ISLANDS } from '@/config/islands'
 const [mainIsland] = ISLANDS
 // CONFIGURACIÓN FÍSICA DE NAVEGACIÓN Y COLISIONES DEL BARCO
 export const SHIP = {
-  speed: 50,          // Velocidad de movimiento del barco al avanzar o retroceder
+  speed: 300,          // Velocidad de movimiento del barco al avanzar o retroceder
   turnSpeed: 1.5,     // Velocidad de giro del barco (qué tan rápido rota sobre su eje)
   spawnDistance: 900, // Distancia en unidades 3D a la que aparecerá el barco respecto a la isla principal
   waterline: 5,     // Altura de flotación del barco (qué tan hundido o elevado está respecto al agua)
@@ -23,9 +23,9 @@ export const SHIP = {
   ],
 
 // Vaivén del barco combinado con el oleaje (HU08). Súbelos para un balanceo más visible.
-  swayHeave: 1.5, // subida y bajada vertical
-  swayPitch: 0.2, // cabeceo adelante/atrás
-  swayRoll: 0.5, // balanceo lateral izquierda/derecha
+  swayHeave: 1.0, // subida y bajada vertical
+  swayPitch: 0.09, // cabeceo adelante/atrás
+  swayRoll: 0.18, // balanceo lateral izquierda/derecha
 }
 // Coordenadas donde aparece el barco en el lado +Z de la isla principal
 export const SHIP_SPAWN_POSITION = [
