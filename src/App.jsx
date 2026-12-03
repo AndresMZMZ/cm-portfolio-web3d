@@ -23,7 +23,10 @@ import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
 import SternTrail from "@/components/canvas/SternTrail"
 import StormDebug from "@/components/canvas/StormDebug";
-import { PortalSalida } from "@/components/canvas/models/PortalSalida";
+import {
+  PortalSalida,
+  PortalSalidaColliders,
+} from "@/components/canvas/models/PortalSalida";
 import { Vortice } from "@/components/canvas/models/Vortice";
 import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBounds from "@/components/canvas/WorldBounds";
@@ -201,6 +204,14 @@ function App() {
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
+            <PortalSalidaColliders
+              position={[
+                VORTEX_CONFIG.portalXZ[0],
+                VORTEX_CONFIG.portalY,
+                VORTEX_CONFIG.portalXZ[1],
+              ]}
+              rotation={[0, VORTEX_CONFIG.portalRotationY, 0]}
+            />
             <IslandColliders />{" "}
             {/* Cuboides estáticos que rodean la roca y el muelle de cada isla */}
             <WorldBounds />{" "}

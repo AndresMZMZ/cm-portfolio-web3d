@@ -1,5 +1,5 @@
-import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
+import { VORTEX_CONFIG } from "@/config/vortex";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
@@ -10,6 +10,7 @@ import * as THREE from "three";
 // Nombres en inglés: Rain (lluvia), drop (gota), fall (caída), density (densidad).
 const VERT = /* glsl */ `
   #define CELL_COUNT ${WEATHER.storms.length}
+  #define PROFILE_COUNT ${VORTEX_CONFIG.vortexWallProfile.length}
   uniform float uTime;
   uniform vec3 uCenter;      // Posición del barco
   uniform vec2 uSize;        // Ancho (x) y alto (y) del volumen de lluvia
@@ -17,6 +18,11 @@ const VERT = /* glsl */ `
   uniform float uSpeed;      // Rapidez de caída
   uniform float uLength;     // Largo de cada gota
   uniform vec2 uSlant;       // Inclinación por el viento
+  uniform vec2 uVortexXZ;    // Centro del vórtice
+  uniform float uVortexMouthRadius;
+  uniform float uVortexScale;
+  uniform float uOceanFloorY;
+  uniform vec2 uWallProfile[PROFILE_COUNT]; // profundidad normalizada, radio local
   uniform vec4 uCells[CELL_COUNT]; // Zonas de tormenta: x, z, radio y actividad (0 a 1)
   uniform float uEdge;       // Fracción del radio donde empieza el borde suave de la zona
   attribute float aEnd;      // 0 = extremo de arriba, 1 = extremo de abajo
@@ -35,6 +41,33 @@ const VERT = /* glsl */ `
     return best;
   }
 
+  float vortexDepthAtRadius(float radius) {
+    float localRadius = radius / uVortexScale;
+    if (localRadius >= uWallProfile[0].y) return 0.0;
+
+    float depth = 1.0;
+    for (int i = 1; i < PROFILE_COUNT; i++) {
+      vec2 shallowPoint = uWallProfile[i - 1];
+      vec2 deepPoint = uWallProfile[i];
+      if (localRadius >= deepPoint.y) {
+        float wallProgress = clamp(
+          (shallowPoint.y - localRadius) / (shallowPoint.y - deepPoint.y),
+          0.0,
+          1.0
+        );
+        depth = mix(shallowPoint.x, deepPoint.x, wallProgress);
+        break;
+      }
+    }
+    return depth;
+  }
+
+  float rainFloorY(vec2 xz) {
+    float radius = distance(xz, uVortexXZ);
+    if (radius > uVortexMouthRadius) return uSeaY;
+    return mix(uSeaY, uOceanFloorY, vortexDepthAtRadius(radius));
+  }
+
   void main() {
     // El volumen se repite en el mundo alrededor del barco: las gotas quedan fijas mientras navegas
     vec2 rel = mod(position.xz * uSize.x - uCenter.xz + 0.5 * uSize.x, uSize.x) - 0.5 * uSize.x;
@@ -46,10 +79,23 @@ const VERT = /* glsl */ `
       return;
     }
     float speed = uSpeed * (0.8 + 0.4 * aVar.x);
-    float fall = fract(position.y - uTime * speed / uSize.y);
-    float h = max(fall * uSize.y - aEnd * uLength, 0.0);
-    vec2 xz = uCenter.xz + rel - uSlant * h;
-    gl_Position = projectionMatrix * viewMatrix * vec4(xz.x, uSeaY + h, xz.y, 1.0);
+    vec2 rainXZ = uCenter.xz + rel;
+    float minY = rainFloorY(rainXZ);
+    float fallHeight = uSize.y + (uSeaY - minY);
+    float fall = fract(position.y - uTime * speed / fallHeight);
+    float h = max(fall * fallHeight - aEnd * uLength, 0.0);
+    vec2 xz = rainXZ - uSlant * h;
+
+    // Recalcula con el desplazamiento del viento para respetar el cono en la posición visible.
+    for (int iteration = 0; iteration < 2; iteration++) {
+      minY = rainFloorY(xz);
+      fallHeight = uSize.y + (uSeaY - minY);
+      fall = fract(position.y - uTime * speed / fallHeight);
+      h = max(fall * fallHeight - aEnd * uLength, 0.0);
+      xz = rainXZ - uSlant * h;
+    }
+    minY = rainFloorY(xz);
+    gl_Position = projectionMatrix * viewMatrix * vec4(xz.x, minY + h, xz.y, 1.0);
     // Los bordes del volumen se desvanecen y cada gota tiene su propio brillo (no uniforme)
     float r = length(rel) / (0.5 * uSize.x);
     vAlpha = (1.0 - smoothstep(0.6, 1.0, r)) * (0.4 + 0.6 * aVar.x);
@@ -104,10 +150,23 @@ export default function Rain({ layer }) {
         uTime: { value: 0 },
         uCenter: { value: new THREE.Vector3() },
         uSize: { value: new THREE.Vector2(width, height) },
-        uSeaY: { value: BULLET.seaLevel },
+        uSeaY: { value: VORTEX_CONFIG.seaLevel },
         uSpeed: { value: speed },
         uLength: { value: length },
         uSlant: { value: windSlant },
+        uVortexXZ: { value: new THREE.Vector2(...VORTEX_CONFIG.entryXZ) },
+        uVortexMouthRadius: {
+          value:
+            VORTEX_CONFIG.vortexMouthLocalRadius *
+            VORTEX_CONFIG.vortexScale,
+        },
+        uVortexScale: { value: VORTEX_CONFIG.vortexScale },
+        uOceanFloorY: { value: VORTEX_CONFIG.oceanFloorY },
+        uWallProfile: {
+          value: VORTEX_CONFIG.vortexWallProfile.map(
+            ([depth, radius]) => new THREE.Vector2(depth, radius),
+          ),
+        },
         uCells: {
           value: Array.from(
             { length: WEATHER.storms.length },
@@ -124,7 +183,15 @@ export default function Rain({ layer }) {
       depthWrite: false,
       toneMapped: false,
     });
-  }, [width, height, speed, length, slant, color, opacity]);
+  }, [
+    width,
+    height,
+    speed,
+    length,
+    slant,
+    color,
+    opacity,
+  ]);
 
   const rain = useMemo(() => {
     const lines = new THREE.LineSegments(geometry, material);
