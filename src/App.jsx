@@ -15,6 +15,7 @@ import IslandTitle from "@/components/canvas/IslandTitle";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
 import Lightning from "@/components/canvas/Lightning";
 import Moon from "@/components/canvas/Moon";
+import NubesVortice from "@/components/canvas/models/NubesVortice";
 import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
 import Rain from "@/components/canvas/Rain";
@@ -167,6 +168,7 @@ function App() {
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
         <Suspense fallback={null}>
+          <NubesVortice />
           <Vortice
             position={[
               VORTEX_CONFIG.entryXZ[0],
