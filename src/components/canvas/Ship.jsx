@@ -1,7 +1,7 @@
 import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
 import { VORTEX_CONFIG } from "@/config/vortex";
-import { WORLD } from "@/config/world";
+import { WORLD, WORLD_BARRIER } from "@/config/world";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { updateIslandProximity } from "@/utils/islandProximity";
 import { sampleWave } from "@/utils/waves";
@@ -32,6 +32,36 @@ function isValidPosition({ x, y, z }) {
     y <= top &&
     (x - centerX) ** 2 + (z - centerZ) ** 2 <= radius ** 2
   );
+}
+
+function recordWorldBarrierImpact(position, contactPoint) {
+  const { left, right, back, front, bottom, top } = WORLD.bounds;
+  const centerX = (left + right) / 2;
+  const centerY = (bottom + top) / 2;
+  const centerZ = (back + front) / 2;
+  const radius = Math.min(
+    Math.abs(right - left) / 2,
+    Math.abs(front - back) / 2,
+  );
+  const offsetX = position.x - centerX;
+  const offsetZ = position.z - centerZ;
+  const distance = Math.hypot(offsetX, offsetZ);
+  if (distance === 0) return;
+
+  const impactY = Number.isFinite(contactPoint?.y)
+    ? contactPoint.y
+    : position.y;
+  const impact = worldState.barrierImpact;
+  impact.position.set(
+    centerX + (offsetX / distance) * radius,
+    THREE.MathUtils.clamp(
+      impactY,
+      centerY - WORLD_BARRIER.height / 2,
+      centerY + WORLD_BARRIER.height / 2,
+    ),
+    centerZ + (offsetZ / distance) * radius,
+  );
+  impact.version += 1;
 }
 
 function sampleVortexWallRadius(depth) {
@@ -94,6 +124,7 @@ export default function Ship() {
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura y pendiente de la ola en la posición del barco
   const lastSafePosition = useRef(new THREE.Vector3(...SHIP_SPAWN_POSITION));
   const contactNormals = useRef(new Map());
+  const lastBarrierImpact = useRef(-Infinity);
   const teleport = useRef({
     phase: "idle",
     elapsed: 0,
@@ -433,7 +464,7 @@ export default function Ship() {
   const handleCollisionEnter = ({ manifold, other }) => {
     if (teleport.current.phase !== "idle") return;
     // HT06: las balas no frenan ni bloquean al barco; solo cuentan las colisiones con islas y muros.
-    if (other.RigidBodyObject?.name() === "bullet") return;
+    if (other.rigidBodyObject?.name === "bullet") return;
     const normal = manifold.normal();
     const outward = new THREE.Vector3(normal.x, 0, normal.z);
     if (!Number.isFinite(outward.x) || !Number.isFinite(outward.z)) return;
@@ -446,6 +477,17 @@ export default function Ship() {
         ? manifold.solverContactPoint(0)
         : position;
     if (!position || !point) return;
+
+    if (other.rigidBodyObject?.name === "world-walls") {
+      const impactTime = performance.now() / 1000;
+      if (
+        impactTime - lastBarrierImpact.current >=
+        WORLD_BARRIER.impactCooldown
+      ) {
+        lastBarrierImpact.current = impactTime;
+        recordWorldBarrierImpact(position, point);
+      }
+    }
 
     if (
       outward.x * (position.x - point.x) + outward.z * (position.z - point.z) <

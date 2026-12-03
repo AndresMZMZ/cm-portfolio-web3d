@@ -87,5 +87,9 @@ export const WEATHER = {
     flashStrength: 1.6,
     markLife: 1.4,
     color: "#e6efff",
+    vortexBurstMinInterval: 1.8,
+    vortexBurstMaxInterval: 3,
+    vortexBurstMinStrikes: 3,
+    vortexBurstMaxStrikes: 4,
   },
 };

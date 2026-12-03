@@ -105,8 +105,12 @@ export const VORTEX_CONFIG = {
   exitStabilizationPitch: 0.035,
   exitStabilizationRoll: 0.025,
   exitStabilizationFrequency: 5.5,
-  // Altura y radios del anillo de nubes: aumentar inner/outerRadius agranda el anillo.
+  // Altura, escala y radios del modelo de nubes del vórtice.
   cloudY: 265,
+  cloudScale: 1,
   cloudInnerRadius: 330,
   cloudOuterRadius: 600,
+  // Giro lento de las nubes y ganancia del resplandor eléctrico por rayos.
+  cloudRotationSpeed: 0.02,
+  cloudLightningIntensity: 2.5,
 };

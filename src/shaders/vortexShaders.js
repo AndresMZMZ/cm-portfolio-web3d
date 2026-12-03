@@ -154,24 +154,71 @@ export const portalFilmFragmentShader = /* glsl */ `
   }
 `;
 
-// 3. SHADER DEL ANILLO DE NUBES TORMENTOSAS (Iluminación localizada por truenos)
+// 3. SHADER DE NUBES TORMENTOSAS (cúmulos opacos con dispersión interna)
 export const stormCloudVertexShader = /* glsl */ `
   uniform float uTime;
-  varying vec3 vWorldPos;
-  varying float vCloudRadius;
+  attribute float aCloudLayer;
+  attribute float aCloudSeed;
+  varying vec3 vCloudWorldPosition;
+  varying vec3 vCloudWorldNormal;
+  varying float vCloudNoise;
+  varying float vCloudLayer;
+
+  float cloudHash(vec3 point) {
+    point = fract(point * 0.3183099 + vec3(0.1));
+    point *= 17.0;
+    return fract(point.x * point.y * point.z * (point.x + point.y + point.z));
+  }
+
+  float cloudNoise(vec3 point) {
+    vec3 cell = floor(point);
+    vec3 local = fract(point);
+    local = local * local * (3.0 - 2.0 * local);
+
+    float x00 = mix(cloudHash(cell), cloudHash(cell + vec3(1.0, 0.0, 0.0)), local.x);
+    float x10 = mix(cloudHash(cell + vec3(0.0, 1.0, 0.0)), cloudHash(cell + vec3(1.0, 1.0, 0.0)), local.x);
+    float x01 = mix(cloudHash(cell + vec3(0.0, 0.0, 1.0)), cloudHash(cell + vec3(1.0, 0.0, 1.0)), local.x);
+    float x11 = mix(cloudHash(cell + vec3(0.0, 1.0, 1.0)), cloudHash(cell + vec3(1.0, 1.0, 1.0)), local.x);
+    return mix(mix(x00, x10, local.y), mix(x01, x11, local.y), local.z);
+  }
+
+  float cloudFbm(vec3 point) {
+    float value = 0.0;
+    float amplitude = 0.5;
+    for (int octave = 0; octave < 3; octave++) {
+      value += cloudNoise(point) * amplitude;
+      point = point * 2.03 + vec3(17.1, 9.2, 13.7);
+      amplitude *= 0.5;
+    }
+    return value;
+  }
 
   void main() {
-    vCloudRadius = length(position.xy);
+    float layer = aCloudLayer;
+    vec3 seedOffset = vec3(aCloudSeed * 0.31, aCloudSeed * 0.73, aCloudSeed * 1.17);
+    vec3 wind = vec3(uTime * 0.008, 0.0, -uTime * 0.006);
+    float broadNoise = cloudFbm(position * 2.6 + seedOffset + wind);
+    float detailNoise = cloudFbm(position * 6.4 + seedOffset * 1.7 - wind);
+    float crest = pow(max(detailNoise - 0.52, 0.0), 2.0) * mix(0.55, 1.8, layer);
+    float displacement = (broadNoise - 0.5) * 0.48 +
+      (detailNoise - 0.5) * 0.2 + crest * 0.45;
+    vec3 sculptedPosition = position + normalize(normal) * displacement;
 
-    // Deformación orgánica lenta en los vértices de la nube
-    vec3 pos = position;
-    float turbulence = sin(pos.x * 0.04 + uTime * 0.5) * cos(pos.z * 0.04 + uTime * 0.4);
-    pos.z += turbulence * 8.0;
+    vec4 instancePosition = instanceMatrix * vec4(sculptedPosition, 1.0);
+    vec4 worldPosition = modelMatrix * instancePosition;
+    vec3 instanceScale = vec3(
+      length(instanceMatrix[0].xyz),
+      length(instanceMatrix[1].xyz),
+      length(instanceMatrix[2].xyz)
+    );
+    vec3 correctedNormal = normal / max(instanceScale, vec3(0.0001));
 
-    // Calcular posición en coordenadas globales del mundo para comparar con el rayo
-    vec4 worldPosition = modelMatrix * vec4(pos, 1.0);
-    vWorldPos = worldPosition.xyz;
-
+    vCloudWorldPosition = worldPosition.xyz;
+    vCloudWorldNormal = normalize(
+      mat3(modelMatrix) * mat3(instanceMatrix) * correctedNormal
+    );
+    vCloudNoise = broadNoise * 0.68 + detailNoise * 0.32;
+    vCloudLayer = layer;
     gl_Position = projectionMatrix * viewMatrix * worldPosition;
   }
 `;
@@ -180,40 +227,69 @@ export const stormCloudFragmentShader = /* glsl */ `
   uniform float uTime;
   uniform vec3 uLightningPos;
   uniform float uLightningIntensity;
-  uniform float uStormIntensity;
+  uniform vec3 uCloudCenter;
   uniform float uCloudInnerRadius;
   uniform float uCloudOuterRadius;
-  varying vec3 vWorldPos;
-  varying float vCloudRadius;
+  uniform float uCloudFlashIntensity;
+  varying vec3 vCloudWorldPosition;
+  varying vec3 vCloudWorldNormal;
+  varying float vCloudNoise;
+  varying float vCloudLayer;
 
   void main() {
-    // Textura procedural de nubes densas en remolino
-    float n1 = sin(vWorldPos.x * 0.015 + uTime * 0.25) * cos(vWorldPos.z * 0.015 - uTime * 0.2);
-    float n2 = sin((vWorldPos.x + vWorldPos.z) * 0.03 - uTime * 0.35) * 0.5 + 0.5;
-    float cloudDensity = smoothstep(-0.4, 0.8, n1 * 0.6 + n2 * 0.4);
-
-    // Tono gris tormenta oscuro a gris nube
-    vec3 darkStorm = vec3(0.08, 0.10, 0.14);
-    vec3 midCloud = vec3(0.24, 0.28, 0.34);
-    vec3 cloudColor = mix(darkStorm, midCloud, cloudDensity);
-
-    // ILUMINACIÓN LOCALIZADA DEL TRUENO:
-    // Calcula la distancia entre cada fragmento de nube y el punto exacto donde nace el rayo
-    float distToBolt = distance(vWorldPos.xz, uLightningPos.xz);
-    float localFlash = (1.0 - smoothstep(40.0, 260.0, distToBolt)) * uLightningIntensity;
-
-    // Destello blanco-azulado eléctrico únicamente en el sector cercano al rayo
-    vec3 lightningTint = vec3(0.75, 0.88, 1.0);
-    cloudColor += lightningTint * localFlash * 1.35;
-
-    float innerFade = smoothstep(uCloudInnerRadius, uCloudInnerRadius + 45.0, vCloudRadius);
-    float outerFade = 1.0 - smoothstep(uCloudOuterRadius - 45.0, uCloudOuterRadius, vCloudRadius);
-    float alpha = clamp(
-      innerFade * outerFade * 0.92 * uStormIntensity,
+    vec3 normal = normalize(vCloudWorldNormal);
+    vec3 viewDirection = normalize(cameraPosition - vCloudWorldPosition);
+    float form = smoothstep(0.18, 0.82, vCloudNoise);
+    float layer = clamp(vCloudLayer, 0.0, 1.0);
+    float cloudRadius = length(vCloudWorldPosition.xz - uCloudCenter.xz);
+    float ringProgress = clamp(
+      (cloudRadius - uCloudInnerRadius) /
+        max(uCloudOuterRadius - uCloudInnerRadius, 1.0),
       0.0,
-      0.92
+      1.0
     );
 
-    gl_FragColor = vec4(cloudColor, alpha);
+    vec3 stormGray = vec3(0.22, 0.24, 0.27);
+    vec3 cloudGray = vec3(0.46, 0.49, 0.53);
+    vec3 softWhite = vec3(0.78, 0.81, 0.85);
+    vec3 cloudColor = mix(stormGray, cloudGray, form);
+    float upperCrests = smoothstep(0.45, 0.9, form) *
+      smoothstep(0.3, 0.95, layer);
+    cloudColor = mix(cloudColor, softWhite, upperCrests * 0.72);
+    float diffuse = max(dot(normal, normalize(vec3(-0.4, 0.78, 0.32))), 0.0);
+    cloudColor *= 0.82 + diffuse * 0.18;
+    cloudColor *= 1.0 - smoothstep(0.68, 1.0, ringProgress) * 0.12;
+    cloudColor *= mix(0.94, 1.08, layer);
+
+    vec3 toLightning = uLightningPos - vCloudWorldPosition;
+    float lightningDistance = length(toLightning);
+    vec3 lightningDirection = toLightning / max(lightningDistance, 0.001);
+    float layerSpread = mix(700.0, 1300.0, layer);
+    float localIllumination = exp(-lightningDistance / layerSpread);
+    float coreIllumination = exp(-lightningDistance / 520.0);
+    float chordThickness = max(dot(normal, viewDirection), 0.0);
+    float edgeScatter = pow(1.0 - chordThickness, 2.0);
+    float backScatter = pow(max(dot(-normal, lightningDirection), 0.0), 2.0);
+    float subsurface =
+      (0.32 + chordThickness * 0.68) * (0.62 + backScatter * 0.38) +
+      edgeScatter * 0.25;
+    float layerAttenuation = mix(1.0, 0.78, layer);
+    float electricGlow = clamp(
+      (localIllumination * 0.82 + coreIllumination * 0.48) *
+        subsurface * layerAttenuation *
+        uLightningIntensity * uCloudFlashIntensity,
+      0.0,
+      1.15
+    );
+
+    float crackSignal = abs(
+      sin(vCloudWorldPosition.x * 0.043 + sin(vCloudWorldPosition.y * 0.057)) *
+        cos(vCloudWorldPosition.z * 0.047 + vCloudWorldPosition.y * 0.031)
+    );
+    float cloudCracks = 1.0 - smoothstep(0.025, 0.19, crackSignal);
+    vec3 iceWhite = vec3(0.86, 0.95, 1.0);
+    cloudColor += iceWhite * electricGlow * (1.45 + cloudCracks * 0.85);
+
+    gl_FragColor = vec4(cloudColor, 1.0);
   }
 `;

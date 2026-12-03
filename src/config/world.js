@@ -12,3 +12,15 @@ export const WORLD = {
   wallHalfThickness: 50, // Mitad del grosor del muro; evita que el barco lo atraviese
   warningDistance: 300, // Distancia antes de tocar cada muro donde se activa la alerta HTML (BoundaryWarning)
 };
+
+export const WORLD_BARRIER = {
+  height: 550,
+  activationDistance: 850,
+  baseColor: "#13d6b3",
+  veinColor: "#f34bcf",
+  opacity: 0.48,
+  flowSpeed: 0.55,
+  impactRadius: 320,
+  impactDuration: 2.4,
+  impactCooldown: 0.65,
+};
