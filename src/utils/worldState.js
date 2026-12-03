@@ -20,6 +20,10 @@ export const worldState = {
   flash: 0, // Destello de rayo actual, de 0 a 1; Lightning lo escribe y Atmosphere lo lee
   lightningPosition: new THREE.Vector3(), // Posición del rayo más reciente; la nube la usa para iluminarse localmente
   lightningIntensity: 0, // Intensidad localizada del destello en la nube
+  barrierImpact: {
+    version: 0,
+    position: new THREE.Vector3(),
+  },
   cameraSnapVersion: 0, // Cambia al teletransportarse para recolocar la cámara de seguimiento al instante
   teleportPhase: "idle", // Fase activa del teletransporte, leída por la cámara cinematográfica
   vortexTimeScale: 1, // Factor de tiempo visual del vórtice, reducido durante la succión

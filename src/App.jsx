@@ -30,6 +30,7 @@ import {
 } from "@/components/canvas/models/PortalSalida";
 import { Vortice } from "@/components/canvas/models/Vortice";
 import WindStreaks from "@/components/canvas/WindStreaks";
+import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
@@ -162,6 +163,7 @@ function App() {
         {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean /> {/* El agua con movimiento de olas */}
+        <WorldBarrier />
         <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
         <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
