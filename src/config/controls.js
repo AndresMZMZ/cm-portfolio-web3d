@@ -12,5 +12,6 @@ export const CONTROLS = [
   { keys: ['W', 'S'], action: 'Subir o bajar la mira de los cañones' },
   { keys: ['A', 'D'], action: 'Girar la mira de los cañones hacia los lados' },
   { keys: ['Espacio'], action: 'Disparar (con unos segundos de recarga)' },
+  { keys: ['M'], action: 'Silenciar o activar el audio' },
   { keys: ['Esc'], action: 'Cerrar un panel o volver a navegar' },
 ]

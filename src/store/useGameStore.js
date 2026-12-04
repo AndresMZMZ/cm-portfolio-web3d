@@ -22,6 +22,7 @@ export const useGameStore = create((set) => ({
   isTeleporting: false,
   isTeleportFading: false,
   audioEnabled: true,    // Audio activado (activado = enabled): lo elige el visitante en el panel de HU02 y lo usará HU03 (puedes renombrarla a tu gusto).
+  masterVolume: 0.7,
   
   // ACCIÓN: Registrar cercanía con una isla
   // Se invocada constantemente por el bucle del barco (Ship.jsx) para mostrar u ocultar el botón flotante en HTML.
@@ -37,6 +38,13 @@ export const useGameStore = create((set) => ({
   startGame: () => set((s) => (s.mode === MODES.INTRO ? { mode: MODES.SETTINGS } : s)),
  // ACCIÓN: Elegir si el audio está activado o no (interruptor del panel de HU02)
   SET_AUDIO_ENABLED: (value) => set({ audioEnabled: value }),
+  toggleAudio: () => set((state) => ({ audioEnabled: !state.audioEnabled })),
+  setMasterVolume: (volume) => {
+    if (!Number.isFinite(volume)) {
+      throw new TypeError("El volumen maestro debe ser un número.");
+    }
+    set({ masterVolume: Math.min(1, Math.max(0, volume)) });
+  },
   // ACCIÓN: Confirmar el panel de configuración (botón Empezar del panel de HU02)
   // Regla estricta: Solo pasa a NAVEGACIÓN si el jugador está en la fase SETTINGS.
   confirmSettings: () =>

@@ -9,6 +9,7 @@ import { useEffect } from "react";
 
 export default function AudioManager() {
   const enabled = useGameStore((state) => state.audioEnabled);
+  const masterVolume = useGameStore((state) => state.masterVolume);
   const teleporting = useGameStore((state) => state.isTeleporting);
   const weatherEnabled = useWorldStore((state) => state.weatherEnabled);
 
@@ -29,8 +30,8 @@ export default function AudioManager() {
   }, []);
 
   useEffect(() => {
-    setAudioPreferences({ enabled, teleporting, weatherEnabled });
-  }, [enabled, teleporting, weatherEnabled]);
+    setAudioPreferences({ enabled, masterVolume, teleporting, weatherEnabled });
+  }, [enabled, masterVolume, teleporting, weatherEnabled]);
 
   return null;
 }

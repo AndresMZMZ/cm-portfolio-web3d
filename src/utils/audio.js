@@ -14,14 +14,24 @@ const AUDIO_TRACKS = Object.freeze({
 
 const tracks = new Map();
 const loops = new Map();
-const activeEffects = new Set();
+const activeEffects = new Map();
 let initialized = false;
 let started = false;
 let preferences = {
   enabled: true,
   weatherEnabled: false,
   teleporting: false,
+  masterVolume: 0.7,
 };
+
+function applyMasterVolume() {
+  for (const [key, track] of tracks) {
+    track.volume = AUDIO_TRACKS[key].volume * preferences.masterVolume;
+  }
+  for (const [effect, key] of activeEffects) {
+    effect.volume = AUDIO_TRACKS[key].volume * preferences.masterVolume;
+  }
+}
 
 function reportPlaybackError(key, error) {
   if (error?.name !== "AbortError") {
@@ -64,7 +74,7 @@ export function initializeAudio() {
     const track = new window.Audio(`/audio/${config.file}`);
     track.loop = config.loop ?? false;
     track.preload = "none";
-    track.volume = config.volume;
+    track.volume = config.volume * preferences.masterVolume;
     tracks.set(key, track);
     if (config.loop) loops.set(key, track);
   }
@@ -79,10 +89,11 @@ export function startAudio() {
 
 export function setAudioPreferences(nextPreferences) {
   preferences = { ...preferences, ...nextPreferences };
+  if (initialized) applyMasterVolume();
   syncLoops();
 
   if (!preferences.enabled) {
-    for (const track of activeEffects) track.pause();
+    for (const track of activeEffects.keys()) track.pause();
     activeEffects.clear();
   }
 }
@@ -98,8 +109,8 @@ export function playAudioEffect(key) {
   if (!source) throw new Error(`No se inicializó el audio "${key}".`);
 
   const effect = source.cloneNode();
-  effect.volume = config.volume;
-  activeEffects.add(effect);
+  effect.volume = config.volume * preferences.masterVolume;
+  activeEffects.set(effect, key);
   effect.addEventListener(
     "ended",
     () => activeEffects.delete(effect),
