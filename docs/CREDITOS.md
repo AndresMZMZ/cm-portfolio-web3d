@@ -23,6 +23,7 @@
   - **Autor:** Tart Workshop (Diseñador: Rodrigo Fuenzalida)
   - **Fuente:** <a href="https://fonts.google.com/specimen/Pirata+One?preview.script=Latn" target="_blank">Google Fonts - Pirata One</a>
   - **Licencia:** <a href="https://openfontlicense.org" target="_blank">SIL Open Font License, 1.1 (SIL OFL)</a> — Texto completo incluido en `public/fonts/OFL.txt`.
+
 ---
 
 <h2 style="border-bottom: none;">Imágenes</h2>
@@ -50,3 +51,83 @@
   - **Fuente:** <a href="https://sketchfab.com/3d-models/sea-keep-lonely-watcher-09a15a0c14cb4accaf060a92bc70413d" target="_blank">Sketchfab - Sea Keep "Lonely Watcher"</a>
   - **Licencia:** <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC-BY-NC-SA-4.0</a>
   - **Modificaciones:** Separación de mallas en Blender y optimización para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px). Esta versión modificada se comparte bajo la misma licencia (CC-BY-NC-SA-4.0).
+
+---
+
+<h2 style="border-bottom: none;">Audio y Efectos de Sonido</h2>
+
+- **Ambiente principal del océano (`music-ambient.mp3`):**
+  - **Autor:** Camilo Andrés Muñoz.
+  - **Fuente:** Composición y diseño sonoro original, inspirada parcialmente en _Miroirs: III. Une barque sur l'océan_ de Maurice Ravel.
+  - **Licencia:** Uso libre para el proyecto académico/portafolio (obra original de Camilo Andrés Muñoz; pistas y sonidos propios).
+  - **Modificaciones:** Mezclada e integrada como bucle ambiental dinámico en `src/utils/audio.js`.
+
+- **Olas del mar en bucle (`sea-loop.mp3`):**
+  - **Título original:** Sea Waves
+  - **Autor:** kokoreli777
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/ocean%20waves%20loop/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación y configurado como bucle continuo reactivo a la velocidad del barco.
+
+- **Lluvia continua (`rain-loop.mp3`):**
+  - **Título original:** Rain Sound
+  - **Autor:** Jurij (SoundReality)
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/rain%20loop/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación y configurado en bucle para el ambiente de tormenta.
+
+- **Ráfagas de viento (`wind-gusts.mp3`):**
+  - **Título original:** Wind Gust
+  - **Autor:** DRAGON-STUDIO
+  - **Fuente:** <a href="https://pixabay.com/sound-effects/search/wind%20gusts/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación y ajustado para dispararse dinámicamente con el clima.
+
+- **Truenos (`thunder-1.mp3`):**
+  - **Título original:** Powerful Thunder Crack
+  - **Autor:** Zeno Sounds
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/thunder/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación y sincronizado con los relámpagos de la escena.
+
+- **Disparo de cañón (`cannon-1.mp3`):**
+  - **Título original:** Cannon Shot
+  - **Autor:** Universfield
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/cannon/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación para los eventos de disparo del barco.
+
+- **Salpicadura en el agua (`splash.mp3`):**
+  - **Título original:** Water Splash 02
+  - **Autor:** Universfield
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/splash/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación para el impacto de proyectiles en el mar.
+
+- **Barrera de cristal (`barrier-crystal.mp3`):**
+  - **Título original:** smashing glass
+  - **Autor:** freesound_community
+  - **Fuente:** <a href="https://pixabay.com/es/music/search/crystal/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación para la colisión con la barrera límite del mapa.
+
+- **Impacto contra islas o rocas (`island-hit.mp3`):**
+  - **Título original:** Small Rock Break
+  - **Autor:** LordSonny
+  - **Fuente:** <a href="https://pixabay.com/es/music/search/island/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación para las colisiones del barco con terreno rocoso.
+
+- **Sonido de vórtice (`vortex-loop.mp3`):**
+  - **Título original:** Tornado Sound (better quality)
+  - **Autor:** freesound_community
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/vortex/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación y configurado en bucle continuo por proximidad al vórtice.
+
+- **Portal de salida (`portal-exit.mp3`):**
+  - **Título original:** Teleport Whoosh
+  - **Autor:** humordome
+  - **Fuente:** <a href="https://pixabay.com/es/sound-effects/search/portal/" target="_blank">https://pixabay.com</a>
+  - **Licencia:** <a href="https://pixabay.com/service/license-summary/" target="_blank">Licencia de Contenido de Pixabay</a> (uso gratuito sin regalías).
+  - **Modificaciones:** Renombrado únicamente por comodidad de programación para el efecto de transición al cruzar el portal.
