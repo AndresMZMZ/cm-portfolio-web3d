@@ -17,14 +17,8 @@ export default function CreditsButton() {
       aria-label="Abrir créditos y atribuciones"
       onClick={() => openPanel("creditos")}
       style={{
-        position: "fixed",
-        right: 16,
-        top: 16,
-        left: "auto",
-        bottom: "auto",
         width: "auto",
         height: "auto",
-        zIndex: 10,
         padding: "8px 14px",
         fontSize: 14,
         fontFamily: "sans-serif",

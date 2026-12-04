@@ -1,5 +1,6 @@
 import { BULLET } from "@/config/bullets";
 import { useBulletStore } from "@/store/useBulletStore";
+import { playAudioEffect } from "@/utils/audio";
 import { sampleWave } from "@/utils/waves";
 import { useFrame, useThree } from "@react-three/fiber";
 import { BallCollider, RigidBody } from "@react-three/rapier";
@@ -32,6 +33,7 @@ function Bullet({ bullet }) {
     const p = body.translation();
     const position = impactPosition ?? [p.x, p.y, p.z];
     if (kind !== "island") {
+      if (kind === "sea") playAudioEffect("splash");
       useBulletStore.getState().addImpact({
         position,
         kind,
