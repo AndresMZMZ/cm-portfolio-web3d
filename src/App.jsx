@@ -5,6 +5,7 @@ import Bullets from "@/components/canvas/Bullets";
 import CannonSmoke from "@/components/canvas/CannonSmoke";
 import CombatControls from "@/components/canvas/CombatControls";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
+import EnemyShip from "@/components/canvas/EnemyShip";
 import FollowCamera from "@/components/canvas/FollowCamera";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
@@ -209,6 +210,7 @@ function App() {
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
+            <EnemyShip />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[

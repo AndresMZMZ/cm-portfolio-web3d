@@ -1,5 +1,6 @@
 import { BULLET } from "@/config/bullets";
 import { useBulletStore } from "@/store/useBulletStore";
+import { useEnemyStore } from "@/store/useEnemyStore";
 import { playAudioEffect } from "@/utils/audio";
 import { sampleWave } from "@/utils/waves";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -109,6 +110,12 @@ function Bullet({ bullet }) {
   const handleCollision = ({ other }) => {
     const name = other.rigidBodyObject?.name ?? "";
     if (name === "ship" || name === "bullet") return;
+        if (name === "enemy-ship") {
+      if (done.current) return; // La bala ya registró su impacto
+      land("object", name);
+      useEnemyStore.getState().damageEnemy();
+      return;
+    }
     if (name.startsWith("island-")) {
       const body = bodyRef.current;
       if (!body) return;

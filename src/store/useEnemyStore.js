@@ -1,0 +1,48 @@
+import { ENEMY_SHIP } from "@/config/enemyShip";
+import { create } from "zustand";
+
+// Estado del barco enemigo (HU49). Solo guarda lo que cambia pocas veces (vivo, vida, restos).
+// La posición cambia en cada fotograma, así que va en el objeto mutable enemyPose, fuera de React.
+// Nombres en inglés: enemyPose (pose del enemigo), damageEnemy (dañar al enemigo), respawnEnemy (reaparecer),
+// wrecks (restos), alive (vivo), health (vida).
+let nextWreckId = 1;
+
+export const enemyPose = { x: 0, z: 0, yaw: 0 };
+
+export const useEnemyStore = create((set) => ({
+  alive: true,
+  health: ENEMY_SHIP.maxHealth,
+  enemyId: 1, // Cambia en cada reaparición para reiniciar el componente del barco
+  spawnCount: 0, // 0 = primera aparición, cerca del jugador
+  respawnAt: 0, // Instante (segundos) en que debe aparecer el siguiente
+  wrecks: [], // Restos en pantalla: { id, x, z, yaw }
+
+  // ACCIÓN: Resta vida; si llega a 0, crea los restos en la última posición y programa la reaparición.
+  damageEnemy: (amount = ENEMY_SHIP.damagePerHit) =>
+    set((state) => {
+      if (!state.alive) return state;
+      const health = Math.max(0, state.health - amount);
+      if (health > 0) return { health };
+      return {
+        alive: false,
+        health: 0,
+        respawnAt: performance.now() / 1000 + ENEMY_SHIP.respawnDelay,
+        wrecks: [
+          ...state.wrecks,
+          { id: nextWreckId++, x: enemyPose.x, z: enemyPose.z, yaw: enemyPose.yaw },
+        ],
+      };
+    }),
+
+  // ACCIÓN: Aparece un barco nuevo con la vida completa.
+  respawnEnemy: () =>
+    set((state) => ({
+      alive: true,
+      health: ENEMY_SHIP.maxHealth,
+      enemyId: state.enemyId + 1,
+      spawnCount: state.spawnCount + 1,
+    })),
+
+  removeWreck: (id) =>
+    set((state) => ({ wrecks: state.wrecks.filter((wreck) => wreck.id !== id) })),
+}));
