@@ -6,7 +6,7 @@ import "./CreditsPanel.css";
 import "./ProjectPanel.css";
 
 // Panel de créditos (HU32): modelos, tipografías e imágenes con su autor, fuente y licencia.
-// Se abre con el botón Créditos (CreditsButton) y reutiliza el modo PANEL con activePanel "creditos"; Esc lo cierra.
+// Se abre desde SidebarMenu y reutiliza el modo PANEL con activePanel "creditos"; Esc lo cierra.
 // Reutiliza el aspecto de ProjectPanel (clases pp-*) y, como él, es HTML normal fuera del Canvas.
 // Nombres en inglés: ref (referencia), open (abierto), group (grupo), item (elemento)
 

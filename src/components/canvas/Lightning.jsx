@@ -2,6 +2,7 @@ import { BULLET } from "@/config/bullets";
 import { WEATHER } from "@/config/weather";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { useWorldStore } from "@/store/useWorldStore";
+import { playAudioEffect } from "@/utils/audio";
 import { getCellIntensity, getStormIntensityAt } from "@/utils/storm";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
@@ -183,6 +184,7 @@ export default function Lightning() {
 
       state.start = now;
       state.active = true;
+      playAudioEffect("thunder");
       state.x = 0;
       state.z = 0;
       for (let boltIndex = 0; boltIndex < burstCount; boltIndex++) {
@@ -236,6 +238,7 @@ export default function Lightning() {
 
       state.start = now;
       state.active = true;
+      playAudioEffect("thunder");
       worldState.lightningPosition.set(
         state.x,
         BULLET.seaLevel + cloudHeight,

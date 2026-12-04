@@ -1,5 +1,6 @@
 import { WEATHER } from "@/config/weather";
 import { useWorldStore } from "@/store/useWorldStore";
+import { playAudioEffect } from "@/utils/audio";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -127,6 +128,7 @@ export default function WindStreaks() {
         group.rotation.y = WIND_ANGLE + (Math.random() - 0.5) * 0.5; // Pequeña variación en cada ráfaga
         state.active = true;
         state.start = now;
+        playAudioEffect("windGust");
       }
       return;
     }

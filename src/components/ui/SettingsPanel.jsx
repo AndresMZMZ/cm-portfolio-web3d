@@ -50,6 +50,10 @@ export default function SettingsPanel() {
         tabIndex={-1}
       >
         <h2 id="sp-title">Antes de zarpar</h2>
+        <p className="sp-sidebar-hint">
+          Durante el viaje, abre el menú lateral derecho para ajustar el sonido
+          y el volumen o consultar los créditos.
+        </p>
 
         <h3>Sonido</h3>
         <div className="sp-row">

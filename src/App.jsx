@@ -34,14 +34,15 @@ import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
+import AudioManager from "@/components/ui/AudioManager";
 import CombatHud from "@/components/ui/CombatHud";
-import CreditsButton from "@/components/ui/CreditsButton";
 import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
+import SidebarMenu from "@/components/ui/SidebarMenu";
 import SettingsPanel from "@/components/ui/SettingsPanel";
 import TeleportFade from "@/components/ui/TeleportFade";
 import { BULLET } from "@/config/bullets";
@@ -103,6 +104,8 @@ function App() {
     <KeyboardControls map={keyboardMap}>
       {/* CAPTAS DE ENTRADA Y COMPONENTES DE INTERFAZ HTML (Viven fuera del Canvas 3D) */}
       <GameInputs />
+      <AudioManager />
+      <SidebarMenu />
       <BoundaryWarning />
       <CombatHud />
       {/* Muestra el lado activo y las teclas disponibles solo en combate */}
@@ -110,7 +113,6 @@ function App() {
       <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
       <ResumePanel /> <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}
-      <CreditsButton /> {/* Botón Créditos, solo navegando (HU32) */}
       <Minimap />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}

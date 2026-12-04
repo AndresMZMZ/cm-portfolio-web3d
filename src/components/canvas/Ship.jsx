@@ -3,6 +3,7 @@ import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { WORLD, WORLD_BARRIER } from "@/config/world";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { playAudioEffect } from "@/utils/audio";
 import { updateIslandProximity } from "@/utils/islandProximity";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
@@ -310,6 +311,7 @@ export default function Ship() {
             { x: exitX, y: VORTEX_CONFIG.exitY, z: exitZ },
             true,
           );
+          playAudioEffect("portalExit");
           yaw.current = VORTEX_CONFIG.exitYaw;
           vectors.current.quaternion.setFromEuler(
             vectors.current.euler.set(0, yaw.current, 0),

@@ -3,6 +3,7 @@ import {
   worldBarrierFragmentShader,
   worldBarrierVertexShader,
 } from "@/shaders/worldBarrierShaders";
+import { playAudioEffect } from "@/utils/audio";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -92,6 +93,7 @@ function BarrierVisual() {
 
     const impact = worldState.barrierImpact;
     if (impact.version !== lastImpactVersion.current) {
+      playAudioEffect("barrier");
       const angle = Math.atan2(
         impact.position.x - CENTER_X,
         impact.position.z - CENTER_Z,

@@ -1,6 +1,7 @@
 import { IMPACTS } from "@/config/impacts";
 import { WEATHER } from "@/config/weather";
 import { useBulletStore } from "@/store/useBulletStore";
+import { playAudioEffect } from "@/utils/audio";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -235,6 +236,10 @@ function IslandImpact({ impact }) {
   const removeIslandEffect = useBulletStore(
     (state) => state.removeIslandEffect,
   );
+  useEffect(() => {
+    playAudioEffect("islandHit");
+  }, [impact.id]);
+
   const normal = useMemo(
     () => new THREE.Vector3(...impact.normal).normalize(),
     [impact.normal],

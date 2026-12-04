@@ -28,6 +28,7 @@ export function useGameKeyboardMap() {
     { name: 'aimRight', keys: ['KeyE'] },     // Activar los cañones del lado derecho (estribor) al presionar la E
     { name: 'aimStern', keys: ['KeyR'] },     // Seleccionar los cañones de popa
     { name: 'fire', keys: ['Space'] },        // Disparar las balas de cañón con la Barra Espaciadora
+    { name: 'toggleAudio', keys: ['KeyM'] },  // Silenciar o activar el audio
     { name: 'cancel', keys: ['Escape'] },     // Salir del modo apuntar, cerrar menús o paneles con la tecla Escape    
     
     // AUTO-NAVEGACIÓN (Piloto automático):
