@@ -45,12 +45,14 @@ function BarcoEnemigo({ damaged = false }) {
 }
 
 // Casco listo para colgar de un cuerpo físico: misma corrección de giro y altura de flotación que Ship.jsx.
-export function EnemyHull({ damaged = false, waterline }) {
+export function EnemyHull({ damaged = false, waterline, tiltRef }) {
   return (
     <group rotation={[0, ENEMY_SHIP.modelYawOffset, 0]} position-y={-waterline}>
-      <Center top>
-        <BarcoEnemigo damaged={damaged} />
-      </Center>
+      <group ref={tiltRef}>
+        <Center top>
+          <BarcoEnemigo damaged={damaged} />
+        </Center>
+      </group>
     </group>
   );
 }

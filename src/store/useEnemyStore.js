@@ -6,6 +6,7 @@ import { create } from "zustand";
 // Nombres en inglés: enemyPose (pose del enemigo), damageEnemy (dañar al enemigo), respawnEnemy (reaparecer),
 // wrecks (restos), alive (vivo), health (vida).
 let nextWreckId = 1;
+let nextVortexTransitId = 1;
 
 export const enemyPose = {
   x: 0,
@@ -16,13 +17,38 @@ export const enemyPose = {
   teleportPhase: "idle",
 };
 
-export const useEnemyStore = create((set) => ({
+export const useEnemyStore = create((set, get) => ({
   alive: true,
   health: ENEMY_SHIP.maxHealth,
   enemyId: 1, // Cambia en cada reaparición para reiniciar el componente del barco
   spawnCount: 0, // 0 = primera aparición, cerca del jugador
   respawnAt: 0, // Instante (segundos) en que debe aparecer el siguiente
   wrecks: [], // Restos en pantalla: { id, x, z, yaw }
+  vortexQueue: [],
+
+  enqueueVortexTransit: (vessel) => {
+    const existing = get().vortexQueue.find((ticket) => ticket.vessel === vessel);
+    if (existing) return existing;
+
+    const queue = get().vortexQueue;
+    const ticket = {
+      id: nextVortexTransitId++,
+      vessel,
+      slot: queue.length
+        ? Math.max(...queue.map((entry) => entry.slot)) + 1
+        : 0,
+    };
+    set((state) => ({ vortexQueue: [...state.vortexQueue, ticket] }));
+    return ticket;
+  },
+
+  isVortexTransitFirst: (ticket) =>
+    Boolean(ticket && get().vortexQueue[0]?.id === ticket.id),
+
+  releaseVortexTransit: (ticketId) =>
+    set((state) => ({
+      vortexQueue: state.vortexQueue.filter((ticket) => ticket.id !== ticketId),
+    })),
 
   // ACCIÓN: Resta vida; si llega a 0, crea los restos en la última posición y programa la reaparición.
   damageEnemy: (amount = ENEMY_SHIP.damagePerHit) =>

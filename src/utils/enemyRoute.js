@@ -27,6 +27,16 @@ function segmentIsFree(ax, az, bx, bz, ignoreVortex = false) {
     ) {
       return true;
     }
+    const startX = ax - zone.x;
+    const startZ = az - zone.z;
+    const startDistance = Math.hypot(startX, startZ);
+    if (startDistance <= zone.radius) {
+      const endDistance = Math.hypot(bx - zone.x, bz - zone.z);
+      const movingOutward = startX * dx + startZ * dz >= 0;
+      // Permite que un barco salga del margen de seguridad, pero no que avance hacia su centro.
+      return endDistance > startDistance && movingOutward;
+    }
+
     const t =
       lengthSq === 0
         ? 0
@@ -35,8 +45,75 @@ function segmentIsFree(ax, az, bx, bz, ignoreVortex = false) {
   });
 }
 
+export function isEnemyRouteSegmentFree(ax, az, bx, bz, ignoreVortex = false) {
+  return segmentIsFree(ax, az, bx, bz, ignoreVortex);
+}
+
+export function pickDetourWaypoint(
+  fromX,
+  fromZ,
+  targetX,
+  targetZ,
+  ignoreVortex = false,
+) {
+  const directDistance = Math.hypot(targetX - fromX, targetZ - fromZ);
+  const clearance = Math.max(150, ENEMY_SHIP.speed * 2);
+  let best = null;
+  let bestDistance = Infinity;
+
+  for (const zone of ENEMY_AVOID_ZONES) {
+    if (
+      ignoreVortex &&
+      zone.x === VORTEX_CONFIG.entryXZ[0] &&
+      zone.z === VORTEX_CONFIG.entryXZ[1]
+    ) {
+      continue;
+    }
+
+    const radius = zone.radius + clearance;
+    for (let step = 0; step < 24; step++) {
+      const angle = (step / 24) * Math.PI * 2;
+      const x = zone.x + Math.cos(angle) * radius;
+      const z = zone.z + Math.sin(angle) * radius;
+      const targetDistance = Math.hypot(targetX - x, targetZ - z);
+
+      if (
+        targetDistance >= directDistance ||
+        !pointIsFree(x, z) ||
+        !segmentIsFree(fromX, fromZ, x, z, ignoreVortex)
+      ) {
+        continue;
+      }
+
+      const routeDistance =
+        Math.hypot(x - fromX, z - fromZ) + targetDistance;
+      if (routeDistance < bestDistance) {
+        best = { x, z };
+        bestDistance = routeDistance;
+      }
+    }
+  }
+
+  return best;
+}
+
+function findFreePoint() {
+  if (pointIsFree(centerX, centerZ)) return { x: centerX, z: centerZ };
+
+  for (let radius = 300; radius <= ENEMY_SHIP.limitRadius; radius += 300) {
+    for (let step = 0; step < 48; step++) {
+      const angle = (step / 48) * Math.PI * 2;
+      const x = centerX + Math.cos(angle) * radius;
+      const z = centerZ + Math.sin(angle) * radius;
+      if (pointIsFree(x, z)) return { x, z };
+    }
+  }
+
+  return null;
+}
+
 export function pickRandomPoint(playerX, playerZ, minPlayerDistance = 0) {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 120; attempt++) {
     const angle = Math.random() * Math.PI * 2;
     const radius = ENEMY_SHIP.limitRadius * Math.sqrt(Math.random());
     const x = centerX + Math.cos(angle) * radius;
@@ -48,7 +125,7 @@ export function pickRandomPoint(playerX, playerZ, minPlayerDistance = 0) {
       return { x, z };
     }
   }
-  return { x: centerX + ENEMY_SHIP.limitRadius * 0.5, z: centerZ };
+  return findFreePoint();
 }
 
 // Primera aparición: cerca del jugador para que el enemigo se vea pronto.
@@ -61,16 +138,16 @@ export function pickNearbyPoint(playerX, playerZ) {
     const z = playerZ + Math.sin(angle) * distance;
     if (pointIsFree(x, z)) return { x, z };
   }
-  return pickRandomPoint(playerX, playerZ, min);
+  return pickRandomPoint(playerX, playerZ, min) ?? findFreePoint();
 }
 
-// approach = true: apunta al jugador (devuelve null si el camino no está libre). false: punto aleatorio libre.
+// approach = true: busca al jugador o un desvío; false: elige un punto aleatorio libre.
 export function pickWaypoint(fromX, fromZ, approach, playerX, playerZ) {
   if (approach) {
     if (pointIsFree(playerX, playerZ) && segmentIsFree(fromX, fromZ, playerX, playerZ)) {
       return { x: playerX, z: playerZ };
     }
-    return null;
+    return pickDetourWaypoint(fromX, fromZ, playerX, playerZ);
   }
   for (let attempt = 0; attempt < ENEMY_SHIP.candidates; attempt++) {
     const angle = Math.random() * Math.PI * 2;
@@ -80,7 +157,10 @@ export function pickWaypoint(fromX, fromZ, approach, playerX, playerZ) {
     const z = fromZ + Math.sin(angle) * length;
     if (pointIsFree(x, z) && segmentIsFree(fromX, fromZ, x, z)) return { x, z };
   }
-  return pickRandomPoint(fromX, fromZ, ENEMY_SHIP.minLeg);
+  const destination = pickRandomPoint(fromX, fromZ, ENEMY_SHIP.minLeg);
+  return destination
+    ? pickDetourWaypoint(fromX, fromZ, destination.x, destination.z)
+    : null;
 }
 
 export function pickWaypointToVortex(fromX, fromZ) {
@@ -89,24 +169,12 @@ export function pickWaypointToVortex(fromX, fromZ) {
     return { x: targetX, z: targetZ, vortex: true };
   }
 
-  const distanceToTarget = Math.hypot(targetX - fromX, targetZ - fromZ);
-  let best = null;
-  let bestDistance = distanceToTarget;
-  for (let attempt = 0; attempt < ENEMY_SHIP.candidates * 2; attempt++) {
-    const angle = Math.random() * Math.PI * 2;
-    const length =
-      ENEMY_SHIP.minLeg + Math.random() * (ENEMY_SHIP.maxLeg - ENEMY_SHIP.minLeg);
-    const x = fromX + Math.cos(angle) * length;
-    const z = fromZ + Math.sin(angle) * length;
-    const targetDistance = Math.hypot(targetX - x, targetZ - z);
-    if (
-      targetDistance < bestDistance &&
-      pointIsFree(x, z) &&
-      segmentIsFree(fromX, fromZ, x, z, true)
-    ) {
-      best = { x, z, vortex: false };
-      bestDistance = targetDistance;
-    }
-  }
-  return best ?? { ...pickWaypoint(fromX, fromZ, false), vortex: false };
+  const detour = pickDetourWaypoint(
+    fromX,
+    fromZ,
+    targetX,
+    targetZ,
+    true,
+  );
+  return detour ? { ...detour, vortex: false } : null;
 }
