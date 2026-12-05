@@ -56,7 +56,7 @@ export const VORTEX_CONFIG = {
   vortexRotationSpeed: 0.45,
   vortexWaterSpeed: 1.2,
   // Centro mundial XZ del portal de salida; X positivo va a la derecha y Z positivo hacia el fondo del mapa.
-  portalXZ: [950, 810],
+  portalXZ: [-2500, 1600],
   // Altura mundial del modelo y del centro de sus colliders.
   portalY: -59,
   // Escala visual del GLB. Si la cambias, reajusta también el radio y grosor del anillo de colisión.
@@ -75,7 +75,9 @@ export const VORTEX_CONFIG = {
   // Semiprofudidad local del marco GLB; se multiplica por portalScale para el grosor de collider en Z.
   portalFrameHalfDepthLocal: 26.12,
   // Separación adicional del barco al aparecer delante del portal; más valor lo expulsa más lejos hacia -Z.
-  portalExitClearance: 20,
+  portalExitClearance: 100,
+  // Separación lateral entre barcos que salen en orden FIFO, para mantenerlos fuera del marco del portal.
+  portalExitSeparation: 190,
   // Posición y rumbo físicos iniciales al salir; exitYaw = 0 apunta hacia -Z.
   exitY: 0,
   exitYaw: 0,

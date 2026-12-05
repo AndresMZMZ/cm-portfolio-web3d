@@ -1,16 +1,25 @@
 import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
+import CombatHealthBar from "@/components/canvas/CombatHealthBar";
+import ShipFireEffect from "@/components/canvas/ShipFireEffect";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
+import { useBulletStore } from "@/store/useBulletStore";
+import { useEnemyStore } from "@/store/useEnemyStore";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { WORLD, WORLD_BARRIER } from "@/config/world";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { playAudioEffect } from "@/utils/audio";
 import { updateIslandProximity } from "@/utils/islandProximity";
+import {
+  getVortexExitPosition,
+  getVortexSuctionPose,
+} from "@/utils/vortexMotion";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
 import { Center, useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CapsuleCollider, RigidBody } from "@react-three/rapier";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // Controla el barco (Ship) en la escena: movimiento, giros, posición inicial y altura sobre el agua.
@@ -18,6 +27,11 @@ import * as THREE from "three";
 
 // Si el barco avanza "de lado", cambia este valor a 0, Math.PI / 2, Math.PI o -Math.PI / 2
 const MODEL_YAW_OFFSET = Math.PI / 2;
+const SINK_DURATION = 3.2;
+const SINK_DEPTH = 150;
+const SINK_PITCH = 0.3;
+const SINK_ROLL = 0.18;
+const RESPAWN_DELAY_MS = 4200;
 
 function isValidPosition({ x, y, z }) {
   const { left, right, back, front, bottom, top } = WORLD.bounds;
@@ -65,53 +79,16 @@ function recordWorldBarrierImpact(position, contactPoint) {
   impact.version += 1;
 }
 
-function sampleVortexWallRadius(depth) {
-  const profile = VORTEX_CONFIG.vortexWallProfile;
-  for (let i = 1; i < profile.length; i++) {
-    const [lowerDepth, lowerRadius] = profile[i - 1];
-    const [upperDepth, upperRadius] = profile[i];
-    if (depth <= upperDepth) {
-      const progress = THREE.MathUtils.clamp(
-        (depth - lowerDepth) / (upperDepth - lowerDepth),
-        0,
-        1,
-      );
-      return THREE.MathUtils.lerp(lowerRadius, upperRadius, progress);
-    }
-  }
-  return profile[profile.length - 1][1];
-}
-
-function getVortexWallFrame(depth) {
-  const sampleStep = 0.025;
-  const lowerDepth = Math.max(0, depth - sampleStep);
-  const upperDepth = Math.min(1, depth + sampleStep);
-  const radialRun =
-    Math.abs(
-      sampleVortexWallRadius(upperDepth) -
-        sampleVortexWallRadius(lowerDepth),
-    ) * VORTEX_CONFIG.vortexScale;
-  const verticalRun =
-    (upperDepth - lowerDepth) *
-    (VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.oceanFloorY);
-  const slopeAngle = Math.atan2(verticalRun, radialRun);
-  const normalLength = Math.hypot(radialRun, verticalRun) || 1;
-  return {
-    bank: THREE.MathUtils.clamp(
-      slopeAngle,
-      VORTEX_CONFIG.suctionRollMin,
-      VORTEX_CONFIG.suctionRollMax,
-    ),
-    normalRadial: verticalRun / normalLength,
-    normalY: -radialRun / normalLength,
-  };
-}
-
 // Se mantiene separado del archivo generado del modelo para que regenerarlo no borre esta lógica.
 export default function Ship() {
+  const health = useShipDamageStore((state) => state.health);
+  const maxHealth = useShipDamageStore((state) => state.maxHealth);
+  const isSunk = useShipDamageStore((state) => state.isSunk);
   // Referencia que, permite modificar su posición y rotación barco.
   const shipRef = useRef();
   const [, get] = useKeyboardControls(); // Hook de Drei para escuchar las teclas del teclado en tiempo real.
+  const wasSunk = useRef(false);
+  const sinkElapsed = useRef(0);
 
   const vectors = useRef({
     forward: new THREE.Vector3(), // Vector de avance hacia adelante (-Z)
@@ -132,7 +109,27 @@ export default function Ship() {
     startRadius: 0,
     startAngle: 0,
     startY: 0,
+    fadeStarted: false,
+    ticket: null,
   });
+
+  useEffect(() => {
+    if (!isSunk) return undefined;
+
+    const { cancelPendingSalvos } = useBulletStore.getState();
+    cancelPendingSalvos("player");
+    cancelPendingSalvos("enemy");
+    useGameStore.getState().backToNavigation();
+    useGameStore.getState().setNearIsland(null);
+    useGameStore.getState().setTeleporting(false);
+    useGameStore.getState().setTeleportFading(false);
+
+    const timeout = window.setTimeout(
+      () => useShipDamageStore.getState().respawnShip(),
+      RESPAWN_DELAY_MS,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [isSunk]);
 
   // BUCLE DE ANIMACIÓN (useFrame): Se ejecuta en cada fotograma
   useFrame((state, delta) => {
@@ -150,6 +147,88 @@ export default function Ship() {
       body.setRotation(quaternion, true);
       contactNormals.current.clear();
     };
+
+    if (useShipDamageStore.getState().isSunk) {
+      if (!wasSunk.current) {
+        wasSunk.current = true;
+        sinkElapsed.current = 0;
+        const transit = teleport.current;
+        if (transit.ticket) {
+          useEnemyStore
+            .getState()
+            .releaseVortexTransit(transit.ticket.id);
+        }
+        if (transit.phase === "suction") worldState.vortexTimeScale = 1;
+        if (transit.phase === "boost") worldState.portalTimeScale = 1;
+        teleport.current = {
+          phase: "idle",
+          elapsed: 0,
+          startRadius: 0,
+          startAngle: 0,
+          startY: 0,
+          fadeStarted: false,
+          ticket: null,
+        };
+        worldState.teleportPhase = "idle";
+        worldState.shipSpeed = 0;
+        contactNormals.current.clear();
+      }
+
+      sinkElapsed.current += Math.min(delta, 0.1);
+      const progress = THREE.MathUtils.clamp(
+        sinkElapsed.current / SINK_DURATION,
+        0,
+        1,
+      );
+      const eased = 1 - (1 - progress) ** 3;
+      const sinkingPosition = body.translation();
+      const sea = sampleWave(
+        sinkingPosition.x,
+        sinkingPosition.z,
+        state.clock.elapsedTime,
+        wave.current,
+      );
+      if (swayRef.current) {
+        swayRef.current.visible = progress < 1;
+        swayRef.current.position.y = sea.height - SINK_DEPTH * eased;
+        swayRef.current.rotation.x = SINK_PITCH * eased;
+        swayRef.current.rotation.z = SINK_ROLL * eased;
+      }
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      return;
+    }
+
+    if (wasSunk.current) {
+      wasSunk.current = false;
+      sinkElapsed.current = 0;
+      const spawn = {
+        x: SHIP_SPAWN_POSITION[0],
+        y: SHIP_SPAWN_POSITION[1],
+        z: SHIP_SPAWN_POSITION[2],
+      };
+      body.setTranslation(spawn, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      yaw.current = 0;
+      vectors.current.quaternion.setFromEuler(
+        vectors.current.euler.set(0, yaw.current, 0),
+      );
+      body.setRotation(vectors.current.quaternion, true);
+      lastSafePosition.current.set(spawn.x, spawn.y, spawn.z);
+      contactNormals.current.clear();
+      worldState.shipPosition.set(spawn.x, spawn.y, spawn.z);
+      worldState.shipHeading = 0;
+      worldState.shipSpeed = 0;
+      worldState.cameraSnapVersion += 1;
+      if (swayRef.current) {
+        swayRef.current.visible = true;
+        swayRef.current.position.set(0, 0, 0);
+        swayRef.current.rotation.set(0, 0, 0);
+      }
+      if (modelTiltRef.current) modelTiltRef.current.rotation.set(0, 0, 0);
+      return;
+    }
 
     if (teleport.current.phase === "idle") {
       if (!isValidPosition(position)) {
@@ -226,91 +305,40 @@ export default function Ship() {
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
 
       if (state.phase === "suction") {
-        const progress = THREE.MathUtils.clamp(
-          state.elapsed / VORTEX_CONFIG.suctionDuration,
-          0,
-          1,
-        );
-        const eased = progress * progress * (3 - 2 * progress);
-        const angle =
-          state.startAngle + VORTEX_CONFIG.suctionRotationSpeed * state.elapsed;
-        const depthRange =
-          VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.oceanFloorY;
-        const startDepth = THREE.MathUtils.clamp(
-          (VORTEX_CONFIG.seaLevel - state.startY) / depthRange,
-          0,
-          1,
-        );
-        const targetDepth = THREE.MathUtils.clamp(
-          (VORTEX_CONFIG.seaLevel - VORTEX_CONFIG.descentY) / depthRange,
-          0,
-          1,
-        );
-        const depth = THREE.MathUtils.lerp(startDepth, targetDepth, eased);
-        const wallRadius =
-          sampleVortexWallRadius(depth) * VORTEX_CONFIG.vortexScale;
-        const hullHalfWidth =
-          (SHIP.colliders[0].right - SHIP.colliders[0].left) / 2;
-        const wallBlend = THREE.MathUtils.smoothstep(progress, 0, 0.08);
-        const wallFrame = getVortexWallFrame(depth);
-        const wallContactRadius = Math.max(
-          wallRadius -
-            hullHalfWidth +
-            VORTEX_CONFIG.wallEmbedDepth * wallFrame.normalRadial,
-          0,
-        );
-        const radius = THREE.MathUtils.lerp(
-          state.startRadius,
-          wallContactRadius,
-          wallBlend,
-        );
-        const targetY =
-          VORTEX_CONFIG.seaLevel -
-          depth * depthRange +
-          VORTEX_CONFIG.wallEmbedDepth *
-            wallFrame.normalY *
-            wallBlend;
-        const wallBank = wallFrame.bank * wallBlend;
-        body.setTranslation(
-          {
-            x: VORTEX_CONFIG.entryXZ[0] + Math.cos(angle) * radius,
-            y: targetY,
-            z: VORTEX_CONFIG.entryXZ[1] + Math.sin(angle) * radius,
-          },
-          true,
-        );
-        yaw.current = Math.PI - angle;
+        const suction = getVortexSuctionPose(state);
+        body.setTranslation(suction.position, true);
+        yaw.current = suction.yaw;
         vectors.current.quaternion.setFromEuler(
           vectors.current.euler.set(0, yaw.current, 0),
         );
         body.setRotation(vectors.current.quaternion, true);
         if (modelTiltRef.current) {
           // Positive local-X rotation tilts the deck toward starboard, facing the vortex center.
-          modelTiltRef.current.rotation.x = wallBank;
-          modelTiltRef.current.rotation.z =
-            -VORTEX_CONFIG.suctionPitch * wallBlend;
+          modelTiltRef.current.rotation.x = suction.bank;
+          modelTiltRef.current.rotation.z = suction.pitch;
         }
 
-        if (progress === 1) {
+        if (suction.progress === 1) {
           state.phase = "fadeIn";
           worldState.teleportPhase = "fadeIn";
           state.elapsed = 0;
+          state.fadeStarted = false;
           worldState.vortexTimeScale = 1;
-          useGameStore.getState().setTeleportFading(true);
         }
       } else if (state.phase === "fadeIn") {
-        if (state.elapsed >= VORTEX_CONFIG.fadeInDuration) {
-          const [exitX, portalZ] = VORTEX_CONFIG.portalXZ;
-          const exitZ =
-            portalZ -
-            VORTEX_CONFIG.portalFrameHalfDepthLocal *
-              VORTEX_CONFIG.portalScale -
-            SHIP.colliders[0].front -
-            VORTEX_CONFIG.portalExitClearance;
-          body.setTranslation(
-            { x: exitX, y: VORTEX_CONFIG.exitY, z: exitZ },
-            true,
-          );
+        const isFirstTransit = useEnemyStore
+          .getState()
+          .isVortexTransitFirst(state.ticket);
+        if (isFirstTransit && !state.fadeStarted) {
+          state.fadeStarted = true;
+          state.elapsed = 0;
+          useGameStore.getState().setTeleportFading(true);
+        } else if (
+          isFirstTransit &&
+          state.elapsed >= VORTEX_CONFIG.fadeInDuration
+        ) {
+          const exit = getVortexExitPosition(state.ticket.slot);
+          body.setTranslation(exit, true);
           playAudioEffect("portalExit");
           yaw.current = VORTEX_CONFIG.exitYaw;
           vectors.current.quaternion.setFromEuler(
@@ -318,12 +346,8 @@ export default function Ship() {
           );
           body.setRotation(vectors.current.quaternion, true);
           contactNormals.current.clear();
-          lastSafePosition.current.set(
-            exitX,
-            VORTEX_CONFIG.exitY,
-            exitZ,
-          );
-          worldState.shipPosition.set(exitX, VORTEX_CONFIG.exitY, exitZ);
+          lastSafePosition.current.set(exit.x, exit.y, exit.z);
+          worldState.shipPosition.set(exit.x, exit.y, exit.z);
           worldState.shipHeading = VORTEX_CONFIG.exitYaw;
           worldState.shipSpeed = 0;
           worldState.cameraSnapVersion += 1;
@@ -384,7 +408,11 @@ export default function Ship() {
         );
         if (progress === 1) {
           body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          useEnemyStore
+            .getState()
+            .releaseVortexTransit(state.ticket?.id);
           teleport.current.phase = "idle";
+          teleport.current.ticket = null;
           worldState.teleportPhase = "idle";
           worldState.portalTimeScale = 1;
           useGameStore.getState().setTeleporting(false);
@@ -412,6 +440,10 @@ export default function Ship() {
         startRadius: Math.hypot(dx, dz),
         startAngle,
         startY: position.y,
+        fadeStarted: false,
+        ticket: useEnemyStore
+          .getState()
+          .enqueueVortexTransit("player"),
       };
       contactNormals.current.clear();
       if (swayRef.current) {
@@ -463,46 +495,62 @@ export default function Ship() {
     body.setLinvel(velocity, true);
   });
 
-  const handleCollisionEnter = ({ manifold, other }) => {
-    if (teleport.current.phase !== "idle") return;
-    // HT06: las balas no frenan ni bloquean al barco; solo cuentan las colisiones con islas y muros.
-    if (other.rigidBodyObject?.name === "bullet") return;
-    const normal = manifold.normal();
-    const outward = new THREE.Vector3(normal.x, 0, normal.z);
+  const processCollisionEnter = ({ name, colliderHandle, otherCollider }) => {
+    if (
+      useShipDamageStore.getState().isSunk ||
+      teleport.current.phase !== "idle"
+    ) {
+      return;
+    }
+    const body = shipRef.current;
+    if (
+      !body ||
+      !body.isValid() ||
+      !otherCollider ||
+      !otherCollider.isValid()
+    ) {
+      return;
+    }
+    const position = body.translation();
+    const otherPosition = otherCollider.translation();
+    const outward = new THREE.Vector3(
+      position.x - otherPosition.x,
+      0,
+      position.z - otherPosition.z,
+    );
     if (!Number.isFinite(outward.x) || !Number.isFinite(outward.z)) return;
     if (outward.lengthSq() === 0) return;
 
-    const body = shipRef.current;
-    const position = body?.translation();
-    const point =
-      manifold.numSolverContacts() > 0
-        ? manifold.solverContactPoint(0)
-        : position;
-    if (!position || !point) return;
-
-    if (other.rigidBodyObject?.name === "world-walls") {
+    if (name === "world-walls") {
       const impactTime = performance.now() / 1000;
       if (
         impactTime - lastBarrierImpact.current >=
         WORLD_BARRIER.impactCooldown
       ) {
         lastBarrierImpact.current = impactTime;
-        recordWorldBarrierImpact(position, point);
+        recordWorldBarrierImpact(position, null);
       }
     }
 
-    if (
-      outward.x * (position.x - point.x) + outward.z * (position.z - point.z) <
-      0
-    ) {
-      outward.negate();
-    }
     outward.normalize();
-    contactNormals.current.set(other.collider.handle, outward);
+    contactNormals.current.set(colliderHandle, outward);
+  };
+
+  const handleCollisionEnter = ({ other }) => {
+    const name = other.rigidBodyObject?.name ?? "";
+    // HT06: las balas no frenan ni bloquean al barco.
+    if (name === "bullet") return;
+    const collision = {
+      name,
+      colliderHandle: other.collider.handle,
+      otherCollider: other.collider,
+    };
+    queueMicrotask(() => processCollisionEnter(collision));
   };
 
   const handleCollisionExit = ({ other }) => {
-    contactNormals.current.delete(other.collider.handle);
+    const colliderHandle = other.collider.handle;
+    queueMicrotask(() => contactNormals.current.delete(colliderHandle));
   };
   // Solo activar esta linea de código si queremos hacer el tes de falla de renderizado en la escena 3D
   // throw new Error("prueba HU31");
@@ -511,7 +559,7 @@ export default function Ship() {
     // Cuerpo rígido del barco: name="ship" permite que FollowCamera y Atmosphere lo rastreen.
     // colliders={false} desactiva mallas automáticas para usar la cápsula definida en config/ship.js.
     // gravityScale={0} y lockRotations bloquean caída y vuelcos; useFrame controla el giro.
-    //enabledTranslations: controla qu ejes del espacio puede desplazarse el barco (X y Z, pero no Y).
+    // Mantiene el casco a nivel del mar; la succión todavía actualiza Y mediante setTranslation.
     <RigidBody
       ref={shipRef}
       name="ship"
@@ -523,7 +571,7 @@ export default function Ship() {
       ccd
       gravityScale={0}
       lockRotations
-      enabledTranslations={[true, true, true]}
+      enabledTranslations={[true, false, true]}
       onCollisionEnter={handleCollisionEnter}
       onCollisionExit={handleCollisionExit}
     >
@@ -559,8 +607,17 @@ export default function Ship() {
               {/* El archivo 3D de la malla/geometría del barco */}
               <BarcoPrueba />
             </Center>
+            {health < maxHealth && (
+              <ShipFireEffect intensity={1 + (maxHealth - health) / 50} />
+            )}
           </group>
         </group>
+        <CombatHealthBar
+          health={health}
+          maxHealth={maxHealth}
+          color="#25c8b3"
+          label="Jugador"
+        />
       </group>
     </RigidBody>
   );

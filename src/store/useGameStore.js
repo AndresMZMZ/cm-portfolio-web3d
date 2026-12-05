@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useShipDamageStore } from '@/store/useShipDamageStore'
 // MODOS DEL JUEGO (Máquina de estados):
 // Object.freeze bloquea este objeto para que ningún otro script pueda modificar o alterar 
 export const MODES = Object.freeze({
@@ -53,6 +54,7 @@ export const useGameStore = create((set) => ({
   // ACCIÓN: Activa el modo combate o cambia de flanco (Q: babor, E: estribor). Solo disponible desde navegación en mar abierto o ya en combate.
   startCombat: (side) =>
     set((s) =>
+      !useShipDamageStore.getState().isSunk &&
       !s.isTeleporting &&
       (s.mode === MODES.NAVIGATION || s.mode === MODES.COMBAT)
         ? { mode: MODES.COMBAT, combatSide: side }

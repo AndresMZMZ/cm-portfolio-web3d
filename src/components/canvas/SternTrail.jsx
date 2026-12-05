@@ -4,6 +4,7 @@ import { WAKE } from "@/config/wake";
 import { createFoamTexture } from "@/utils/foamTexture";
 import { createRibbon, finishRibbon, writeSection } from "@/utils/wakeRibbon";
 import { sampleWave } from "@/utils/waves";
+import { getVesselWakeState } from "@/utils/wakeState";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -36,7 +37,7 @@ function pushSample(sim, x, y, z, power, path, capacity) {
   sim.hasLast = true;
 }
 
-export default function SternTrail() {
+export default function SternTrail({ source = "player" }) {
   const {
     lifetime,
     dissipateTime,
@@ -124,8 +125,9 @@ export default function SternTrail() {
     if (!group) return;
     const dt = Math.min(delta, 0.1);
     const time = state.clock.elapsedTime;
-    const isSuction = worldState.teleportPhase === "suction";
-    if (worldState.teleportPhase !== "idle" && !isSuction) {
+    const vessel = getVesselWakeState(source);
+    const isSuction = vessel.teleportPhase === "suction";
+    if (!vessel.active || (vessel.teleportPhase !== "idle" && !isSuction)) {
       sim.count = 0;
       sim.head = 0;
       sim.hasLast = false;
@@ -143,7 +145,7 @@ export default function SternTrail() {
     sim.wasSuction = isSuction;
 
     const submersionDepth = Math.max(
-      BULLET.seaLevel - SHIP.waterline - worldState.shipPosition.y,
+      BULLET.seaLevel - SHIP.waterline - vessel.position.y,
       0,
     );
     const surfaceFade = isSuction
@@ -155,7 +157,7 @@ export default function SternTrail() {
           WAKE.submergeFadeDepth,
         );
 
-    const speed = Number.isFinite(worldState.shipSpeed) ? worldState.shipSpeed : 0;
+    const speed = Number.isFinite(vessel.speed) ? vessel.speed : 0;
     const speedRatio = speed / SHIP.speed;
     const strength = isSuction
       ? 1
@@ -169,16 +171,16 @@ export default function SternTrail() {
       : strength * (speedRatio < 0 ? reverseFactor : 1); // En reversa, al 40 %
 
     // Ancla: la popa en el mundo, unas unidades dentro del casco para que el inicio de la cinta quede oculto.
-    const heading = worldState.shipHeading;
+    const heading = vessel.heading;
     const forwardX = Math.sin(heading);
     const forwardZ = -Math.cos(heading);
     const rightX = Math.cos(heading);
     const rightZ = Math.sin(heading);
     const localZ = STERN_Z - startInset;
-    const anchorX = worldState.shipPosition.x + rightX * STERN_X - forwardX * localZ;
-    const anchorZ = worldState.shipPosition.z + rightZ * STERN_X - forwardZ * localZ;
+    const anchorX = vessel.position.x + rightX * STERN_X - forwardX * localZ;
+    const anchorZ = vessel.position.z + rightZ * STERN_X - forwardZ * localZ;
     const anchorY = isSuction
-      ? worldState.shipPosition.y + SHIP.waterline + WAKE.yOffset
+      ? vessel.position.y + SHIP.waterline + WAKE.yOffset
       : BULLET.seaLevel +
         sampleWave(anchorX, anchorZ, time, wave.current).height +
         WAKE.yOffset;

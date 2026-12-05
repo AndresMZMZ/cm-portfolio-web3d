@@ -4,6 +4,7 @@ import { WAKE } from "@/config/wake";
 import { createFoamTexture } from "@/utils/foamTexture";
 import { createRibbon, finishRibbon, writeSection } from "@/utils/wakeRibbon";
 import { sampleWave } from "@/utils/waves";
+import { getVesselWakeState } from "@/utils/wakeState";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -19,7 +20,7 @@ const FOAM = new THREE.Color(WAKE.foamColor);
 const TINT = new THREE.Color(WAKE.tintColor);
 const [BOW_X, BOW_Z] = WAKE.hull.bow;
 
-export default function BowWave() {
+export default function BowWave({ source = "player" }) {
   const {
     sections,
     armLength,
@@ -67,14 +68,15 @@ export default function BowWave() {
   useFrame((state) => {
     const group = groupRef.current;
     if (!group) return;
-    const isSuction = worldState.teleportPhase === "suction";
-    if (worldState.teleportPhase !== "idle" && !isSuction) {
+    const vessel = getVesselWakeState(source);
+    const isSuction = vessel.teleportPhase === "suction";
+    if (!vessel.active || (vessel.teleportPhase !== "idle" && !isSuction)) {
       group.visible = false;
       return;
     }
 
     const submersionDepth = Math.max(
-      BULLET.seaLevel - SHIP.waterline - worldState.shipPosition.y,
+      BULLET.seaLevel - SHIP.waterline - vessel.position.y,
       0,
     );
     const surfaceFade = isSuction
@@ -87,8 +89,8 @@ export default function BowWave() {
         );
 
     // Solo cuenta la velocidad hacia adelante: en reversa no hay V.
-    const shipSpeed = Number.isFinite(worldState.shipSpeed)
-      ? worldState.shipSpeed
+    const shipSpeed = Number.isFinite(vessel.speed)
+      ? vessel.speed
       : 0;
     const forwardRatio = Math.max(shipSpeed, 0) / SHIP.speed;
     const strength = isSuction
@@ -101,12 +103,12 @@ export default function BowWave() {
     group.visible = strength > 0.001;
     if (!group.visible) return;
 
-    const heading = worldState.shipHeading;
+    const heading = vessel.heading;
     const forwardX = Math.sin(heading); // Vector unitario hacia donde mira el barco
     const forwardZ = -Math.cos(heading);
     const rightX = Math.cos(heading); // Vector unitario hacia estribor
     const rightZ = Math.sin(heading);
-    const { x: shipX, z: shipZ } = worldState.shipPosition;
+    const { x: shipX, z: shipZ } = vessel.position;
     const time = state.clock.elapsedTime;
     const length = THREE.MathUtils.lerp(armLength * 0.35, armLength, strength);
 
@@ -140,7 +142,7 @@ export default function BowWave() {
         const dirX = rightX * side * Math.sin(angle) - forwardX * Math.cos(angle);
         const dirZ = rightZ * side * Math.sin(angle) - forwardZ * Math.cos(angle);
         const y = isSuction
-          ? worldState.shipPosition.y + SHIP.waterline + WAKE.yOffset
+          ? vessel.position.y + SHIP.waterline + WAKE.yOffset
           : BULLET.seaLevel +
             sampleWave(x, z, time, wave.current).height +
             WAKE.yOffset;

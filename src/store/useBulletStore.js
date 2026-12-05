@@ -30,23 +30,23 @@ export const useBulletStore = create((set) => ({
   aim: { elevation: BULLET.elevation, yaw: 0 }, // Mira del modo cañones (HU13): elevación y giro lateral de la mira, en radianes. Se ajusta con W/S y A/D.
   setAim: (aim) => set({ aim }), // ACCIÓN: Ajusta la mira del modo cañones con W/S y A/D. 'aim' es un objeto { elevation, yaw } en radianes.
 
-  // ACCIÓN: Disparar una bala desde 'position' hacia 'direction' (ambos arreglos [x, y, z]; la dirección debe ir normalizada).
+  // ACCIÓN: Crear una bala desde 'position' con velocidad 'velocity' (arreglos [x, y, z]).
   // Si ya hay maxActive balas, se retira la más antigua.
   fireBullet: (
     position,
-    direction,
-    speed = BULLET.speed,
+    velocity,
     salvoId = null,
     shotId = null,
     launchTime = 0,
+    source = "player",
+    targetLifeId = null,
   ) =>
     set((s) => {
-      const velocity = direction.map((component) => component * speed)
       const flightTime = getImpactTime(position, velocity, launchTime)
       const bullet = {
         id: nextId++,
-        position,
-        velocity,
+        position: [...position],
+        velocity: [...velocity],
         ttl: Number.isFinite(flightTime)
           ? Math.max(
               BULLET.minimumLifetime,
@@ -56,6 +56,8 @@ export const useBulletStore = create((set) => ({
         salvoId,
         shotId,
         launchTime,
+        source,
+        targetLifeId,
       }
       const oldest = s.bullets.length >= BULLET.maxActive ? s.bullets[0] : null
       const activeSalvos = s.activeSalvos.map((salvo) =>
@@ -90,6 +92,41 @@ export const useBulletStore = create((set) => ({
     }))
     return salvoId
   },
+
+  cancelPendingSalvos: (source) =>
+    set((s) => {
+      const launchedShotIds = new Set(
+        s.bullets.map((bullet) => bullet.shotId).filter(Boolean),
+      )
+      const cancelledShotIds = new Set(
+        s.salvoQueue
+          .filter((shot) => shot.source === source)
+          .map((shot) => shot.shotId),
+      )
+      for (const salvo of s.activeSalvos) {
+        for (const shot of salvo.shots) {
+          if (
+            shot.source === source &&
+            !launchedShotIds.has(shot.shotId)
+          ) {
+            cancelledShotIds.add(shot.shotId)
+          }
+        }
+      }
+      if (cancelledShotIds.size === 0) return s
+
+      return {
+        salvoQueue: s.salvoQueue.filter(
+          (shot) => !cancelledShotIds.has(shot.shotId),
+        ),
+        activeSalvos: s.activeSalvos.flatMap((salvo) => {
+          const shots = salvo.shots.filter(
+            (shot) => !cancelledShotIds.has(shot.shotId),
+          )
+          return shots.length > 0 ? [{ ...salvo, shots }] : []
+        }),
+      }
+    }),
 
   takeDueShots: (now) => {
     let dueShots = []

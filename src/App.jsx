@@ -5,6 +5,7 @@ import Bullets from "@/components/canvas/Bullets";
 import CannonSmoke from "@/components/canvas/CannonSmoke";
 import CombatControls from "@/components/canvas/CombatControls";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
+import EnemyShip from "@/components/canvas/EnemyShip";
 import FollowCamera from "@/components/canvas/FollowCamera";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
@@ -44,6 +45,7 @@ import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SidebarMenu from "@/components/ui/SidebarMenu";
 import SettingsPanel from "@/components/ui/SettingsPanel";
+import ShipSunkNotice from "@/components/ui/ShipSunkNotice";
 import TeleportFade from "@/components/ui/TeleportFade";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
@@ -120,6 +122,7 @@ function App() {
       <LoadingScreen />{" "}
       {/* Pantalla negra inicial con la brújula dorada de carga */}
       <TeleportFade />
+      <ShipSunkNotice />
       {/* LIENZO GRÁFICO PRINCIPAL (CANVAS DE THREE.JS) Todo lo que esté dentro de esta etiqueta se procesará mediante WebGL / Tarjeta Gráfica.*/}
       <Canvas
         shadows // Activa el cálculo dinámico de sombras en el motor gráfico
@@ -168,6 +171,8 @@ function App() {
         <WorldBarrier />
         <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
         <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
+        <BowWave source="enemy" />
+        <SternTrail source="enemy" />
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
@@ -209,6 +214,7 @@ function App() {
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
+            <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[
