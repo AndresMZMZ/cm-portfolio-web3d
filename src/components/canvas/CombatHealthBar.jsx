@@ -3,11 +3,13 @@ import { useFrame } from "@react-three/fiber";
 import { useBulletStore } from "@/store/useBulletStore";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { enemyPose, useEnemyStore } from "@/store/useEnemyStore";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { ENEMY_SHIP } from "@/config/enemyShip";
 import { worldState } from "@/utils/worldState";
 import { useRef } from "react";
 
 function isCombatActive() {
+  if (useShipDamageStore.getState().isSunk) return false;
   if (!useEnemyStore.getState().alive) return false;
   const mode = useGameStore.getState().mode;
   if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) return false;

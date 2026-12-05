@@ -2,6 +2,7 @@ import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
 import CombatHealthBar from "@/components/canvas/CombatHealthBar";
 import ShipFireEffect from "@/components/canvas/ShipFireEffect";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
+import { useBulletStore } from "@/store/useBulletStore";
 import { useEnemyStore } from "@/store/useEnemyStore";
 import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { VORTEX_CONFIG } from "@/config/vortex";
@@ -18,7 +19,7 @@ import { worldState } from "@/utils/worldState";
 import { Center, useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CapsuleCollider, RigidBody } from "@react-three/rapier";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // Controla el barco (Ship) en la escena: movimiento, giros, posición inicial y altura sobre el agua.
@@ -26,6 +27,11 @@ import * as THREE from "three";
 
 // Si el barco avanza "de lado", cambia este valor a 0, Math.PI / 2, Math.PI o -Math.PI / 2
 const MODEL_YAW_OFFSET = Math.PI / 2;
+const SINK_DURATION = 3.2;
+const SINK_DEPTH = 150;
+const SINK_PITCH = 0.3;
+const SINK_ROLL = 0.18;
+const RESPAWN_DELAY_MS = 4200;
 
 function isValidPosition({ x, y, z }) {
   const { left, right, back, front, bottom, top } = WORLD.bounds;
@@ -77,9 +83,12 @@ function recordWorldBarrierImpact(position, contactPoint) {
 export default function Ship() {
   const health = useShipDamageStore((state) => state.health);
   const maxHealth = useShipDamageStore((state) => state.maxHealth);
+  const isSunk = useShipDamageStore((state) => state.isSunk);
   // Referencia que, permite modificar su posición y rotación barco.
   const shipRef = useRef();
   const [, get] = useKeyboardControls(); // Hook de Drei para escuchar las teclas del teclado en tiempo real.
+  const wasSunk = useRef(false);
+  const sinkElapsed = useRef(0);
 
   const vectors = useRef({
     forward: new THREE.Vector3(), // Vector de avance hacia adelante (-Z)
@@ -104,6 +113,24 @@ export default function Ship() {
     ticket: null,
   });
 
+  useEffect(() => {
+    if (!isSunk) return undefined;
+
+    const { cancelPendingSalvos } = useBulletStore.getState();
+    cancelPendingSalvos("player");
+    cancelPendingSalvos("enemy");
+    useGameStore.getState().backToNavigation();
+    useGameStore.getState().setNearIsland(null);
+    useGameStore.getState().setTeleporting(false);
+    useGameStore.getState().setTeleportFading(false);
+
+    const timeout = window.setTimeout(
+      () => useShipDamageStore.getState().respawnShip(),
+      RESPAWN_DELAY_MS,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [isSunk]);
+
   // BUCLE DE ANIMACIÓN (useFrame): Se ejecuta en cada fotograma
   useFrame((state, delta) => {
     const body = shipRef.current;
@@ -120,6 +147,88 @@ export default function Ship() {
       body.setRotation(quaternion, true);
       contactNormals.current.clear();
     };
+
+    if (useShipDamageStore.getState().isSunk) {
+      if (!wasSunk.current) {
+        wasSunk.current = true;
+        sinkElapsed.current = 0;
+        const transit = teleport.current;
+        if (transit.ticket) {
+          useEnemyStore
+            .getState()
+            .releaseVortexTransit(transit.ticket.id);
+        }
+        if (transit.phase === "suction") worldState.vortexTimeScale = 1;
+        if (transit.phase === "boost") worldState.portalTimeScale = 1;
+        teleport.current = {
+          phase: "idle",
+          elapsed: 0,
+          startRadius: 0,
+          startAngle: 0,
+          startY: 0,
+          fadeStarted: false,
+          ticket: null,
+        };
+        worldState.teleportPhase = "idle";
+        worldState.shipSpeed = 0;
+        contactNormals.current.clear();
+      }
+
+      sinkElapsed.current += Math.min(delta, 0.1);
+      const progress = THREE.MathUtils.clamp(
+        sinkElapsed.current / SINK_DURATION,
+        0,
+        1,
+      );
+      const eased = 1 - (1 - progress) ** 3;
+      const sinkingPosition = body.translation();
+      const sea = sampleWave(
+        sinkingPosition.x,
+        sinkingPosition.z,
+        state.clock.elapsedTime,
+        wave.current,
+      );
+      if (swayRef.current) {
+        swayRef.current.visible = progress < 1;
+        swayRef.current.position.y = sea.height - SINK_DEPTH * eased;
+        swayRef.current.rotation.x = SINK_PITCH * eased;
+        swayRef.current.rotation.z = SINK_ROLL * eased;
+      }
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      return;
+    }
+
+    if (wasSunk.current) {
+      wasSunk.current = false;
+      sinkElapsed.current = 0;
+      const spawn = {
+        x: SHIP_SPAWN_POSITION[0],
+        y: SHIP_SPAWN_POSITION[1],
+        z: SHIP_SPAWN_POSITION[2],
+      };
+      body.setTranslation(spawn, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      yaw.current = 0;
+      vectors.current.quaternion.setFromEuler(
+        vectors.current.euler.set(0, yaw.current, 0),
+      );
+      body.setRotation(vectors.current.quaternion, true);
+      lastSafePosition.current.set(spawn.x, spawn.y, spawn.z);
+      contactNormals.current.clear();
+      worldState.shipPosition.set(spawn.x, spawn.y, spawn.z);
+      worldState.shipHeading = 0;
+      worldState.shipSpeed = 0;
+      worldState.cameraSnapVersion += 1;
+      if (swayRef.current) {
+        swayRef.current.visible = true;
+        swayRef.current.position.set(0, 0, 0);
+        swayRef.current.rotation.set(0, 0, 0);
+      }
+      if (modelTiltRef.current) modelTiltRef.current.rotation.set(0, 0, 0);
+      return;
+    }
 
     if (teleport.current.phase === "idle") {
       if (!isValidPosition(position)) {
@@ -387,7 +496,12 @@ export default function Ship() {
   });
 
   const processCollisionEnter = ({ name, colliderHandle, otherCollider }) => {
-    if (teleport.current.phase !== "idle") return;
+    if (
+      useShipDamageStore.getState().isSunk ||
+      teleport.current.phase !== "idle"
+    ) {
+      return;
+    }
     const body = shipRef.current;
     if (
       !body ||

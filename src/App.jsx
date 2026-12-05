@@ -45,6 +45,7 @@ import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
 import SidebarMenu from "@/components/ui/SidebarMenu";
 import SettingsPanel from "@/components/ui/SettingsPanel";
+import ShipSunkNotice from "@/components/ui/ShipSunkNotice";
 import TeleportFade from "@/components/ui/TeleportFade";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
@@ -121,6 +122,7 @@ function App() {
       <LoadingScreen />{" "}
       {/* Pantalla negra inicial con la brújula dorada de carga */}
       <TeleportFade />
+      <ShipSunkNotice />
       {/* LIENZO GRÁFICO PRINCIPAL (CANVAS DE THREE.JS) Todo lo que esté dentro de esta etiqueta se procesará mediante WebGL / Tarjeta Gráfica.*/}
       <Canvas
         shadows // Activa el cálculo dinámico de sombras en el motor gráfico

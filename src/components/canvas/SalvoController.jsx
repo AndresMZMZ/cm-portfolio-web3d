@@ -1,5 +1,6 @@
 import { BULLET } from "@/config/bullets";
 import { useBulletStore } from "@/store/useBulletStore";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { playAudioEffect } from "@/utils/audio";
 import { useFrame } from "@react-three/fiber";
 import { useBeforePhysicsStep } from "@react-three/rapier";
@@ -14,7 +15,14 @@ export default function SalvoController() {
   const pendingShots = useRef([]);
 
   useFrame((state) => {
-    const { takeDueShots } = useBulletStore.getState();
+    const bulletStore = useBulletStore.getState();
+    if (useShipDamageStore.getState().isSunk) {
+      pendingShots.current.length = 0;
+      bulletStore.cancelPendingSalvos("player");
+      bulletStore.cancelPendingSalvos("enemy");
+      return;
+    }
+    const { takeDueShots } = bulletStore;
     const dueShots = takeDueShots(performance.now() / 1000);
     pendingShots.current.push(
       ...dueShots.map((shot) => ({
@@ -30,6 +38,7 @@ export default function SalvoController() {
   useBeforePhysicsStep(() => {
     const shots = pendingShots.current.splice(0);
     if (shots.length === 0) return;
+    if (useShipDamageStore.getState().isSunk) return;
 
     const { fireBullet, addCannonSmoke } = useBulletStore.getState();
     for (const shot of shots) {
@@ -55,6 +64,7 @@ export default function SalvoController() {
         shot.shotId,
         shot.launchTime,
         shot.source ?? "player",
+        shot.targetLifeId ?? null,
       );
     }
   });

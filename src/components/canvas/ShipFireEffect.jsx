@@ -5,15 +5,20 @@ import * as THREE from "three";
 const FLAME_GEOMETRY = new THREE.ConeGeometry(1, 1, 7);
 const SMOKE_GEOMETRY = new THREE.SphereGeometry(1, 8, 6);
 const FIRE_POINTS = [
-  [-10, 5, -12],
-  [8, 7, 4],
-  [-5, 6, 25],
+  [-12, 7, -42],
+  [12, 8, -12],
+  [-8, 9, 20],
+  [10, 7, 48],
+  [0, 10, 4],
 ];
 const SMOKE_POINTS = [
-  [-10, 8, -12],
-  [8, 10, 4],
-  [-5, 9, 25],
+  [-12, 10, -42],
+  [12, 11, -12],
+  [-8, 12, 20],
+  [10, 10, 48],
+  [0, 13, 4],
 ];
+const FLAME_SIZE = [8, 24, 8];
 
 export default function ShipFireEffect({ intensity = 1, duration = Infinity }) {
   const age = useRef(0);
@@ -30,7 +35,11 @@ export default function ShipFireEffect({ intensity = 1, duration = Infinity }) {
       const flameMaterial = flameMaterials.current[index];
       if (flame && flameMaterial) {
         flame.position.set(x, y + Math.sin(phase) * 1.2, z);
-        flame.scale.set(3.2, 9 + Math.sin(phase) * 2, 3.2);
+        flame.scale.set(
+          FLAME_SIZE[0],
+          FLAME_SIZE[1] + Math.sin(phase) * 4,
+          FLAME_SIZE[2],
+        );
         flameMaterial.opacity = THREE.MathUtils.clamp(
           intensity * remaining * (0.72 + Math.sin(phase) * 0.12),
           0,

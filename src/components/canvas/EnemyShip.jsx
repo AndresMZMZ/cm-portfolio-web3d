@@ -8,6 +8,7 @@ import { SHIP } from "@/config/ship";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { useBulletStore } from "@/store/useBulletStore";
 import { enemyPose, useEnemyStore } from "@/store/useEnemyStore";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { playAudioEffect } from "@/utils/audio";
 import { getFlightTime, getRange } from "@/utils/ballistics";
 import { getSalvoShots } from "@/utils/cannons";
@@ -117,6 +118,7 @@ function EnemyShipBody({ debugRoute, health }) {
   const bodyRef = useRef();
   const swayRef = useRef();
   const modelTiltRef = useRef();
+  const playerWasDefeated = useRef(false);
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 });
   const quaternion = useRef(new THREE.Quaternion());
   const euler = useRef(new THREE.Euler());
@@ -195,6 +197,17 @@ function EnemyShipBody({ debugRoute, health }) {
     const player = worldState.shipPosition;
     const toPlayer = Math.hypot(player.x - p.x, player.z - p.z);
     const travel = teleport.current;
+    const playerDefeated = useShipDamageStore.getState().isSunk;
+    if (playerDefeated && !playerWasDefeated.current) {
+      playerWasDefeated.current = true;
+      r.mode = "patrol";
+      r.cooldown = ENEMY_SHIP.approachCooldown;
+      r.retarget = 0;
+      r.waypoint = null;
+      r.attackCooldown = ENEMY_SHIP.attackCooldown;
+    } else if (!playerDefeated) {
+      playerWasDefeated.current = false;
+    }
 
     if (travel.phase !== "idle") {
       travel.elapsed +=
@@ -295,6 +308,7 @@ function EnemyShipBody({ debugRoute, health }) {
 
     if (
       r.mode === "patrol" &&
+      !playerDefeated &&
       r.legsUntilVortex > 0 &&
       r.cooldown <= 0 &&
       toPlayer <= ENEMY_SHIP.approachMaxDistance
@@ -435,6 +449,7 @@ function EnemyShipBody({ debugRoute, health }) {
 
     if (
       r.attackCooldown <= 0 &&
+      !playerDefeated &&
       toPlayer <= ENEMY_SHIP.attackRange &&
       worldState.teleportPhase === "idle"
     ) {
@@ -483,6 +498,7 @@ function EnemyShipBody({ debugRoute, health }) {
           salvo.map((shot, index) => ({
             ...shot,
             source: "enemy",
+            targetLifeId: useShipDamageStore.getState().lifeId,
             fireAt: now + index * BULLET.salvoInterval,
             launchTime: elapsedTime + index * BULLET.salvoInterval,
           })),

@@ -39,6 +39,7 @@ export const useBulletStore = create((set) => ({
     shotId = null,
     launchTime = 0,
     source = "player",
+    targetLifeId = null,
   ) =>
     set((s) => {
       const flightTime = getImpactTime(position, velocity, launchTime)
@@ -56,6 +57,7 @@ export const useBulletStore = create((set) => ({
         shotId,
         launchTime,
         source,
+        targetLifeId,
       }
       const oldest = s.bullets.length >= BULLET.maxActive ? s.bullets[0] : null
       const activeSalvos = s.activeSalvos.map((salvo) =>
@@ -90,6 +92,41 @@ export const useBulletStore = create((set) => ({
     }))
     return salvoId
   },
+
+  cancelPendingSalvos: (source) =>
+    set((s) => {
+      const launchedShotIds = new Set(
+        s.bullets.map((bullet) => bullet.shotId).filter(Boolean),
+      )
+      const cancelledShotIds = new Set(
+        s.salvoQueue
+          .filter((shot) => shot.source === source)
+          .map((shot) => shot.shotId),
+      )
+      for (const salvo of s.activeSalvos) {
+        for (const shot of salvo.shots) {
+          if (
+            shot.source === source &&
+            !launchedShotIds.has(shot.shotId)
+          ) {
+            cancelledShotIds.add(shot.shotId)
+          }
+        }
+      }
+      if (cancelledShotIds.size === 0) return s
+
+      return {
+        salvoQueue: s.salvoQueue.filter(
+          (shot) => !cancelledShotIds.has(shot.shotId),
+        ),
+        activeSalvos: s.activeSalvos.flatMap((salvo) => {
+          const shots = salvo.shots.filter(
+            (shot) => !cancelledShotIds.has(shot.shotId),
+          )
+          return shots.length > 0 ? [{ ...salvo, shots }] : []
+        }),
+      }
+    }),
 
   takeDueShots: (now) => {
     let dueShots = []

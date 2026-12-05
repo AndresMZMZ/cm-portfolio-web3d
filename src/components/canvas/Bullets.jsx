@@ -145,7 +145,9 @@ function Bullet({ bullet }) {
     if (name === "ship") {
       if (bullet.source !== "enemy" || done.current) return;
       if (!land("object", name)) return;
-      useShipDamageStore.getState().damageShip();
+      useShipDamageStore
+        .getState()
+        .damageShip(12, bullet.targetLifeId);
       return;
     }
     if (name === "enemy-ship") {

@@ -1,6 +1,7 @@
 import { BULLET } from "@/config/bullets";
 import { useBulletStore } from "@/store/useBulletStore";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { getSalvoShots } from "@/utils/cannons";
 import { useKeyboardControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -24,6 +25,7 @@ export default function CombatControls() {
     const handlePointerDown = (event) => {
       if (event.button !== 2 || !event.isPrimary) return;
       if (useGameStore.getState().mode !== MODES.COMBAT) return;
+      if (useShipDamageStore.getState().isSunk) return;
       pointerId = event.pointerId;
       lastY = event.clientY;
       domElement.setPointerCapture(pointerId);
@@ -34,6 +36,7 @@ export default function CombatControls() {
       if (event.pointerId !== pointerId) return;
       const { mode } = useGameStore.getState();
       if (mode !== MODES.COMBAT) return;
+      if (useShipDamageStore.getState().isSunk) return;
       const deltaY = event.clientY - lastY;
       lastY = event.clientY;
       const { aim, setAim } = useBulletStore.getState();
@@ -78,7 +81,13 @@ export default function CombatControls() {
   useFrame((state, delta) => {
     clockTime.current = state.clock.elapsedTime;
     const { mode, combatSide } = useGameStore.getState();
-    if (mode !== MODES.COMBAT || !combatSide) return;
+    if (
+      mode !== MODES.COMBAT ||
+      !combatSide ||
+      useShipDamageStore.getState().isSunk
+    ) {
+      return;
+    }
     const { targetUp, targetDown, targetLeft, targetRight } = get();
     const lift = (targetUp ? 1 : 0) - (targetDown ? 1 : 0);
     const turn = (targetRight ? 1 : 0) - (targetLeft ? 1 : 0);
@@ -121,7 +130,13 @@ export default function CombatControls() {
         (pressed) => {
           if (!pressed) return;
           const { mode, combatSide } = useGameStore.getState();
-          if (mode !== MODES.COMBAT || !combatSide) return;
+          if (
+            mode !== MODES.COMBAT ||
+            !combatSide ||
+            useShipDamageStore.getState().isSunk
+          ) {
+            return;
+          }
           const now = performance.now() / 1000;
           if (now - lastShot.current < BULLET.reloadTime) return;
           const ship = scene.getObjectByName("ship");
