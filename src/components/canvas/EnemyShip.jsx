@@ -1,26 +1,124 @@
-import { EnemyHull } from "@/components/canvas/models/BarcoEnemigo";
 import EnemyWreck from "@/components/canvas/EnemyWreck";
+import { EnemyHull } from "@/components/canvas/models/BarcoEnemigo";
+import { BULLET } from "@/config/bullets";
 import { ENEMY_SHIP } from "@/config/enemyShip";
 import { SHIP } from "@/config/ship";
+import { VORTEX_CONFIG } from "@/config/vortex";
+import { useBulletStore } from "@/store/useBulletStore";
 import { enemyPose, useEnemyStore } from "@/store/useEnemyStore";
-import { pickNearbyPoint, pickRandomPoint, pickWaypoint } from "@/utils/enemyRoute";
+import { playAudioEffect } from "@/utils/audio";
+import { getFlightTime, getRange } from "@/utils/ballistics";
+import { getSalvoShots } from "@/utils/cannons";
+import {
+  pickNearbyPoint,
+  pickRandomPoint,
+  pickWaypoint,
+  pickWaypointToVortex,
+} from "@/utils/enemyRoute";
 import { sampleWave } from "@/utils/waves";
 import { worldState } from "@/utils/worldState";
-import { useFrame } from "@react-three/fiber";
-import { CapsuleCollider, RigidBody } from "@react-three/rapier";
-import { useEffect, useRef, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import {
+  CapsuleCollider,
+  RigidBody,
+  useBeforePhysicsStep,
+} from "@react-three/rapier";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+
+const VORTEX_VISIT_RANGE = ENEMY_SHIP.vortexVisitLegs;
+const wrapAngle = (angle) =>
+  THREE.MathUtils.euclideanModulo(angle + Math.PI, Math.PI * 2) - Math.PI;
+
+function getAimElevation(distance) {
+  let bestElevation = BULLET.minElevation;
+  let bestError = Infinity;
+  for (let step = 0; step <= 32; step++) {
+    const elevation = THREE.MathUtils.lerp(
+      BULLET.minElevation,
+      BULLET.maxElevation,
+      step / 32,
+    );
+    const error = Math.abs(getRange(elevation) - distance);
+    if (error < bestError) {
+      bestError = error;
+      bestElevation = elevation;
+    }
+  }
+  return bestElevation;
+}
+
+function EnemyRouteDebug({ pose, route }) {
+  const lineGeometry = useMemo(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array(6), 3),
+    );
+    return geometry;
+  }, []);
+  const marker = useRef();
+
+  useEffect(() => () => lineGeometry.dispose(), [lineGeometry]);
+
+  // oxlint-disable react/immutability -- The route buffer is a Three.js resource updated on each frame.
+  useFrame(() => {
+    const waypoint = route.current.waypoint;
+    if (!waypoint) {
+      lineGeometry.setDrawRange(0, 0);
+      if (marker.current) marker.current.visible = false;
+      return;
+    }
+
+    const positions = lineGeometry.attributes.position.array;
+    positions[0] = 0;
+    positions[1] = 30;
+    positions[2] = 0;
+    positions[3] = waypoint.x - pose.current.x;
+    positions[4] = 30;
+    positions[5] = waypoint.z - pose.current.z;
+    lineGeometry.attributes.position.needsUpdate = true;
+    lineGeometry.setDrawRange(0, 2);
+    if (marker.current) {
+      marker.current.position.set(positions[3], 30, positions[5]);
+      marker.current.visible = true;
+    }
+  });
+  // oxlint-enable react/immutability
+
+  return (
+    <>
+      <line frustumCulled={false}>
+        <primitive object={lineGeometry} attach="geometry" />
+        <lineBasicMaterial color="#00e5ff" transparent opacity={0.9} />
+      </line>
+      <mesh ref={marker} visible={false}>
+        <sphereGeometry args={[22, 12, 8]} />
+        <meshBasicMaterial color="#ffdf4d" />
+      </mesh>
+    </>
+  );
+}
 
 // Barco enemigo (HU49). Cuerpo cinemático de Rapier: nosotros lo movemos y las balas chocan con él.
 // Docs: github.com/pmndrs/react-three-rapier, busca "kinematicPosition" y "setNextKinematicTranslation".
 // Rumbo: 0 = norte (-Z), igual que el barco del jugador. Nombres en inglés: route (ruta), waypoint (punto de ruta),
 // mode (modo: patrol = patrullar, approach = acercarse), cooldown (enfriamiento).
-function EnemyShipBody() {
+function EnemyShipBody({ debugRoute }) {
+  const clock = useThree((state) => state.clock);
   const bodyRef = useRef();
   const swayRef = useRef();
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 });
   const quaternion = useRef(new THREE.Quaternion());
   const euler = useRef(new THREE.Euler());
+  const gunPlatform = useRef(new THREE.Object3D());
+  const teleport = useRef({
+    phase: "idle",
+    elapsed: 0,
+    startRadius: 0,
+    startAngle: 0,
+    startY: 0,
+  });
   const contact = useRef({
     position: { x: 0, z: 0 },
     heading: 0,
@@ -35,16 +133,25 @@ function EnemyShipBody() {
       ? pickNearbyPoint(player.x, player.z)
       : pickRandomPoint(player.x, player.z, ENEMY_SHIP.respawnMinDistance);
   });
-  const pose = useRef({ x: start.x, z: start.z, yaw: Math.random() * Math.PI * 2 });
+  const pose = useRef({ x: start.x, z: start.z, yaw: 0 });
   const route = useRef({
     mode: "patrol",
     waypoint: null,
     cooldown: ENEMY_SHIP.approachCooldown / 2,
     retarget: 0,
+    legsUntilVortex: VORTEX_VISIT_RANGE[0],
+    vortexWaypoint: false,
+    attackCooldown: 3,
   });
 
   // Aparece en el minimapa mientras exista, y se retira al hundirse.
   useEffect(() => {
+    pose.current.yaw = Math.random() * Math.PI * 2;
+    route.current.legsUntilVortex =
+      VORTEX_VISIT_RANGE[0] +
+      Math.floor(
+        Math.random() * (VORTEX_VISIT_RANGE[1] - VORTEX_VISIT_RANGE[0] + 1),
+      );
     const current = contact.current;
     worldState.contacts.push(current);
     return () => {
@@ -53,19 +160,116 @@ function EnemyShipBody() {
     };
   }, []);
 
-  useFrame((state, delta) => {
+  useBeforePhysicsStep(() => {
     const body = bodyRef.current;
-    if (!body || !Number.isFinite(delta)) return;
-    const dt = Math.min(delta, 0.1);
+    if (!body || !body.isValid()) return;
+    const dt = BULLET.physicsTimeStep;
+    const elapsedTime = clock.elapsedTime;
     const p = pose.current;
     const r = route.current;
     const player = worldState.shipPosition;
     const toPlayer = Math.hypot(player.x - p.x, player.z - p.z);
+    const travel = teleport.current;
+
+    if (travel.phase !== "idle") {
+      travel.elapsed +=
+        dt * (travel.phase === "suction" ? VORTEX_CONFIG.suctionTimeScale : 1);
+      if (travel.phase === "suction") {
+        const progress = THREE.MathUtils.clamp(
+          travel.elapsed / VORTEX_CONFIG.suctionDuration,
+          0,
+          1,
+        );
+        const eased = progress * progress * (3 - 2 * progress);
+        const angle =
+          travel.startAngle +
+          VORTEX_CONFIG.suctionRotationSpeed * travel.elapsed;
+        const radius = THREE.MathUtils.lerp(travel.startRadius, 35, eased);
+        p.x = VORTEX_CONFIG.entryXZ[0] + Math.cos(angle) * radius;
+        p.z = VORTEX_CONFIG.entryXZ[1] + Math.sin(angle) * radius;
+        p.y = THREE.MathUtils.lerp(
+          travel.startY,
+          VORTEX_CONFIG.descentY,
+          eased,
+        );
+        p.yaw = Math.PI - angle;
+        if (progress === 1) {
+          travel.phase = "hidden";
+          travel.elapsed = 0;
+        }
+      } else if (travel.phase === "hidden") {
+        const wait =
+          VORTEX_CONFIG.fadeInDuration + VORTEX_CONFIG.blackHoldDuration;
+        if (travel.elapsed >= wait) {
+          const [exitX, portalZ] = VORTEX_CONFIG.portalXZ;
+          p.x = exitX;
+          p.y = VORTEX_CONFIG.exitY;
+          p.z =
+            portalZ -
+            VORTEX_CONFIG.portalFrameHalfDepthLocal *
+              VORTEX_CONFIG.portalScale -
+            SHIP.colliders[0].front -
+            VORTEX_CONFIG.portalExitClearance;
+          p.yaw = VORTEX_CONFIG.exitYaw;
+          playAudioEffect("portalExit");
+          travel.phase = "boost";
+          travel.elapsed = 0;
+        }
+      } else if (travel.phase === "boost") {
+        const progress = THREE.MathUtils.clamp(
+          travel.elapsed / ENEMY_SHIP.portalExitBoostDuration,
+          0,
+          1,
+        );
+        const distance =
+          VORTEX_CONFIG.exitBoostSpeed * VORTEX_CONFIG.exitTimeScale * dt;
+        p.x += -Math.sin(p.yaw) * distance;
+        p.z += -Math.cos(p.yaw) * distance;
+        if (progress === 1) {
+          travel.phase = "idle";
+          travel.elapsed = 0;
+          r.waypoint = null;
+          r.vortexWaypoint = false;
+          r.legsUntilVortex =
+            VORTEX_VISIT_RANGE[0] +
+            Math.floor(
+              Math.random() *
+                (VORTEX_VISIT_RANGE[1] - VORTEX_VISIT_RANGE[0] + 1),
+            );
+        }
+      }
+
+      body.setNextKinematicTranslation({ x: p.x, y: p.y, z: p.z });
+      quaternion.current.setFromEuler(euler.current.set(0, p.yaw, 0));
+      body.setNextKinematicRotation(quaternion.current);
+      enemyPose.x = p.x;
+      enemyPose.y = p.y;
+      enemyPose.z = p.z;
+      enemyPose.yaw = p.yaw;
+      enemyPose.speed = travel.phase === "idle" ? ENEMY_SHIP.speed : 0;
+      enemyPose.teleportPhase =
+        travel.phase === "suction" ? "suction" : travel.phase;
+      contact.current.position.x = p.x;
+      contact.current.position.z = p.z;
+      contact.current.heading = p.yaw;
+      if (swayRef.current) {
+        swayRef.current.visible = p.y > VORTEX_CONFIG.descentY * 0.35;
+        const w = sampleWave(p.x, p.z, elapsedTime, wave.current);
+        swayRef.current.position.y = w.height;
+      }
+      return;
+    }
 
     r.cooldown -= dt;
     r.retarget -= dt;
+    r.attackCooldown -= dt;
 
-    if (r.mode === "patrol" && r.cooldown <= 0 && toPlayer <= ENEMY_SHIP.approachMaxDistance) {
+    if (
+      r.mode === "patrol" &&
+      r.legsUntilVortex > 0 &&
+      r.cooldown <= 0 &&
+      toPlayer <= ENEMY_SHIP.approachMaxDistance
+    ) {
       const target = pickWaypoint(p.x, p.z, true, player.x, player.z);
       if (target) {
         r.mode = "approach";
@@ -75,7 +279,10 @@ function EnemyShipBody() {
         r.cooldown = 10; // Camino bloqueado por una isla: reintenta más tarde
       }
     } else if (r.mode === "approach") {
-      if (toPlayer <= ENEMY_SHIP.approachCloseRadius || toPlayer > ENEMY_SHIP.approachMaxDistance * 1.3) {
+      if (
+        toPlayer <= ENEMY_SHIP.approachCloseRadius ||
+        toPlayer > ENEMY_SHIP.approachMaxDistance * 1.3
+      ) {
         r.mode = "patrol";
         r.cooldown = ENEMY_SHIP.approachCooldown;
         r.waypoint = null;
@@ -91,28 +298,127 @@ function EnemyShipBody() {
       }
     }
 
-    if (!r.waypoint || Math.hypot(r.waypoint.x - p.x, r.waypoint.z - p.z) < ENEMY_SHIP.arrivalRadius) {
-      r.waypoint = pickWaypoint(p.x, p.z, false);
+    if (
+      !r.waypoint ||
+      Math.hypot(r.waypoint.x - p.x, r.waypoint.z - p.z) <
+        ENEMY_SHIP.arrivalRadius
+    ) {
+      if (r.waypoint && !r.vortexWaypoint) r.legsUntilVortex -= 1;
+      if (r.legsUntilVortex <= 0) {
+        const waypoint = pickWaypointToVortex(p.x, p.z);
+        r.waypoint = waypoint;
+        r.vortexWaypoint = waypoint.vortex;
+      } else {
+        r.waypoint = pickWaypoint(p.x, p.z, false);
+        r.vortexWaypoint = false;
+      }
     }
 
     // Giro suave hacia el punto de ruta por el camino angular más corto.
     const desiredYaw = Math.atan2(-(r.waypoint.x - p.x), -(r.waypoint.z - p.z));
-    const diff = THREE.MathUtils.euclideanModulo(desiredYaw - p.yaw + Math.PI, Math.PI * 2) - Math.PI;
+    const diff =
+      THREE.MathUtils.euclideanModulo(
+        desiredYaw - p.yaw + Math.PI,
+        Math.PI * 2,
+      ) - Math.PI;
     const maxTurn = ENEMY_SHIP.turnSpeed * dt;
     p.yaw += THREE.MathUtils.clamp(diff, -maxTurn, maxTurn);
     const speed =
       ENEMY_SHIP.speed *
-      (1 - ENEMY_SHIP.turnSlowdown * Math.min(Math.abs(diff) / (Math.PI / 2), 1));
+      (1 -
+        ENEMY_SHIP.turnSlowdown * Math.min(Math.abs(diff) / (Math.PI / 2), 1));
     p.x += -Math.sin(p.yaw) * speed * dt;
     p.z += -Math.cos(p.yaw) * speed * dt;
+
+    if (
+      r.vortexWaypoint &&
+      Math.hypot(
+        p.x - VORTEX_CONFIG.entryXZ[0],
+        p.z - VORTEX_CONFIG.entryXZ[1],
+      ) <= VORTEX_CONFIG.triggerRadius
+    ) {
+      const dx = p.x - VORTEX_CONFIG.entryXZ[0];
+      const dz = p.z - VORTEX_CONFIG.entryXZ[1];
+      teleport.current = {
+        phase: "suction",
+        elapsed: 0,
+        startRadius: Math.hypot(dx, dz),
+        startAngle: Math.atan2(dz, dx),
+        startY: p.y,
+      };
+      r.waypoint = null;
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      return;
+    }
+
+    if (
+      r.attackCooldown <= 0 &&
+      toPlayer <= ENEMY_SHIP.attackRange &&
+      worldState.teleportPhase === "idle"
+    ) {
+      const initialElevation = getAimElevation(toPlayer);
+      const flightTime = getFlightTime(
+        BULLET.speed * Math.sin(initialElevation),
+        BULLET.muzzleHeight +
+          BULLET.spawnClearance * Math.sin(initialElevation),
+      );
+      const leadTime = Number.isFinite(flightTime) ? flightTime : 0;
+      const targetX =
+        player.x +
+        Math.sin(worldState.shipHeading) * worldState.shipSpeed * leadTime;
+      const targetZ =
+        player.z -
+        Math.cos(worldState.shipHeading) * worldState.shipSpeed * leadTime;
+      const targetRange = Math.hypot(targetX - p.x, targetZ - p.z);
+      const bearing = Math.atan2(-(targetX - p.x), -(targetZ - p.z));
+      const relativeBearing = wrapAngle(bearing - p.yaw);
+      const rightError = wrapAngle(relativeBearing + Math.PI / 2);
+      const leftError = wrapAngle(relativeBearing - Math.PI / 2);
+      const station =
+        Math.abs(rightError) < Math.abs(leftError) ? "right" : "left";
+      const yawOffset = station === "right" ? rightError : leftError;
+      if (
+        targetRange <= ENEMY_SHIP.attackRange &&
+        Math.abs(yawOffset) <= ENEMY_SHIP.attackAimTolerance
+      ) {
+        gunPlatform.current.position.set(p.x, p.y, p.z);
+        gunPlatform.current.quaternion.setFromEuler(
+          euler.current.set(0, p.yaw, 0),
+        );
+        const elevation = getAimElevation(targetRange);
+        const salvo = getSalvoShots(
+          gunPlatform.current,
+          station,
+          elevation,
+          THREE.MathUtils.clamp(
+            station === "right" ? yawOffset : -yawOffset,
+            -BULLET.aimYawLimit,
+            BULLET.aimYawLimit,
+          ),
+        );
+        const now = performance.now() / 1000;
+        useBulletStore.getState().scheduleSalvo(
+          salvo.map((shot, index) => ({
+            ...shot,
+            source: "enemy",
+            fireAt: now + index * BULLET.salvoInterval,
+            launchTime: elapsedTime + index * BULLET.salvoInterval,
+          })),
+        );
+        r.attackCooldown = ENEMY_SHIP.attackCooldown;
+      }
+    }
 
     body.setNextKinematicTranslation({ x: p.x, y: 0, z: p.z });
     quaternion.current.setFromEuler(euler.current.set(0, p.yaw, 0));
     body.setNextKinematicRotation(quaternion.current);
 
     enemyPose.x = p.x;
+    enemyPose.y = p.y;
     enemyPose.z = p.z;
     enemyPose.yaw = p.yaw;
+    enemyPose.speed = ENEMY_SHIP.speed;
+    enemyPose.teleportPhase = "idle";
     contact.current.position.x = p.x;
     contact.current.position.z = p.z;
     contact.current.heading = p.yaw;
@@ -120,12 +426,17 @@ function EnemyShipBody() {
     // Vaivén con el oleaje, igual que el barco del jugador (HU08).
     const sway = swayRef.current;
     if (sway) {
-      const w = sampleWave(p.x, p.z, state.clock.elapsedTime, wave.current);
+      const w = sampleWave(p.x, p.z, elapsedTime, wave.current);
       const forwardX = -Math.sin(p.yaw);
       const forwardZ = -Math.cos(p.yaw);
       const starboardX = Math.cos(p.yaw);
       const starboardZ = -Math.sin(p.yaw);
-      sway.position.y = THREE.MathUtils.damp(sway.position.y, w.height * SHIP.swayHeave, 7, dt);
+      sway.position.y = THREE.MathUtils.damp(
+        sway.position.y,
+        w.height * SHIP.swayHeave,
+        7,
+        dt,
+      );
       sway.rotation.x = THREE.MathUtils.damp(
         sway.rotation.x,
         (w.slopeX * forwardX + w.slopeZ * forwardZ) * SHIP.swayPitch,
@@ -157,31 +468,40 @@ function EnemyShipBody() {
             key={`${c.label ?? index}`}
             args={[halfHeight, radius]}
             rotation={[Math.PI / 2, 0, 0]}
-            position={[(c.left + c.right) / 2, (c.bottom + c.top) / 2, (c.back + c.front) / 2]}
+            position={[
+              (c.left + c.right) / 2,
+              (c.bottom + c.top) / 2,
+              (c.back + c.front) / 2,
+            ]}
           />
         );
       })}
       <group ref={swayRef}>
         <EnemyHull waterline={SHIP.waterline} />
       </group>
+      {debugRoute && <EnemyRouteDebug pose={pose} route={route} />}
     </RigidBody>
   );
 }
 
 // Controlador: monta el barco vivo, los restos y programa la reaparición.
-export default function EnemyShip() {
+export default function EnemyShip({ debugRoute = false }) {
   const alive = useEnemyStore((state) => state.alive);
   const enemyId = useEnemyStore((state) => state.enemyId);
   const wrecks = useEnemyStore((state) => state.wrecks);
 
   useFrame(() => {
-    const { alive: isAlive, respawnAt, respawnEnemy } = useEnemyStore.getState();
+    const {
+      alive: isAlive,
+      respawnAt,
+      respawnEnemy,
+    } = useEnemyStore.getState();
     if (!isAlive && performance.now() / 1000 >= respawnAt) respawnEnemy();
   });
 
   return (
     <>
-      {alive && <EnemyShipBody key={enemyId} />}
+      {alive && <EnemyShipBody key={enemyId} debugRoute={debugRoute} />}
       {wrecks.map((wreck) => (
         <EnemyWreck key={wreck.id} wreck={wreck} />
       ))}

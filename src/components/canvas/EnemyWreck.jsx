@@ -1,4 +1,5 @@
 import { EnemyHull } from "@/components/canvas/models/BarcoEnemigo";
+import ShipFireEffect from "@/components/canvas/ShipFireEffect";
 import { ENEMY_SHIP } from "@/config/enemyShip";
 import { SHIP } from "@/config/ship";
 import { useEnemyStore } from "@/store/useEnemyStore";
@@ -21,7 +22,11 @@ export default function EnemyWreck({ wreck }) {
     if (!group || !tilt) return;
     age.current += Math.min(delta, 0.1);
 
-    const sinkProgress = THREE.MathUtils.clamp(age.current / ENEMY_SHIP.sinkDuration, 0, 1);
+    const sinkProgress = THREE.MathUtils.clamp(
+      age.current / ENEMY_SHIP.sinkDuration,
+      0,
+      1,
+    );
     const ease = 1 - (1 - sinkProgress) ** 3;
     const finalStart = ENEMY_SHIP.sinkDuration + ENEMY_SHIP.wreckDuration;
     const finalProgress = THREE.MathUtils.clamp(
@@ -34,8 +39,16 @@ export default function EnemyWreck({ wreck }) {
       return;
     }
 
-    const w = sampleWave(wreck.x, wreck.z, state.clock.elapsedTime, wave.current);
-    group.position.y = w.height - ENEMY_SHIP.wreckDepth * ease - ENEMY_SHIP.finalSinkDepth * finalProgress;
+    const w = sampleWave(
+      wreck.x,
+      wreck.z,
+      state.clock.elapsedTime,
+      wave.current,
+    );
+    group.position.y =
+      w.height -
+      ENEMY_SHIP.wreckDepth * ease -
+      ENEMY_SHIP.finalSinkDepth * finalProgress;
     tilt.rotation.x = ENEMY_SHIP.wreckPitch * ease;
     tilt.rotation.z = ENEMY_SHIP.wreckRoll * ease;
   });
@@ -45,6 +58,10 @@ export default function EnemyWreck({ wreck }) {
       <group ref={groupRef}>
         <group ref={tiltRef}>
           <EnemyHull damaged waterline={SHIP.waterline} />
+          <ShipFireEffect
+            duration={ENEMY_SHIP.wreckFireDuration}
+            intensity={ENEMY_SHIP.wreckFireIntensity}
+          />
         </group>
       </group>
     </group>

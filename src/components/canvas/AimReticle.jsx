@@ -318,7 +318,11 @@ export default function AimReticle() {
       mode === MODES.COMBAT && combatSide
         ? scene.getObjectByName("ship")
         : null;
-    const activeSalvos = useBulletStore.getState().activeSalvos;
+    const activeSalvos = useBulletStore
+      .getState()
+      .activeSalvos.filter((salvo) =>
+        salvo.shots.some((shot) => shot.source !== "enemy"),
+      );
     const inFlight = activeSalvos.length > 0;
     const shots = inFlight
       ? activeSalvos.flatMap((salvo) => salvo.shots)

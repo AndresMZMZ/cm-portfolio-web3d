@@ -169,6 +169,8 @@ function App() {
         <WorldBarrier />
         <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
         <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
+        <BowWave source="enemy" />
+        <SternTrail source="enemy" />
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
@@ -210,7 +212,7 @@ function App() {
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship />{" "}
-            <EnemyShip />{" "}
+            <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[

@@ -1,5 +1,7 @@
 import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
+import ShipFireEffect from "@/components/canvas/ShipFireEffect";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
+import { useShipDamageStore } from "@/store/useShipDamageStore";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { WORLD, WORLD_BARRIER } from "@/config/world";
 import { MODES, useGameStore } from "@/store/useGameStore";
@@ -109,6 +111,8 @@ function getVortexWallFrame(depth) {
 
 // Se mantiene separado del archivo generado del modelo para que regenerarlo no borre esta lógica.
 export default function Ship() {
+  const health = useShipDamageStore((state) => state.health);
+  const maxHealth = useShipDamageStore((state) => state.maxHealth);
   // Referencia que, permite modificar su posición y rotación barco.
   const shipRef = useRef();
   const [, get] = useKeyboardControls(); // Hook de Drei para escuchar las teclas del teclado en tiempo real.
@@ -463,46 +467,57 @@ export default function Ship() {
     body.setLinvel(velocity, true);
   });
 
-  const handleCollisionEnter = ({ manifold, other }) => {
+  const processCollisionEnter = ({ name, colliderHandle, otherCollider }) => {
     if (teleport.current.phase !== "idle") return;
-    // HT06: las balas no frenan ni bloquean al barco; solo cuentan las colisiones con islas y muros.
-    if (other.rigidBodyObject?.name === "bullet") return;
-    const normal = manifold.normal();
-    const outward = new THREE.Vector3(normal.x, 0, normal.z);
+    const body = shipRef.current;
+    if (
+      !body ||
+      !body.isValid() ||
+      !otherCollider ||
+      !otherCollider.isValid()
+    ) {
+      return;
+    }
+    const position = body.translation();
+    const otherPosition = otherCollider.translation();
+    const outward = new THREE.Vector3(
+      position.x - otherPosition.x,
+      0,
+      position.z - otherPosition.z,
+    );
     if (!Number.isFinite(outward.x) || !Number.isFinite(outward.z)) return;
     if (outward.lengthSq() === 0) return;
 
-    const body = shipRef.current;
-    const position = body?.translation();
-    const point =
-      manifold.numSolverContacts() > 0
-        ? manifold.solverContactPoint(0)
-        : position;
-    if (!position || !point) return;
-
-    if (other.rigidBodyObject?.name === "world-walls") {
+    if (name === "world-walls") {
       const impactTime = performance.now() / 1000;
       if (
         impactTime - lastBarrierImpact.current >=
         WORLD_BARRIER.impactCooldown
       ) {
         lastBarrierImpact.current = impactTime;
-        recordWorldBarrierImpact(position, point);
+        recordWorldBarrierImpact(position, null);
       }
     }
 
-    if (
-      outward.x * (position.x - point.x) + outward.z * (position.z - point.z) <
-      0
-    ) {
-      outward.negate();
-    }
     outward.normalize();
-    contactNormals.current.set(other.collider.handle, outward);
+    contactNormals.current.set(colliderHandle, outward);
+  };
+
+  const handleCollisionEnter = ({ other }) => {
+    const name = other.rigidBodyObject?.name ?? "";
+    // HT06: las balas no frenan ni bloquean al barco.
+    if (name === "bullet") return;
+    const collision = {
+      name,
+      colliderHandle: other.collider.handle,
+      otherCollider: other.collider,
+    };
+    queueMicrotask(() => processCollisionEnter(collision));
   };
 
   const handleCollisionExit = ({ other }) => {
-    contactNormals.current.delete(other.collider.handle);
+    const colliderHandle = other.collider.handle;
+    queueMicrotask(() => contactNormals.current.delete(colliderHandle));
   };
   // Solo activar esta linea de código si queremos hacer el tes de falla de renderizado en la escena 3D
   // throw new Error("prueba HU31");
@@ -559,6 +574,9 @@ export default function Ship() {
               {/* El archivo 3D de la malla/geometría del barco */}
               <BarcoPrueba />
             </Center>
+            {health < maxHealth && (
+              <ShipFireEffect intensity={1 + (maxHealth - health) / 50} />
+            )}
           </group>
         </group>
       </group>

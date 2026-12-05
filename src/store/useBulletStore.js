@@ -30,23 +30,22 @@ export const useBulletStore = create((set) => ({
   aim: { elevation: BULLET.elevation, yaw: 0 }, // Mira del modo cañones (HU13): elevación y giro lateral de la mira, en radianes. Se ajusta con W/S y A/D.
   setAim: (aim) => set({ aim }), // ACCIÓN: Ajusta la mira del modo cañones con W/S y A/D. 'aim' es un objeto { elevation, yaw } en radianes.
 
-  // ACCIÓN: Disparar una bala desde 'position' hacia 'direction' (ambos arreglos [x, y, z]; la dirección debe ir normalizada).
+  // ACCIÓN: Crear una bala desde 'position' con velocidad 'velocity' (arreglos [x, y, z]).
   // Si ya hay maxActive balas, se retira la más antigua.
   fireBullet: (
     position,
-    direction,
-    speed = BULLET.speed,
+    velocity,
     salvoId = null,
     shotId = null,
     launchTime = 0,
+    source = "player",
   ) =>
     set((s) => {
-      const velocity = direction.map((component) => component * speed)
       const flightTime = getImpactTime(position, velocity, launchTime)
       const bullet = {
         id: nextId++,
-        position,
-        velocity,
+        position: [...position],
+        velocity: [...velocity],
         ttl: Number.isFinite(flightTime)
           ? Math.max(
               BULLET.minimumLifetime,
@@ -56,6 +55,7 @@ export const useBulletStore = create((set) => ({
         salvoId,
         shotId,
         launchTime,
+        source,
       }
       const oldest = s.bullets.length >= BULLET.maxActive ? s.bullets[0] : null
       const activeSalvos = s.activeSalvos.map((salvo) =>

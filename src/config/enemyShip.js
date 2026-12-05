@@ -34,6 +34,11 @@ export const ENEMY_SHIP = {
   approachMaxDistance: 3500, // Solo intenta acercarse si el jugador está más cerca que esto
   approachRetarget: 6, // Cada cuántos segundos corrige el rumbo hacia el jugador
   approachCloseRadius: 450, // Al llegar a esta distancia termina la pasada y sigue su ruta
+  attackRange: 720,
+  attackCooldown: 7,
+  attackAimTolerance: 0.48,
+  vortexVisitLegs: [2, 4], // Tramos de patrulla antes de navegar al vórtice
+  portalExitBoostDuration: 2.2,
 
   // Aparición
   firstSpawnDistance: [1200, 2200], // Primera aparición cerca del jugador, para que lo encuentre
@@ -49,6 +54,8 @@ export const ENEMY_SHIP = {
   finalSinkDuration: 6, // Segundos del hundimiento final
   finalSinkDepth: 90,
   wreckHiddenMaterials: ["mat_25"], // Las velas desaparecen en los restos
+  wreckFireDuration: 35,
+  wreckFireIntensity: 1.4,
 };
 
 // Zonas circulares por donde la ruta no debe pasar: islas, vórtice y portal.

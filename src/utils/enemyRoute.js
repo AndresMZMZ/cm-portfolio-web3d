@@ -1,5 +1,6 @@
 import { ENEMY_AVOID_ZONES, ENEMY_SHIP } from "@/config/enemyShip";
 import { WORLD } from "@/config/world";
+import { VORTEX_CONFIG } from "@/config/vortex";
 
 // Elige puntos de ruta para el barco enemigo sin entrar en islas, vórtice, portal ni fuera del límite.
 // Nombres en inglés: pointIsFree (punto libre), segmentIsFree (tramo libre), pickWaypoint (elegir punto de ruta).
@@ -14,11 +15,18 @@ function pointIsFree(x, z) {
 }
 
 // El tramo recto entre dos puntos no debe rozar ninguna zona prohibida (distancia de un punto a un segmento).
-function segmentIsFree(ax, az, bx, bz) {
+function segmentIsFree(ax, az, bx, bz, ignoreVortex = false) {
   const dx = bx - ax;
   const dz = bz - az;
   const lengthSq = dx * dx + dz * dz;
   return ENEMY_AVOID_ZONES.every((zone) => {
+    if (
+      ignoreVortex &&
+      zone.x === VORTEX_CONFIG.entryXZ[0] &&
+      zone.z === VORTEX_CONFIG.entryXZ[1]
+    ) {
+      return true;
+    }
     const t =
       lengthSq === 0
         ? 0
@@ -73,4 +81,32 @@ export function pickWaypoint(fromX, fromZ, approach, playerX, playerZ) {
     if (pointIsFree(x, z) && segmentIsFree(fromX, fromZ, x, z)) return { x, z };
   }
   return pickRandomPoint(fromX, fromZ, ENEMY_SHIP.minLeg);
+}
+
+export function pickWaypointToVortex(fromX, fromZ) {
+  const [targetX, targetZ] = VORTEX_CONFIG.entryXZ;
+  if (segmentIsFree(fromX, fromZ, targetX, targetZ, true)) {
+    return { x: targetX, z: targetZ, vortex: true };
+  }
+
+  const distanceToTarget = Math.hypot(targetX - fromX, targetZ - fromZ);
+  let best = null;
+  let bestDistance = distanceToTarget;
+  for (let attempt = 0; attempt < ENEMY_SHIP.candidates * 2; attempt++) {
+    const angle = Math.random() * Math.PI * 2;
+    const length =
+      ENEMY_SHIP.minLeg + Math.random() * (ENEMY_SHIP.maxLeg - ENEMY_SHIP.minLeg);
+    const x = fromX + Math.cos(angle) * length;
+    const z = fromZ + Math.sin(angle) * length;
+    const targetDistance = Math.hypot(targetX - x, targetZ - z);
+    if (
+      targetDistance < bestDistance &&
+      pointIsFree(x, z) &&
+      segmentIsFree(fromX, fromZ, x, z, true)
+    ) {
+      best = { x, z, vortex: false };
+      bestDistance = targetDistance;
+    }
+  }
+  return best ?? { ...pickWaypoint(fromX, fromZ, false), vortex: false };
 }

@@ -7,7 +7,14 @@ import { create } from "zustand";
 // wrecks (restos), alive (vivo), health (vida).
 let nextWreckId = 1;
 
-export const enemyPose = { x: 0, z: 0, yaw: 0 };
+export const enemyPose = {
+  x: 0,
+  y: 0,
+  z: 0,
+  yaw: 0,
+  speed: ENEMY_SHIP.speed,
+  teleportPhase: "idle",
+};
 
 export const useEnemyStore = create((set) => ({
   alive: true,
