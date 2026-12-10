@@ -14,6 +14,23 @@
   - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
   - **Modificaciones:** Geometría y texturas optimizadas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integrado con `gltfjsx`.
 
+- **Portal Vortex (`portal-salida.glb.glb`):** 
+  - **Autor:** <a href="https://sketchfab.com/ayan13158" target="_blank">ayan13158</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/portal-vortex-d35db0fd78ef46caafc0e000e3b413ad" target="_blank">Sketchfab - Portal Vortex</a>
+  - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+  - **Modificaciones:**- Modelado de base escalonada circular en Blender, ajuste de materiales/tonalidad del arco exterior para integrar con la paleta del entorno, optimización de geometría y texturas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integración en React Three Fiber con `gltfjsx`.
+
+- **Vórtice (`vortice.glb`):** 
+  - **Autor:** <a href="" target="_blank">Camilo Andrés Muñoz Muñoz</a>
+  - **Fuente:** <a href="" target="_blank">Creación propia (modelado y texturizado en Blender)</a>
+  - **Licencia:**<a href="" target="_blank"> Todos los derechos reservados</a>
+  - **Modificaciones:**-  Modelado 3D, mapeo UV, texturizado procedural/PBR y animación desarrollados desde cero en Blender, optimizado para web mediante `@gltf-transform/cli` e integrado con `gltfjsx`.
+
+- **Fluffy Cloud (`nubes-vortice.glb`):** 
+  - **Autor:** <a href="https://sketchfab.com/norgeotloic" target="_blank">Loïc Norgeot</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/fluffy-cloud-2c887a28840f47cfae6b5dee0d11b842" target="_blank">Fluffy Cloud</a>
+  - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+  - **Modificaciones:**- Reestructuración y dispersión de la malla en Blender para formar un anillo circular alrededor del vórtice (reduciendo planos superpuestos para mejorar el rendimiento), optimización de geometría y texturas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integración en React Three Fiber con `gltfjsx`.
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
