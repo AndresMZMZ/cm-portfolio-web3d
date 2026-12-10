@@ -163,6 +163,12 @@
   transition: background 0.2s ease;
 }
 
+.pp-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 /* Efecto visual al pasar el cursor o navegar con tabulador sobre el botón de cierre */
 .pp-close:hover, .pp-close:focus-visible { 
   background: rgba(255, 255, 255, 0.15);

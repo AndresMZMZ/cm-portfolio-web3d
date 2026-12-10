@@ -1,8 +1,9 @@
-import { SOCIALS } from "@/data/portfolio";
+import { CONTACT, SOCIALS } from "@/data/portfolio";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { copyToClipboard } from "@/utils/contact";
 import { resolveSignAction } from "@/utils/signActions";
 import { Html, Text } from "@react-three/drei";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Signs (señales); Carteles clicables de la isla de redes (HU28): una tabla de madera sobre un poste con el texto encima.
 // Sus posiciones se definen en config/islands.js (signs), relativas al centro de la isla
@@ -14,30 +15,43 @@ const BOARD = [30, 16];
 //esta función Sign() dibuja un cartel individual, y IslandSigns() dibuja todos los carteles de la isla.
 function Sign({ island, sign }) {
   const [hovered, setHovered] = useState(false);
-  const action = resolveSignAction(sign, SOCIALS);
+  const [feedback, setFeedback] = useState(null); // 'ok' o 'error' durante 2 s tras copiar
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 2000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+  const action = resolveSignAction(sign, SOCIALS, CONTACT);
   // Solo se puede pulsar navegando y estando cerca de esta isla (criterio de la HU: "llego a la isla de redes").
   const active = useGameStore(
     (s) => s.mode === MODES.NAVIGATION && s.nearIsland === island.id,
   );
   const clickable = active && action.type !== "soon";
   const hoverLabel =
-    action.type === "link"
-      ? `${sign.label} ↗`
-      : action.type === "panel"
-        ? `Ver ${sign.label}`
-        : `${sign.label} · Próximamente`;
-// Al hacer clic en un cartel, se abre un panel o una pestaña nueva según el tipo de acción.
-  const handleClick = (event) => {
+    feedback === "ok"
+      ? "✓ Correo copiado"
+      : feedback === "error"
+        ? "No se pudo copiar"
+        : action.type === "link"
+          ? `${sign.label} ↗`
+          : action.type === "copy"
+            ? "Copiar correo"
+            : action.type === "panel"
+              ? `Ver ${sign.label}`
+              : `${sign.label} · Próximamente`;
+  const handleClick = async (event) => {
     event.stopPropagation(); // El clic no sigue hacia los objetos que haya detrás
     if (!clickable) return;
     if (action.type === "panel") {
       useGameStore.getState().openPanel(action.panel);
+    } else if (action.type === "copy") {
+      setFeedback((await copyToClipboard(action.text)) ? "ok" : "error");
     } else {
       // noopener y noreferrer: la pestaña nueva no puede abrirse a la ventana del portafolio.
       window.open(action.url, "_blank", "noopener,noreferrer");
     }
   };
-// La altura del cartel se calcula para que la tabla quede justo encima del poste, con un pequeño margen de 2 unidades.
+  // La altura del cartel se calcula para que la tabla quede justo encima del poste, con un pequeño margen de 2 unidades.
   const boardY = POST_HEIGHT + BOARD[1] / 2 - 2;
 
   return (
@@ -90,7 +104,7 @@ function Sign({ island, sign }) {
           Próximamente
         </Text>
       )}
-      {hovered && (
+      {(hovered || feedback) && (
         <Html center distanceFactor={220} position={[0, 26, 0]}>
           <div
             style={{

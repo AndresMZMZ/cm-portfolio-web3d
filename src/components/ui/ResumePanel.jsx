@@ -1,8 +1,9 @@
 import ExternalLink from "@/components/ui/ExternalLink";
 import { ISLANDS } from "@/config/islands";
-import { PROFILE, RESUME, SOCIALS } from "@/data/portfolio";
+import { CONTACT, PROFILE, RESUME, SOCIALS } from "@/data/portfolio";
 import { MODES, useGameStore } from "@/store/useGameStore";
-import { useEffect, useRef } from "react";
+import { buildEmail, copyToClipboard } from "@/utils/contact";
+import { useEffect, useRef, useState } from "react";
 import "./ProjectPanel.css";
 
 // Panel de la isla de redes (HU28):
@@ -15,7 +16,32 @@ export default function ResumePanel() {
   const backToNavigation = useGameStore((s) => s.backToNavigation);
 
   const ref = useRef(null);
+  const [copyFeedback, setCopyFeedback] = useState(null);
   const open = mode === MODES.PANEL && activePanel === "redes";
+
+  const emails = [
+    {
+      id: "institutional",
+      label: "institucional",
+      email: buildEmail(CONTACT.institutional),
+    },
+    {
+      id: "personal",
+      label: "personal",
+      email: buildEmail(CONTACT.personal),
+    },
+  ].filter((contact) => contact.email);
+
+  const handleCopyEmail = async (email) => {
+    const ok = await copyToClipboard(email);
+    setCopyFeedback({ email, status: ok ? "ok" : "error" });
+  };
+
+  useEffect(() => {
+    if (!copyFeedback) return;
+    const timer = setTimeout(() => setCopyFeedback(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copyFeedback]);
 
   // Al abrirse, el foco pasa al contenedor para que las flechas desplacen el texto y los lectores de pantalla lo anuncien.
   useEffect(() => {
@@ -70,6 +96,28 @@ export default function ResumePanel() {
             </li>
           ))}
         </ul>
+
+        {emails.length > 0 && (
+          <>
+            <h3>Correo</h3>
+            <div className="pp-email-actions">
+              {emails.map(({ id, label, email }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="pp-close"
+                  onClick={() => handleCopyEmail(email)}
+                >
+                  {copyFeedback?.email === email
+                    ? copyFeedback.status === "ok"
+                      ? "✓ Correo copiado"
+                      : "No se pudo copiar"
+                    : `Copiar correo ${label}`}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
         <h3>Hoja de vida</h3>
         <ExternalLink href={RESUME.cvUrl} label="Ver hoja de vida" />
