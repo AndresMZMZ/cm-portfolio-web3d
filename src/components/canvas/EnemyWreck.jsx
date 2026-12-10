@@ -58,10 +58,16 @@ export default function EnemyWreck({ wreck }) {
       <group ref={groupRef}>
         <group ref={tiltRef}>
           <EnemyHull damaged waterline={SHIP.waterline} />
-          <ShipFireEffect
-            duration={ENEMY_SHIP.wreckFireDuration}
-            intensity={ENEMY_SHIP.wreckFireIntensity}
-          />
+          <group
+            rotation-y={ENEMY_SHIP.modelYawOffset}
+            position-y={-SHIP.waterline}
+          >
+            <ShipFireEffect
+              positions={wreck.fireHits}
+              duration={ENEMY_SHIP.wreckFireDuration}
+              intensity={ENEMY_SHIP.wreckFireIntensity}
+            />
+          </group>
         </group>
       </group>
     </group>

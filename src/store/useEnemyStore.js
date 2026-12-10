@@ -20,6 +20,7 @@ export const enemyPose = {
 export const useEnemyStore = create((set, get) => ({
   alive: true,
   health: ENEMY_SHIP.maxHealth,
+  fireHits: [],
   enemyId: 1, // Cambia en cada reaparición para reiniciar el componente del barco
   spawnCount: 0, // 0 = primera aparición, cerca del jugador
   respawnAt: 0, // Instante (segundos) en que debe aparecer el siguiente
@@ -51,19 +52,29 @@ export const useEnemyStore = create((set, get) => ({
     })),
 
   // ACCIÓN: Resta vida; si llega a 0, crea los restos en la última posición y programa la reaparición.
-  damageEnemy: (amount = ENEMY_SHIP.damagePerHit) =>
+  damageEnemy: (amount = ENEMY_SHIP.damagePerHit, firePosition = null) =>
     set((state) => {
       if (!state.alive) return state;
       const health = Math.max(0, state.health - amount);
-      if (health > 0) return { health };
+      const fireHits = firePosition
+        ? [...state.fireHits, firePosition]
+        : state.fireHits;
+      if (health > 0) return { health, fireHits };
       return {
         alive: false,
         health: 0,
         respawnAt: performance.now() / 1000 + ENEMY_SHIP.respawnDelay,
         wrecks: [
           ...state.wrecks,
-          { id: nextWreckId++, x: enemyPose.x, z: enemyPose.z, yaw: enemyPose.yaw },
+          {
+            id: nextWreckId++,
+            x: enemyPose.x,
+            z: enemyPose.z,
+            yaw: enemyPose.yaw,
+            fireHits,
+          },
         ],
+        fireHits,
       };
     }),
 
@@ -72,6 +83,7 @@ export const useEnemyStore = create((set, get) => ({
     set((state) => ({
       alive: true,
       health: ENEMY_SHIP.maxHealth,
+      fireHits: [],
       enemyId: state.enemyId + 1,
       spawnCount: state.spawnCount + 1,
     })),

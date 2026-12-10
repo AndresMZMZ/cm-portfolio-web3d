@@ -10,6 +10,8 @@ import FollowCamera from "@/components/canvas/FollowCamera";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
 import IslandImpactEffects from "@/components/canvas/IslandImpactEffects";
+import ExplosionEffects from "@/components/canvas/ExplosionEffects";
+import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
@@ -243,6 +245,8 @@ function App() {
           ))}
         </Suspense>
         <IslandImpactEffects />
+        <ExplosionEffects /> {/* Dibuja las explosiones de un solo evento (HU16) */}
+        <WaterSplashEffects/>
         <CannonSmoke />
         <CombatControls />
         {/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
