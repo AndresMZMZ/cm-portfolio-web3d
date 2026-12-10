@@ -376,7 +376,7 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Nubes volumétricas y barrera perimetral (HU51) |   ✅   |
 |   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49) |   ✅   |
 |   4    | Explosión, fuego y humo al destruir un objeto (HU16) |   🔄   |
-|   4    | Documentación del proyecto (HU33) |   🔄   |
+|   4    | Documentación del proyecto (HU33) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
