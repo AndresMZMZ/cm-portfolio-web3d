@@ -5,11 +5,12 @@
 // Los tamaños se calculan como baseRadius * scale: scale 1 sirve para objetos pequeños y ~4 para un barco.
 export const EXPLOSIONS = {
   maxActive: 4, // Explosiones simultáneas; si se supera, se retira la más antigua
-  duration: 3.4, // Segundos totales hasta que desaparece el humo
+  duration: 5.5, // Segundos totales hasta que desaparece el humo
   baseRadius: 6, // Radio de referencia en unidades 3D (se multiplica por scale)
   sound: "cannon", // Clave de AUDIO_TRACKS en utils/audio.js
 
-  fireballDuration: 0.7,
+  fireballDuration: 1.4,
+  fireballRadiusScale: 1.25, // Aumenta solo el radio de la bola de fuego
   fireballColor: "#ff7a1a",
   fireballEndColor: "#5a1a05",
   flashDuration: 0.25,
@@ -22,12 +23,12 @@ export const EXPLOSIONS = {
   debrisCount: 10,
   debrisSpeed: 3, // Velocidad horizontal máxima, en múltiplos del radio por segundo
   debrisGravity: 7, // Gravedad de los escombros, en múltiplos del radio por segundo al cuadrado
-  debrisLife: 1.6,
+  debrisLife: 2.4,
   debrisColor: "#2b1a0f",
 
   smokePuffs: 10, // Esferas apiladas que forman la columna (como el humo del cañón)
   smokeStagger: 0.12, // Segundos entre una esfera y la siguiente
-  smokePuffLife: 2.2, // Vida de cada esfera
+  smokePuffLife: 4, // Vida de cada esfera
   smokeRiseSpeed: 1.4, // Subida, en múltiplos del radio por segundo
   smokeDrift: 0.35, // Desvío por el viento, en múltiplos del radio
   smokeColor: "#4a4a4a",

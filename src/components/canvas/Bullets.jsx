@@ -48,20 +48,6 @@ function Bullet({ bullet }) {
         playAudioEffect("splash");
         useBulletStore.getState().addSplash(position);
       }
-      if (
-        kind === "object" &&
-        (target === "ship" || target === "enemy-ship") &&
-        position[1] >
-          BULLET.seaLevel +
-            sampleWave(
-              position[0],
-              position[2],
-              clock.elapsedTime,
-              wave.current,
-            ).height
-      ) {
-        useBulletStore.getState().addExplosion(position, 2);
-      }
       useBulletStore.getState().addImpact({
         position,
         kind,

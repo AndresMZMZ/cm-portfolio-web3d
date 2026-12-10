@@ -116,7 +116,9 @@ function Explosion({ explosion }) {
         1,
       );
       const grow = 1 - (1 - progress) ** 3;
-      fireball.current.scale.setScalar(radius * (0.3 + 1.1 * grow));
+      fireball.current.scale.setScalar(
+        radius * EXPLOSIONS.fireballRadiusScale * (0.3 + 1.1 * grow),
+      );
       fireball.current.visible =
         progress < 1 && y - fireball.current.scale.y > surface;
       fireball.current.material.opacity = 0.95 * (1 - progress) ** 1.5;

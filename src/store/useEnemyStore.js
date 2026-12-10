@@ -1,4 +1,6 @@
 import { ENEMY_SHIP } from "@/config/enemyShip";
+import { BULLET } from "@/config/bullets";
+import { useBulletStore } from "@/store/useBulletStore";
 import { create } from "zustand";
 
 // Estado del barco enemigo (HU49). Solo guarda lo que cambia pocas veces (vivo, vida, restos).
@@ -51,32 +53,46 @@ export const useEnemyStore = create((set, get) => ({
       vortexQueue: state.vortexQueue.filter((ticket) => ticket.id !== ticketId),
     })),
 
-  // ACCIÓN: Resta vida; si llega a 0, crea los restos en la última posición y programa la reaparición.
-  damageEnemy: (amount = ENEMY_SHIP.damagePerHit, firePosition = null) =>
-    set((state) => {
-      if (!state.alive) return state;
-      const health = Math.max(0, state.health - amount);
-      const fireHits = firePosition
-        ? [...state.fireHits, firePosition]
-        : state.fireHits;
-      if (health > 0) return { health, fireHits };
-      return {
-        alive: false,
-        health: 0,
-        respawnAt: performance.now() / 1000 + ENEMY_SHIP.respawnDelay,
-        wrecks: [
-          ...state.wrecks,
-          {
-            id: nextWreckId++,
-            x: enemyPose.x,
-            z: enemyPose.z,
-            yaw: enemyPose.yaw,
-            fireHits,
-          },
+  // ACCIÓN: Resta vida; si llega a 0, crea restos, explosión y programa la reaparición.
+  damageEnemy: (amount = ENEMY_SHIP.damagePerHit, firePosition = null) => {
+    const state = get();
+    if (!state.alive) return;
+    const health = Math.max(0, state.health - amount);
+    const fireHits = firePosition
+      ? [...state.fireHits, firePosition]
+      : state.fireHits;
+    if (health > 0) {
+      set({ health, fireHits });
+      return;
+    }
+
+    useBulletStore
+      .getState()
+      .addExplosion(
+        [
+          enemyPose.x,
+          BULLET.seaLevel + ENEMY_SHIP.explosionHeight,
+          enemyPose.z,
         ],
-        fireHits,
-      };
-    }),
+        ENEMY_SHIP.explosionScale,
+      );
+    set({
+      alive: false,
+      health: 0,
+      respawnAt: performance.now() / 1000 + ENEMY_SHIP.respawnDelay,
+      wrecks: [
+        ...state.wrecks,
+        {
+          id: nextWreckId++,
+          x: enemyPose.x,
+          z: enemyPose.z,
+          yaw: enemyPose.yaw,
+          fireHits,
+        },
+      ],
+      fireHits,
+    });
+  },
 
   // ACCIÓN: Aparece un barco nuevo con la vida completa.
   respawnEnemy: () =>
