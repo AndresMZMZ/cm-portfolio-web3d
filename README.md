@@ -3,9 +3,11 @@
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-Fast-purple?logo=vite)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-3D-black?logo=three.js)](https://threejs.org/)
-[![Status](https://img.shields.io/badge/Status-Sprint%203-brightgreen)]()
+[![Status](https://img.shields.io/badge/Status-Sprint%204-brightgreen)]()
 
 Portafolio web personal desarrollado con React y Three.js. El visitante navega por un océano en un barco y, al acercarse a islas específicas, puede abrir un panel con información que aporta al portafolio personal del autor.
+
+📋 **Backlog y gestión del proyecto:** [Tablero en Jira](https://portafoliow3d-camilo.atlassian.net/jira/software/projects/PW3D/boards/1/backlog) (Historias de Usuario, Historias técnicas y sprints).
 
 <p align="center">
   <img src="docs/preview.gif" alt="Vista previa del portafolio" width="700">
@@ -30,8 +32,9 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - [Controles](#-controles)
 - [Cámara de depuración](#-cámara-de-depuración)
 - [Pruebas de clima](#pruebas-de-clima)
+- [Mundo, vórtice y shaders](#mundo-vórtice-y-shaders)
 - [Comandos](#-comandos)
-- [Estructura del proyecto](#estructura-del-proyecto-sprint-3)
+- [Estructura del proyecto](#estructura-del-proyecto-sprint-4)
 - [Estado del Proyecto](#-estado-del-proyecto)
 - [Créditos y Licencias](#-créditos-y-licencias)
 - [Autor](#-autor)
@@ -56,6 +59,12 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Panel de créditos, abierto con el botón "Créditos" durante la navegación, con autor, fuente y licencia de cada recurso externo.
 - Minimapa circular heading-up con indicador dinámico del Norte, niebla de guerra e íconos temáticos para las islas y futuros contactos.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
+- Audio ambiental y efectos (oleaje, lluvia, viento, truenos, cañones, vórtice, portal y barrera), con interruptor, volumen maestro y barra lateral; la tecla `M` alterna el audio.
+- Vórtice oceánico con teletransporte unidireccional: succión en cámara lenta, transición a negro y salida por un portal con cámara panorámica.
+- Nubes volumétricas alrededor del vórtice con brillo interno ante los rayos y una barrera energética perimetral que reacciona a los impactos.
+- Barco enemigo con ruta que evita islas y vórtice, que se acerca y dispara; se destruye con los cañones, se hunde dejando restos con fuego, y reaparece en otro punto del océano. También puede cruzar el vórtice.
+- Vida del barco del jugador con aviso de "Barco hundido" y reaparición.
+- Ruta del enemigo y contacto en el radar del minimapa (en rojo).
 
 <a id="tecnologias"></a>
 
@@ -106,6 +115,8 @@ npm run dev
 | Rueda del mouse            | Acercar o alejar la cámara                                       |
 | Espacio                    | Disparar una salva escalonada (con tiempo de recarga)           |
 | Escape                     | Salir del modo cañones o volver a la navegación                 |
+| M                          | Silenciar o activar el audio                                    |
+| Z                          | Activar o desactivar el piloto automático                       |
 
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
 
@@ -135,6 +146,33 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 
 **Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
 
+<a id="mundo-vórtice-y-shaders"></a>
+
+## 🌀 Mundo, vórtice y shaders
+
+### Vórtice y portal
+El vórtice (`src/components/canvas/models/Vortice.jsx`) está en el límite sur del mapa. Al entrar en su radio de captura, el barco es succionado en cámara lenta pegado a la pared, la pantalla pasa a negro sin daño y reaparece en el portal de salida (`src/components/canvas/models/PortalSalida.jsx`) con una cámara panorámica y un impulso breve. El viaje es unidireccional. Todos los valores (posición, radios, tiempos) se ajustan en `src/config/vortex.js`.
+
+### Nubes y barrera perimetral
+`src/components/canvas/models/NubesVortice.jsx` forma un anillo de nubes 3D alrededor del vórtice que se ilumina ante los truenos. `src/components/canvas/WorldBarrier.jsx` dibuja una barrera energética en el borde del mundo (`src/config/world.js`, objeto `WORLD_BARRIER`), que se activa por proximidad y muestra grietas donde impacta el barco.
+
+### Shaders GLSL (clase 12)
+Los shaders de GLSL (OpenGL Shading Language) están en `src/shaders/`:
+
+- `vortexShaders.js`: cono del vórtice y movimiento de la pared.
+- `worldBarrierShaders.js`: barrera con grietas reactivas al impacto.
+- El océano (`src/components/canvas/Ocean.jsx`) inyecta su oleaje y espuma en `MeshStandardMaterial` con `onBeforeCompile`, y usa las mismas funciones de ola en JavaScript (`src/utils/waves.js`) para que el barco flote en sincronía.
+
+Cada shader recibe `uniforms` (por ejemplo, el tiempo) actualizados en `useFrame` y pasa datos del vértice al fragmento con `varying`.
+
+Documentación oficial: [ShaderMaterial](https://threejs.org/docs/#api/en/materials/ShaderMaterial) en Three.js y [shaderMaterial](https://drei.docs.pmnd.rs/shaders/shader-material) en Drei.
+
+### Combate y barco enemigo
+El barco enemigo (`src/components/canvas/EnemyShip.jsx`, `src/components/canvas/EnemyWreck.jsx`, `src/config/enemyShip.js`) es una variante del modelo del jugador con otros colores. Sigue puntos de ruta que evitan islas, vórtice y portal (`src/utils/enemyRoute.js`), se acerca y dispara al jugador, y se hunde al llegar a cero de vida. Los parámetros (vida, daño, velocidad, alcance, tiempos de reaparición) están en `src/config/enemyShip.js`.
+
+### Audio
+`src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio se activa al iniciar la experiencia y se controla desde la barra lateral o con la tecla `M`.
+
 ## 💻 Comandos
 
 | Comando              | Función                                     |
@@ -144,9 +182,9 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 | 🟢 `npm run dev`     | Inicia el servidor de desarrollo.           |
 | 🚀 `npm run preview` | Sirve localmente la versión de producción.  |
 
-<a id="estructura-del-proyecto-sprint-3"></a>
+<a id="estructura-del-proyecto-sprint-4"></a>
 
-## 📂 Estructura del proyecto — Sprint 3
+## 📂 Estructura del proyecto — Sprint 4
 
 <details>
 <summary>Ver estructura de carpetas</summary>
@@ -166,21 +204,33 @@ cm-portfolio-web3d/
 │   ├── 📁 images/                    # Recursos gráficos
 │   │   ├── 🖼 cursor-estrella.png    # Cursor de estrella náutica
 │   │   └── 🖼 rosaDeLosVientos.webp  # Imagen decorativa
+│   ├── 📁 audio/                     # Música ambiental y efectos (.mp3)
 │   └── 📁 models/                    # Archivos 3D (.glb) estáticos
 │       ├── 📦 barco-prueba.glb       # Modelo 3D del barco
 │       ├── 📦 isla-redes.glb         # Modelo 3D de la isla de redes
-│       └── 📦 lighthouse.glb         # Modelo 3D del faro
+│       ├── 📦 lighthouse.glb         # Modelo 3D del faro
+│       ├── 📦 nubes-vortice.glb      # Modelo 3D de las nubes del vórtice
+│       ├── 📦 portal-salida.glb      # Modelo 3D del portal de salida
+│       └── 📦 vortice.glb            # Modelo 3D del vórtice
 ├── 📁 src/                           # Código fuente de la app
 │   ├── 📁 components/                # Componentes de React
 │   │   ├── 📁 canvas/                # Componentes de la escena 3D
 │   │   │   ├── 📁 models/            # Componentes de modelos 3D
-│   │   │   │   └── ◈ BarcoPrueba.jsx # Mallas del modelo del barco
+│   │   │   │   ├── ◈ BarcoEnemigo.jsx # Variante del barco para el enemigo
+│   │   │   │   ├── ◈ BarcoPrueba.jsx # Mallas del modelo del barco
+│   │   │   │   ├── ◈ NubesVortice.jsx # Nubes volumétricas del vórtice
+│   │   │   │   ├── ◈ PortalSalida.jsx # Portal de salida del vórtice
+│   │   │   │   └── ◈ Vortice.jsx      # Vórtice oceánico
 │   │   │   ├── ◈ Atmosphere.jsx      # Cielo e iluminación
 │   │   │   ├── ◈ AimReticle.jsx      # Trayectoria y anillos de alcance
+│   │   │   ├── ◈ BowWave.jsx         # Ola de proa del barco
 │   │   │   ├── ◈ Bullets.jsx         # Balas y marcas X de impacto
 │   │   │   ├── ◈ CannonSmoke.jsx     # Bocanadas ligeras al disparar
 │   │   │   ├── ◈ CombatControls.jsx  # Apuntado y salvas de cañones
+│   │   │   ├── ◈ CombatHealthBar.jsx # Barras de vida del combate
 │   │   │   ├── ◈ DevRenderInfo.jsx   # Estadísticas de renderizado en depuración
+│   │   │   ├── ◈ EnemyShip.jsx       # Barco enemigo, ruta y disparos
+│   │   │   ├── ◈ EnemyWreck.jsx      # Hundimiento y restos del enemigo
 │   │   │   ├── ◈ FollowCamera.jsx    # Cámara que sigue al barco
 │   │   │   ├── ◈ Island.jsx          # Modelo de la isla del faro
 │   │   │   ├── ◈ IslandColliders.jsx # Colisionadores de las islas
@@ -197,14 +247,17 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ RainSplashes.jsx    # Salpicaduras sobre el agua
 │   │   │   ├── ◈ SalvoController.jsx # Ejecución escalonada de las salvas
 │   │   │   ├── ◈ Ship.jsx            # Movimiento y colisiones del barco
+│   │   │   ├── ◈ ShipFireEffect.jsx  # Fuego del barco dañado
+│   │   │   ├── ◈ SternTrail.jsx      # Estela de popa
 │   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
 │   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
+│   │   │   ├── ◈ WorldBarrier.jsx    # Barrera energética perimetral
 │   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
 │   │   │   └── ◈ WorldBounds.jsx     # Muros y sensores del límite del mundo
 │   │   └── 📁 ui/                    # Interfaz HTML y estilos
+│   │       ├── ◈ AudioManager.jsx    # Gestión del audio ambiental
 │   │       ├── ◈ BoundaryWarning.jsx # Aviso al acercarse al borde del mundo
 │   │       ├── ◈ CombatHud.jsx        # Estado, alcance y controles de combate
-│   │       ├── ◈ CreditsButton.jsx   # Botón que abre los créditos durante la navegación
 │   │       ├── ▤ CreditsPanel.css    # Estilos de las filas de créditos
 │   │       ├── ◈ CreditsPanel.jsx    # Créditos: autor, fuente y licencia
 │   │       ├── ◈ ExternalLink.jsx    # Enlace externo o "Próximamente"
@@ -218,6 +271,10 @@ cm-portfolio-web3d/
 │   │       ├── ▤ SettingsPanel.css   # Estilos del panel de configuración
 │   │       ├── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
 │   │       ├── ◈ SceneErrorBoundary.jsx # Límite de errores de la escena 3D
+│   │       ├── ◈ ShipSunkNotice.jsx  # Aviso de barco hundido
+│   │       ├── ▤ SidebarMenu.css     # Estilos de la barra lateral
+│   │       ├── ◈ SidebarMenu.jsx     # Audio, volumen y créditos
+│   │       ├── ◈ TeleportFade.jsx    # Transición a negro del teletransporte
 │   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
 │   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
 │   ├── 📁 config/                    # Parámetros ajustables de la escena
@@ -226,6 +283,7 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ cannons.js              # Distribución de las baterías del barco
 │   │   ├── ⌨ controls.js             # Controles mostrados en el panel de configuración
 │   │   ├── ⌨ dayCycle.js             # Horas y paletas del ciclo de día y noche
+│   │   ├── ⌨ enemyShip.js            # Configuración del barco enemigo
 │   │   ├── ⌨ environment.js          # Luz y posición del sol
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
 │   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
@@ -233,7 +291,9 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
 │   │   ├── ⌨ minimap.js              # Configuración del minimapa
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco
+│   │   ├── ⌨ vortex.js               # Configuración del vórtice
 │   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
+│   │   ├── ⌨ wake.js                 # Configuración de la estela del barco
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
 │   │   └── ⌨ world.js                # Límites del mundo
 │   ├── 📁 data/                      # Datos y contenido
@@ -242,12 +302,19 @@ cm-portfolio-web3d/
 │   │   └── ⟲ useModeKeys.js          # Acciones de teclado y cambios de modo
 │   ├── 📁 store/                     # Estado global (Zustand)
 │   │   ├── ⊞ useBulletStore.js       # Balas, impactos, mira y salvas pendientes
+│   │   ├── ⊞ useEnemyStore.js        # Estado del barco enemigo
 │   │   ├── ⊞ useGameStore.js         # Estado de navegación e interfaz
+│   │   ├── ⊞ useShipDamageStore.js   # Estado de daño del barco del jugador
 │   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo y del clima
+│   ├── 📁 shaders/                   # Shaders GLSL personalizados
+│   │   ├── ⌨ vortexShaders.js        # Shaders del vórtice
+│   │   └── ⌨ worldBarrierShaders.js  # Shaders de la barrera perimetral
 │   ├── 📁 utils/                     # Funciones de utilidad
+│   │   ├── ⌨ audio.js                # Gestión de audio ambiental y efectos
 │   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
 │   │   ├── ⌨ ballistics.js           # Cálculo de trayectorias balísticas
 │   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
+│   │   ├── ⌨ enemyRoute.js           # Ruta y navegación del barco enemigo
 │   │   ├── ⌨ fogOfWar.js             # Revelación progresiva del minimapa
 │   │   ├── ⌨ islandModel.js          # Preparación y calibración de modelos de isla
 │   │   ├── ⌨ islandProximity.js      # Proximidad y frenado en islas
@@ -256,6 +323,9 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ signActions.js          # Acción de cada cartel (panel o enlace)
 │   │   ├── ⌨ storm.js                # Zonas de tormenta e intensidad por punto
 │   │   ├── ⌨ waves.js                # Funciones de ola en JavaScript
+│   │   ├── ⌨ vortexMotion.js         # Movimiento y teletransporte del vórtice
+│   │   ├── ⌨ wakeRibbon.js           # Geometría de la estela del barco
+│   │   ├── ⌨ wakeState.js            # Estado de la estela del barco
 │   │   ├── ⌨ webgl.js                # Comprobación de soporte de WebGL 2
 │   │   └── ⌨ worldState.js           # Estado compartido del mundo 3D
 │   ├── ▤ App.css                     # Estilos globales de la App
@@ -300,6 +370,13 @@ Este proyecto se encuentra en desarrollo activo.
 |   3    | Créditos de modelos y texturas de terceros (HU32) |   ✅   |
 |   3    | Islas protegidas con efectos visuales de impacto (HU15) |   ✅   |
 |   3    | Minimapa heading-up, indicador de Norte, niebla e íconos temáticos (HU11) |   ✅   |
+|   3    | Estela del barco, ola de proa y espuma de popa (HU10) |   ✅   |
+|   4    | Música ambiental y efectos con interruptor de audio (HU03) |   ✅   |
+|   4    | Vórtice oceánico con portal de salida (HU50) |   ✅   |
+|   4    | Nubes volumétricas y barrera perimetral (HU51) |   ✅   |
+|   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49) |   ✅   |
+|   4    | Explosión, fuego y humo al destruir un objeto (HU16) |   🔄   |
+|   4    | Documentación del proyecto (HU33) |   ✅   |
 
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
@@ -310,6 +387,7 @@ Los modelos 3D, tipografías e imágenes utilizadas tienen sus respectivas atrib
 
 El código fuente de este proyecto se distribuye bajo licencia MIT con atribución, mientras que los datos personales e identidad del autor tienen todos los derechos reservados. Consulta el archivo [LICENSE](LICENSE) para más información.
 
+`isla-redes.glb` usa CC BY-NC-SA 4.0 (atribución, uso no comercial y compartir adaptaciones bajo la misma licencia); no está cubierto por la MIT del código.
 
 ## 👤 Autor
 
