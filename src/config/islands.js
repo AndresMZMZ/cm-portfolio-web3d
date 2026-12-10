@@ -81,12 +81,12 @@ export const ISLANDS = [
         panel: 'redes',
       },
       {
-        id: 'facebook',
-        label: 'Facebook',
+        id: 'linkedin',
+        label: 'LinkedIn',
         position: [115, 7, 130], // ubicación en la playa frontal derecha
         rotationY: -0.45,
         scale: 0.85,
-        link: 'facebook',
+        link: 'linkedin',
       },
     ],
   },

@@ -60,7 +60,11 @@ export const REPOS = [
 // Redes sociales para los carteles 3D y el panel de la isla de contacto (HU28)
 export const SOCIALS = [
   { id: 'github', label: 'GitHub', url: 'https://github.com/AndresMZMZ' },
-  { id: 'facebook', label: 'Facebook', url: '' }, // Reemplaza '' con tu enlace real cuando quieras activarlo
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    url: 'https://www.linkedin.com/in/camilo-andres-muñoz-4595b5455',
+  },
 ]
 
 // Datos de formación, intereses y enlace a la hoja de vida (HU28)

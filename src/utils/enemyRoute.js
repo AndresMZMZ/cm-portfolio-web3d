@@ -49,6 +49,43 @@ export function isEnemyRouteSegmentFree(ax, az, bx, bz, ignoreVortex = false) {
   return segmentIsFree(ax, az, bx, bz, ignoreVortex);
 }
 
+function pickSafeLocalWaypoint(fromX, fromZ, targetX, targetZ, ignoreVortex) {
+  const targetAngle = Math.atan2(targetZ - fromZ, targetX - fromX);
+  const legLengths = [
+    100,
+    300,
+    600,
+    ENEMY_SHIP.minLeg,
+    (ENEMY_SHIP.minLeg + ENEMY_SHIP.maxLeg) / 2,
+    ENEMY_SHIP.maxLeg,
+  ];
+  let best = null;
+  let bestDistance = Infinity;
+
+  for (const length of legLengths) {
+    for (let step = 0; step < 48; step++) {
+      const angle = targetAngle + (step / 48) * Math.PI * 2;
+      const x = fromX + Math.cos(angle) * length;
+      const z = fromZ + Math.sin(angle) * length;
+      if (
+        !pointIsFree(x, z) ||
+        !segmentIsFree(fromX, fromZ, x, z, ignoreVortex)
+      ) {
+        continue;
+      }
+
+      const distance =
+        length + Math.hypot(targetX - x, targetZ - z);
+      if (distance < bestDistance) {
+        best = { x, z };
+        bestDistance = distance;
+      }
+    }
+  }
+
+  return best;
+}
+
 export function pickDetourWaypoint(
   fromX,
   fromZ,
@@ -94,7 +131,16 @@ export function pickDetourWaypoint(
     }
   }
 
-  return best;
+  return (
+    best ??
+    pickSafeLocalWaypoint(
+      fromX,
+      fromZ,
+      targetX,
+      targetZ,
+      ignoreVortex,
+    )
+  );
 }
 
 function findFreePoint() {

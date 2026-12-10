@@ -52,7 +52,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
 - Impactos de cañón no destructivos en las islas: marcas persistentes y efectos ligeros de fuego y humo que se disipan.
 - Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
-- Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, Facebook) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
+- Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, LinkedIn) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
 - Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
