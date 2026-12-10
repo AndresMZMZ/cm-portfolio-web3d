@@ -12,6 +12,10 @@ import "./ProjectPanel.css";
 const SPAN = WORLD_MAP.extent * 2;
 const LIMIT_RADIUS = (WORLD_MAP.limitRadius / SPAN) * 1000; // En unidades del viewBox (0 a 1000)
 const INK = "#3b2712";
+const MARKER_LAYOUT = {
+  proyectos: { x: -1.5, labelSide: "left" },
+  redes: { x: 1.5, labelSide: "right" },
+};
 
 function toPercent(x, z) {
   return {
@@ -249,6 +253,7 @@ export default function MapPanel() {
   const mode = useGameStore((s) => s.mode);
   const activePanel = useGameStore((s) => s.activePanel);
   const backToNavigation = useGameStore((s) => s.backToNavigation);
+  const requestMapTravel = useGameStore((s) => s.requestMapTravel);
 
   const ref = useRef(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -282,6 +287,7 @@ export default function MapPanel() {
 
           {MAP_DESTINATIONS.map((destination) => {
             const point = toPercent(destination.x, destination.z);
+            const layout = MARKER_LAYOUT[destination.id];
             const tone =
               destination.kind === "vortex" || destination.kind === "portal"
                 ? ` mp-marker--${destination.kind}`
@@ -291,10 +297,22 @@ export default function MapPanel() {
                 key={destination.id}
                 type="button"
                 className={`mp-marker${tone}${destination.built ? "" : " mp-marker--future"}`}
-                style={{ left: `${point.left}%`, top: `${point.top}%` }}
+                data-map-id={destination.id}
+                data-label-side={layout?.labelSide}
+                style={{
+                  left: `${point.left + (layout?.x ?? 0)}%`,
+                  top: `${point.top}%`,
+                }}
                 aria-pressed={selectedId === destination.id}
                 aria-label={`${destination.name}${destination.built ? "" : " (aún sin descubrir)"}`}
-                onClick={() => setSelectedId(destination.id)}
+                onClick={() => {
+                  if (destination.travelable) {
+                    setSelectedId(null);
+                    requestMapTravel(destination.id);
+                    return;
+                  }
+                  setSelectedId(destination.id);
+                }}
               >
                 <span className="mp-marker__icon">
                   <MapIcon kind={destination.icon} />
