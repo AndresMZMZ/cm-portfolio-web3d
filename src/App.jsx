@@ -49,6 +49,7 @@ import SidebarMenu from "@/components/ui/SidebarMenu";
 import SettingsPanel from "@/components/ui/SettingsPanel";
 import ShipSunkNotice from "@/components/ui/ShipSunkNotice";
 import TeleportFade from "@/components/ui/TeleportFade";
+import MapPanel from "@/components/ui/MapPanel";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
@@ -117,6 +118,7 @@ function App() {
       <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
       <ResumePanel /> <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}
+      <MapPanel /> {/* Mapa del mundo con viaje rápido (HU12) */}
       <Minimap />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}

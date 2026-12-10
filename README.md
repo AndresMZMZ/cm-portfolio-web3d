@@ -59,7 +59,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Panel de créditos, abierto con el botón "Créditos" durante la navegación, con autor, fuente y licencia de cada recurso externo.
 - Minimapa circular heading-up con indicador dinámico del Norte, niebla de guerra e íconos temáticos para las islas y futuros contactos.
 - Cámara libre de depuración, disponible en desarrollo con el parámetro `?debug`.
-- Audio ambiental y efectos (oleaje, lluvia, viento, truenos, cañones, vórtice, portal y barrera), con interruptor, volumen maestro y barra lateral; la tecla `M` alterna el audio.
+- Audio ambiental y efectos (oleaje, lluvia, viento, truenos, cañones, vórtice, portal y barrera), con interruptor, volumen maestro y barra lateral; la tecla `N` alterna el audio.
 - Vórtice oceánico con teletransporte unidireccional: succión en cámara lenta, transición a negro y salida por un portal con cámara panorámica.
 - Nubes volumétricas alrededor del vórtice con brillo interno ante los rayos y una barrera energética perimetral que reacciona a los impactos.
 - Barco enemigo con ruta que evita islas y vórtice, que se acerca y dispara; se destruye con los cañones, se hunde dejando restos con fuego, y reaparece en otro punto del océano. También puede cruzar el vórtice.
@@ -102,22 +102,23 @@ npm run dev
 
 ## 🎮 Controles
 
-| Teclas                     | Acción                                                          |
-| -------------------------- | --------------------------------------------------------------- |
-| Flecha arriba / abajo      | Avanzar / retroceder con el barco                               |
-| Flecha izquierda / derecha | Girar el barco                                                  |
-| Enter o F                  | Abrir el panel cuando el barco está cerca de una isla           |
-| Q / E                      | Seleccionar los cañones de babor (izquierda) o estribor (derecha) |
-| R                          | Seleccionar los cañones de popa                               |
-| W / S                      | Subir o bajar la mira (ajusta la elevación y el alcance estimado) |
-| A / D                      | Girar la mira de los cañones                                    |
+| Teclas                     | Acción                                                               |
+| -------------------------- | -------------------------------------------------------------------- |
+| Flecha arriba / abajo      | Avanzar / retroceder con el barco                                    |
+| Flecha izquierda / derecha | Girar el barco                                                       |
+| Enter o F                  | Abrir el panel cuando el barco está cerca de una isla                |
+| Q / E                      | Seleccionar los cañones de babor (izquierda) o estribor (derecha)    |
+| R                          | Seleccionar los cañones de popa                                      |
+| W / S                      | Subir o bajar la mira (ajusta la elevación y el alcance estimado)    |
+| A / D                      | Girar la mira de los cañones                                         |
 | Arrastrar botón derecho    | Ajustar la elevación de la mira con el movimiento vertical del mouse |
-| Arrastrar botón izquierdo  | Orbitar la cámara alrededor del barco                            |
-| Rueda del mouse            | Acercar o alejar la cámara                                       |
-| Espacio                    | Disparar una salva escalonada (con tiempo de recarga)           |
-| Escape                     | Salir del modo cañones o volver a la navegación                 |
-| M                          | Silenciar o activar el audio                                    |
-| Z                          | Activar o desactivar el piloto automático                       |
+| Arrastrar botón izquierdo  | Orbitar la cámara alrededor del barco                                |
+| Rueda del mouse            | Acercar o alejar la cámara                                           |
+| Espacio                    | Disparar una salva escalonada (con tiempo de recarga)                |
+| Escape                     | Salir del modo cañones o volver a la navegación                      |
+| M                          | Abrir o cerrar el mapa del mundo                                     |
+| N                          | Silenciar o activar el audio                                         |
+| Z                          | Activar o desactivar el piloto automático                            |
 
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
 
@@ -152,12 +153,15 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 ## 🌀 Mundo, vórtice y shaders
 
 ### Vórtice y portal
+
 El vórtice (`src/components/canvas/models/Vortice.jsx`) está en el límite sur del mapa. Al entrar en su radio de captura, el barco es succionado en cámara lenta pegado a la pared, la pantalla pasa a negro sin daño y reaparece en el portal de salida (`src/components/canvas/models/PortalSalida.jsx`) con una cámara panorámica y un impulso breve. El viaje es unidireccional. Todos los valores (posición, radios, tiempos) se ajustan en `src/config/vortex.js`.
 
 ### Nubes y barrera perimetral
+
 `src/components/canvas/models/NubesVortice.jsx` forma un anillo de nubes 3D alrededor del vórtice que se ilumina ante los truenos. `src/components/canvas/WorldBarrier.jsx` dibuja una barrera energética en el borde del mundo (`src/config/world.js`, objeto `WORLD_BARRIER`), que se activa por proximidad y muestra grietas donde impacta el barco.
 
 ### Shaders GLSL (clase 12)
+
 Los shaders de GLSL (OpenGL Shading Language) están en `src/shaders/`:
 
 - `vortexShaders.js`: cono del vórtice y movimiento de la pared.
@@ -169,12 +173,14 @@ Cada shader recibe `uniforms` (por ejemplo, el tiempo) actualizados en `useFrame
 Documentación oficial: [ShaderMaterial](https://threejs.org/docs/#api/en/materials/ShaderMaterial) en Three.js y [shaderMaterial](https://drei.docs.pmnd.rs/shaders/shader-material) en Drei.
 
 ### Combate y barco enemigo
+
 El barco enemigo (`src/components/canvas/EnemyShip.jsx`, `src/components/canvas/EnemyWreck.jsx`, `src/config/enemyShip.js`) es una variante del modelo del jugador con otros colores. Sigue puntos de ruta que evitan islas, vórtice y portal (`src/utils/enemyRoute.js`), se acerca y dispara al jugador, y se hunde al llegar a cero de vida. Los parámetros (vida, daño, velocidad, alcance, tiempos de reaparición) están en `src/config/enemyShip.js`.
 
 Los efectos de impacto están en `src/components/canvas/ExplosionEffects.jsx` (explosión) y `WaterSplashEffects.jsx` (salpicadura al mar), con sus parámetros en `src/config/explosions.js` y `src/config/splashes.js`.
 
 ### Audio
-`src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio se activa al iniciar la experiencia y se controla desde la barra lateral o con la tecla `M`.
+
+`src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio se activa al iniciar la experiencia y se controla desde la barra lateral o con la tecla `N`.
 
 ## 💻 Comandos
 
@@ -355,36 +361,35 @@ cm-portfolio-web3d/
 
 Este proyecto se encuentra en desarrollo activo.
 
-| Sprint | Entregable                        | Estado |
-| :----: | --------------------------------- | :----: |
-|   1    | Escena 3D y navegación básica     |   ✅   |
-|   1    | Panel de proyectos interactivo    |   ✅   |
-|   1    | Pantalla de carga con progreso    |   ✅   |
-|   1    | Despliegue en producción (Vercel) |   ✅   |
-|   2    | Modelos optimizados para web (HT05) |   ✅   |
-|   2    | Panel de configuración con audio e instrucciones (HU02) |   ✅   |
-|   2    | Vaivén del barco con el oleaje (HU08) |   ✅   |
-|   2    | Colisiones con islas y límites del mundo (HU09) |   ✅   |
-|   2    | Cursor de estrella náutica (HU04) |   ✅   |
-|   2    | Isla de redes y hoja de vida (HU28) |   ✅   |
-|   3    | Ciclo de día y noche y clima dinámico (HU20) |   ✅   |
-|   3    | Guías de luces solo en depuración (HT07) |   ✅   |
-|   3    | Motor físico de balas y colisiones (HT06) |   ✅   |
-|   3    | Modo de combate naval, salvas y retícula táctica (HU13) |   ✅   |
-|   3    | Optimización y validación de rendimiento (HU30) |   ✅   |
-|   3    | Zonas de clima amplias y visualizador de depuración (HT10) |   ✅   |
-|   3    | Mensaje claro si el navegador no soporta 3D (HU31) |   ✅   |
-|   3    | Créditos de modelos y texturas de terceros (HU32) |   ✅   |
-|   3    | Islas protegidas con efectos visuales de impacto (HU15) |   ✅   |
+| Sprint | Entregable                                                                | Estado |
+| :----: | ------------------------------------------------------------------------- | :----: |
+|   1    | Escena 3D y navegación básica                                             |   ✅   |
+|   1    | Panel de proyectos interactivo                                            |   ✅   |
+|   1    | Pantalla de carga con progreso                                            |   ✅   |
+|   1    | Despliegue en producción (Vercel)                                         |   ✅   |
+|   2    | Modelos optimizados para web (HT05)                                       |   ✅   |
+|   2    | Panel de configuración con audio e instrucciones (HU02)                   |   ✅   |
+|   2    | Vaivén del barco con el oleaje (HU08)                                     |   ✅   |
+|   2    | Colisiones con islas y límites del mundo (HU09)                           |   ✅   |
+|   2    | Cursor de estrella náutica (HU04)                                         |   ✅   |
+|   2    | Isla de redes y hoja de vida (HU28)                                       |   ✅   |
+|   3    | Ciclo de día y noche y clima dinámico (HU20)                              |   ✅   |
+|   3    | Guías de luces solo en depuración (HT07)                                  |   ✅   |
+|   3    | Motor físico de balas y colisiones (HT06)                                 |   ✅   |
+|   3    | Modo de combate naval, salvas y retícula táctica (HU13)                   |   ✅   |
+|   3    | Optimización y validación de rendimiento (HU30)                           |   ✅   |
+|   3    | Zonas de clima amplias y visualizador de depuración (HT10)                |   ✅   |
+|   3    | Mensaje claro si el navegador no soporta 3D (HU31)                        |   ✅   |
+|   3    | Créditos de modelos y texturas de terceros (HU32)                         |   ✅   |
+|   3    | Islas protegidas con efectos visuales de impacto (HU15)                   |   ✅   |
 |   3    | Minimapa heading-up, indicador de Norte, niebla e íconos temáticos (HU11) |   ✅   |
-|   3    | Estela del barco, ola de proa y espuma de popa (HU10) |   ✅   |
-|   4    | Música ambiental y efectos con interruptor de audio (HU03) |   ✅   |
-|   4    | Vórtice oceánico con portal de salida (HU50) |   ✅   |
-|   4    | Nubes volumétricas y barrera perimetral (HU51) |   ✅   |
-|   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49) |   ✅   |
-|   4    | Explosión, fuego y humo al destruir un objeto (HU16) |   ✅   |
-|   4    | Documentación del proyecto (HU33) |   ✅   |
-
+|   3    | Estela del barco, ola de proa y espuma de popa (HU10)                     |   ✅   |
+|   4    | Música ambiental y efectos con interruptor de audio (HU03)                |   ✅   |
+|   4    | Vórtice oceánico con portal de salida (HU50)                              |   ✅   |
+|   4    | Nubes volumétricas y barrera perimetral (HU51)                            |   ✅   |
+|   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49)              |   ✅   |
+|   4    | Explosión, fuego y humo al destruir un objeto (HU16)                      |   ✅   |
+|   4    | Documentación del proyecto (HU33)                                         |   ✅   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 

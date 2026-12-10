@@ -10,7 +10,7 @@ export function useModeKeys() {
 
   useEffect(() => {
     // Extrae las acciones globales del estado de Zustand para disparar transiciones de modo
-    const { startCombat, backToNavigation, toggleAudio } = useGameStore.getState()
+    const { startCombat, backToNavigation, toggleAudio, toggleMap } = useGameStore.getState()
 
     // SUSCRIPCIÓN PARA APUNTAR A LA IZQUIERDA (Tecla Q):
     // Cuando se presiona la tecla ('pressed' es true), activa inmediatamente el estado global de combate.
@@ -29,6 +29,9 @@ export function useModeKeys() {
     const offCancel = subscribe((s) => s.cancel, (pressed) => pressed && backToNavigation())
 
     const offAudio = subscribe((s) => s.toggleAudio, (pressed) => pressed && toggleAudio())
+    
+    // SUSCRIPCIÓN DEL MAPA (Tecla M): abre o cierra el mapa del mundo (HU12).
+    const offMap = subscribe((s) => s.toggleMap, (pressed) => pressed && toggleMap())
 
     // SUSCRIPCIÓN DE INTERACCIÓN CON ISLAS (Teclas Enter / F):
     const offInteract = subscribe(
@@ -48,6 +51,6 @@ export function useModeKeys() {
     // FUNCIÓN DE LIMPIEZA (CLEANUP):
     // Cuando el componente que invoca este hook se desmonta, se ejecutan las funciones de limpieza.
     // Esto destruye los escuchadores en memoria y evita un error crítico donde las teclas se duplican o se quedan pegadas.
-    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract(); offAudio() }
+    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract(); offAudio();offMap() }
   }, [subscribe]) // Se vuelve a ejecutar solo si la función de suscripción base de Drei cambia
 }

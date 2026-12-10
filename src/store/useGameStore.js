@@ -77,4 +77,21 @@ export const useGameStore = create((set) => ({
         ? s
         : { mode: MODES.NAVIGATION, activePanel: null, combatSide: null },
     ),
+    
+  // ACCIÓN: Abrir o cerrar el mapa del mundo con la tecla M (HU12). Reutiliza el modo PANEL con activePanel "mapa".
+  // Solo se abre navegando, sin teletransporte en curso y con el barco a flote; con el mapa abierto, M lo cierra.
+  toggleMap: () =>
+    set((s) => {
+      if (s.mode === MODES.PANEL && s.activePanel === 'mapa') {
+        return { mode: MODES.NAVIGATION, activePanel: null, combatSide: null }
+      }
+      if (
+        s.mode !== MODES.NAVIGATION ||
+        s.isTeleporting ||
+        useShipDamageStore.getState().isSunk
+      ) {
+        return s
+      }
+      return { mode: MODES.PANEL, activePanel: 'mapa' }
+    }),
 }))

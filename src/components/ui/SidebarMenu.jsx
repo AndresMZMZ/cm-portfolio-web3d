@@ -72,8 +72,8 @@ export default function SidebarMenu() {
             className="sidebar-menu__action"
             role="switch"
             aria-checked={audioEnabled}
-            aria-label={audioEnabled ? "Silenciar audio (M)" : "Activar audio (M)"}
-            title="Alternar audio (M)"
+            aria-label={audioEnabled ? "Silenciar audio (N)" : "Activar audio (N)"}
+            title="Alternar audio (N)"
             onClick={toggleAudio}
           >
             <SpeakerIcon enabled={audioEnabled} />
