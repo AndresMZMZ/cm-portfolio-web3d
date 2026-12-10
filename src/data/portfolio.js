@@ -63,9 +63,20 @@ export const SOCIALS = [
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    url: 'https://www.linkedin.com/in/camilo-andres-muñoz-4595b5455',
+    url: 'https://www.linkedin.com/in/camilo-andres-mu%C3%B1oz-4595b5455',
   },
 ]
+
+export const CONTACT = {
+  institutional: {
+    emailUser: 'camilo.munoz.munoz',
+    emailDomain: 'correounivalle.edu.co',
+  },
+  personal: {
+    emailUser: 'camiloandresmz0113',
+    emailDomain: 'gmail.com',
+  },
+}
 
 // Datos de formación, intereses y enlace a la hoja de vida (HU28)
 export const RESUME = {

@@ -88,6 +88,14 @@ export const ISLANDS = [
         scale: 0.85,
         link: 'linkedin',
       },
+      {
+        id: 'correo',
+        label: 'Correo',
+        position: [-155, 7, 140], // playa frontal izquierda, separado de los otros carteles
+        rotationY: -0.45,
+        scale: 0.85,
+        copy: 'institutional',
+      },
     ],
   },
 ]
