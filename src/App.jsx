@@ -6,50 +6,50 @@ import CannonSmoke from "@/components/canvas/CannonSmoke";
 import CombatControls from "@/components/canvas/CombatControls";
 import DevRenderInfo from "@/components/canvas/DevRenderInfo";
 import EnemyShip from "@/components/canvas/EnemyShip";
+import ExplosionEffects from "@/components/canvas/ExplosionEffects";
 import FollowCamera from "@/components/canvas/FollowCamera";
 import Island from "@/components/canvas/Island";
 import IslandColliders from "@/components/canvas/IslandColliders";
 import IslandImpactEffects from "@/components/canvas/IslandImpactEffects";
-import ExplosionEffects from "@/components/canvas/ExplosionEffects";
-import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
 import IslandRedes from "@/components/canvas/IslandRedes";
 import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
 import Lightning from "@/components/canvas/Lightning";
-import Moon from "@/components/canvas/Moon";
 import NubesVortice from "@/components/canvas/models/NubesVortice";
+import {
+  PortalSalida,
+  PortalSalidaColliders,
+} from "@/components/canvas/models/PortalSalida";
+import { Vortice } from "@/components/canvas/models/Vortice";
+import Moon from "@/components/canvas/Moon";
 import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
 import Rain from "@/components/canvas/Rain";
 import RainSplashes from "@/components/canvas/RainSplashes";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
-import SternTrail from "@/components/canvas/SternTrail"
+import SternTrail from "@/components/canvas/SternTrail";
 import StormDebug from "@/components/canvas/StormDebug";
-import {
-  PortalSalida,
-  PortalSalidaColliders,
-} from "@/components/canvas/models/PortalSalida";
-import { Vortice } from "@/components/canvas/models/Vortice";
 import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
-import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import AudioManager from "@/components/ui/AudioManager";
+import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
 import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import MapButton from "@/components/ui/MapButton";
+import MapPanel from "@/components/ui/MapPanel";
 import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
 import ResumePanel from "@/components/ui/ResumePanel";
-import SidebarMenu from "@/components/ui/SidebarMenu";
 import SettingsPanel from "@/components/ui/SettingsPanel";
 import ShipSunkNotice from "@/components/ui/ShipSunkNotice";
+import SidebarMenu from "@/components/ui/SidebarMenu";
 import TeleportFade from "@/components/ui/TeleportFade";
-import MapPanel from "@/components/ui/MapPanel";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
@@ -64,6 +64,7 @@ import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import { Suspense, useState } from "react";
 import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
+import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
 // Evalúa si estás corriendo el proyecto localmente (DEV) Y si la URL del navegador incluye al final '?debug'.
@@ -119,7 +120,7 @@ function App() {
       <ResumePanel /> <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}
       <MapPanel /> {/* Mapa del mundo con viaje rápido (HU12) */}
-      <Minimap />{" "}
+      <Minimap /> <MapButton />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
@@ -174,7 +175,8 @@ function App() {
         <Ocean /> {/* El agua con movimiento de olas */}
         <WorldBarrier />
         <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
-        <SternTrail /> {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
+        <SternTrail />{" "}
+        {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
         <BowWave source="enemy" />
         <SternTrail source="enemy" />
         <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
@@ -217,8 +219,7 @@ function App() {
         <Suspense fallback={null}>
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
-            <Ship />{" "}
-            <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
+            <Ship /> <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[
@@ -247,8 +248,9 @@ function App() {
           ))}
         </Suspense>
         <IslandImpactEffects />
-        <ExplosionEffects /> {/* Dibuja las explosiones de un solo evento (HU16) */}
-        <WaterSplashEffects/>
+        <ExplosionEffects />{" "}
+        {/* Dibuja las explosiones de un solo evento (HU16) */}
+        <WaterSplashEffects />
         <CannonSmoke />
         <CombatControls />
         {/* Captura W/A/S/D y Espacio para mover la mira y disparar */}
