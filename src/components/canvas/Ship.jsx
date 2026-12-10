@@ -84,6 +84,7 @@ export default function Ship() {
   const health = useShipDamageStore((state) => state.health);
   const maxHealth = useShipDamageStore((state) => state.maxHealth);
   const isSunk = useShipDamageStore((state) => state.isSunk);
+  const fireHits = useShipDamageStore((state) => state.fireHits);
   // Referencia que, permite modificar su posición y rotación barco.
   const shipRef = useRef();
   const [, get] = useKeyboardControls(); // Hook de Drei para escuchar las teclas del teclado en tiempo real.
@@ -599,7 +600,7 @@ export default function Ship() {
           El grupo interno aplica el desfase de rotación (MODEL_YAW_OFFSET) y la altura 'waterline'. */}
       <group ref={swayRef}>
         <group rotation={[0, MODEL_YAW_OFFSET, 0]} position-y={-SHIP.waterline}>
-          <group ref={modelTiltRef}>
+          <group ref={modelTiltRef} name="ship-fire-anchor">
             {/* ENCAPSULADOR DE CENTRADO DE DREI:
                 El atributo 'top' alinea la parte inferior del modelo 3D exactamente en el punto Y=0.
               */}
@@ -607,8 +608,11 @@ export default function Ship() {
               {/* El archivo 3D de la malla/geometría del barco */}
               <BarcoPrueba />
             </Center>
-            {health < maxHealth && (
-              <ShipFireEffect intensity={1 + (maxHealth - health) / 50} />
+            {fireHits.length > 0 && (
+              <ShipFireEffect
+                positions={fireHits}
+                intensity={1 + (maxHealth - health) / 50}
+              />
             )}
           </group>
         </group>

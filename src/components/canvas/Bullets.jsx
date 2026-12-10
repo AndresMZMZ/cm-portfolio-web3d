@@ -28,6 +28,7 @@ function Bullet({ bullet }) {
   const raycaster = useRef(new THREE.Raycaster());
   const rayOrigin = useRef(new THREE.Vector3());
   const rayDirection = useRef(new THREE.Vector3());
+  const firePosition = useRef(new THREE.Vector3());
   const impactNormal = useRef(new THREE.Vector3());
   const normalMatrix = useRef(new THREE.Matrix3());
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura de la ola bajo la bala
@@ -43,7 +44,10 @@ function Bullet({ bullet }) {
     done.current = true;
     const position = impactPosition ?? [p.x, p.y, p.z];
     if (kind !== "island") {
-      if (kind === "sea") playAudioEffect("splash");
+      if (kind === "sea") {
+        playAudioEffect("splash");
+        useBulletStore.getState().addSplash(position);
+      }
       useBulletStore.getState().addImpact({
         position,
         kind,
@@ -77,7 +81,8 @@ function Bullet({ bullet }) {
     const p = body.translation();
     // El océano no tiene collider; se detecta el cruce entre la superficie de dos frames.
     const surface =
-      BULLET.seaLevel + sampleWave(p.x, p.z, state.clock.elapsedTime, wave.current).height;
+      BULLET.seaLevel +
+      sampleWave(p.x, p.z, state.clock.elapsedTime, wave.current).height;
     const previous = previousPosition.current;
     if (!previous) {
       previousPosition.current = {
@@ -98,12 +103,8 @@ function Bullet({ bullet }) {
 
     const previousSurface =
       BULLET.seaLevel +
-      sampleWave(
-        previous.x,
-        previous.z,
-        previous.time,
-        previousWave.current,
-      ).height;
+      sampleWave(previous.x, previous.z, previous.time, previousWave.current)
+        .height;
     const previousClearance = previous.y - previousSurface;
     const currentClearance = p.y - surface;
     if (currentClearance <= 0) {
@@ -140,21 +141,34 @@ function Bullet({ bullet }) {
   });
 
   // Colisión con otro cuerpo: se ignoran el propio barco y otras balas; lo demás cuenta como impacto.
-  const handleCollision = (name) => {
+  const getFirePosition = (targetObject, anchorName) => {
+    const body = bodyRef.current;
+    const anchor = targetObject?.getObjectByName(anchorName);
+    if (!body || !anchor) return null;
+    const position = body.translation();
+    firePosition.current.set(position.x, position.y, position.z);
+    anchor.updateWorldMatrix(true, false);
+    anchor.worldToLocal(firePosition.current);
+    return firePosition.current.toArray();
+  };
+
+  const handleCollision = (name, targetObject) => {
     if (name === "bullet") return;
     if (name === "ship") {
       if (bullet.source !== "enemy" || done.current) return;
+      const hitPosition = getFirePosition(targetObject, "ship-fire-anchor");
       if (!land("object", name)) return;
       useShipDamageStore
         .getState()
-        .damageShip(12, bullet.targetLifeId);
+        .damageShip(12, bullet.targetLifeId, hitPosition);
       return;
     }
     if (name === "enemy-ship") {
       if (bullet.source === "enemy") return;
       if (done.current) return; // La bala ya registró su impacto
+      const hitPosition = getFirePosition(targetObject, "enemy-fire-anchor");
       if (!land("object", name)) return;
-      useEnemyStore.getState().damageEnemy();
+      useEnemyStore.getState().damageEnemy(undefined, hitPosition);
       return;
     }
     if (name.startsWith("island-")) {
@@ -162,7 +176,11 @@ function Bullet({ bullet }) {
       if (!body) return;
       const bulletPosition = body.translation();
       const velocity = body.linvel();
-      const direction = rayDirection.current.set(velocity.x, velocity.y, velocity.z);
+      const direction = rayDirection.current.set(
+        velocity.x,
+        velocity.y,
+        velocity.z,
+      );
       if (direction.lengthSq() < 1e-6) return;
       direction.normalize();
 
@@ -183,7 +201,8 @@ function Bullet({ bullet }) {
         .copy(surface.face.normal)
         .applyMatrix3(normalMatrix.current)
         .normalize();
-      if (impactNormal.current.dot(direction) > 0) impactNormal.current.negate();
+      if (impactNormal.current.dot(direction) > 0)
+        impactNormal.current.negate();
       land(
         "island",
         name,
@@ -195,14 +214,20 @@ function Bullet({ bullet }) {
   };
 
   const handleCollisionEnter = ({ other }) => {
-    collisionQueue.current.push(other.rigidBodyObject?.name ?? "");
+    const targetObject = other.rigidBodyObject;
+    collisionQueue.current.push({
+      name: targetObject?.name ?? "",
+      targetObject,
+    });
   };
 
   useBeforePhysicsStep(() => {
     if (done.current) return;
 
     const collisions = collisionQueue.current.splice(0);
-    collisions.forEach(handleCollision);
+    collisions.forEach(({ name, targetObject }) =>
+      handleCollision(name, targetObject),
+    );
     if (done.current) return;
 
     const landing = pendingLanding.current;
@@ -235,7 +260,11 @@ function Bullet({ bullet }) {
       <BallCollider args={[BULLET.radius]} restitution={0} />
       <mesh castShadow>
         <sphereGeometry args={[BULLET.radius, 14, 14]} />
-        <meshStandardMaterial color="#1c1c1f" metalness={0.8} roughness={0.35} />
+        <meshStandardMaterial
+          color="#1c1c1f"
+          metalness={0.8}
+          roughness={0.35}
+        />
       </mesh>
     </RigidBody>
   );
@@ -257,7 +286,11 @@ function ImpactMarker({ impact }) {
 
   return (
     <group
-      position={[impact.position[0], impact.position[1] + 0.6, impact.position[2]]}
+      position={[
+        impact.position[0],
+        impact.position[1] + 0.6,
+        impact.position[2],
+      ]}
       rotation-x={-Math.PI / 2}
     >
       <mesh rotation-z={Math.PI / 4}>

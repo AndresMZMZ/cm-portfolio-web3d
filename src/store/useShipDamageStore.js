@@ -5,7 +5,8 @@ export const useShipDamageStore = create((set) => ({
   maxHealth: 100,
   isSunk: false,
   lifeId: 0,
-  damageShip: (amount = 12, targetLifeId = null) =>
+  fireHits: [],
+  damageShip: (amount = 12, targetLifeId = null, firePosition = null) =>
     set((state) => {
       if (
         state.isSunk ||
@@ -17,6 +18,9 @@ export const useShipDamageStore = create((set) => ({
       return {
         health,
         isSunk: health <= 0,
+        fireHits: firePosition
+          ? [...state.fireHits, firePosition]
+          : state.fireHits,
       };
     }),
   respawnShip: () =>
@@ -26,6 +30,7 @@ export const useShipDamageStore = create((set) => ({
             health: state.maxHealth,
             isSunk: false,
             lifeId: state.lifeId + 1,
+            fireHits: [],
           }
         : state,
     ),

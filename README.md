@@ -63,6 +63,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Vórtice oceánico con teletransporte unidireccional: succión en cámara lenta, transición a negro y salida por un portal con cámara panorámica.
 - Nubes volumétricas alrededor del vórtice con brillo interno ante los rayos y una barrera energética perimetral que reacciona a los impactos.
 - Barco enemigo con ruta que evita islas y vórtice, que se acerca y dispara; se destruye con los cañones, se hunde dejando restos con fuego, y reaparece en otro punto del océano. También puede cruzar el vórtice.
+- Efectos de impacto: las balas que caen al mar levantan una salpicadura con cavidad, corona, chorro central, gotas y anillos concéntricos; al destruir al barco enemigo hay una explosión con bola de fuego, escombros y una columna de humo. La explosión es reutilizable para cualquier objeto destruible con `addExplosion(position, scale)` en `useBulletStore`.
 - Vida del barco del jugador con aviso de "Barco hundido" y reaparición.
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
 
@@ -170,6 +171,8 @@ Documentación oficial: [ShaderMaterial](https://threejs.org/docs/#api/en/materi
 ### Combate y barco enemigo
 El barco enemigo (`src/components/canvas/EnemyShip.jsx`, `src/components/canvas/EnemyWreck.jsx`, `src/config/enemyShip.js`) es una variante del modelo del jugador con otros colores. Sigue puntos de ruta que evitan islas, vórtice y portal (`src/utils/enemyRoute.js`), se acerca y dispara al jugador, y se hunde al llegar a cero de vida. Los parámetros (vida, daño, velocidad, alcance, tiempos de reaparición) están en `src/config/enemyShip.js`.
 
+Los efectos de impacto están en `src/components/canvas/ExplosionEffects.jsx` (explosión) y `WaterSplashEffects.jsx` (salpicadura al mar), con sus parámetros en `src/config/explosions.js` y `src/config/splashes.js`.
+
 ### Audio
 `src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio se activa al iniciar la experiencia y se controla desde la barra lateral o con la tecla `M`.
 
@@ -231,6 +234,7 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ DevRenderInfo.jsx   # Estadísticas de renderizado en depuración
 │   │   │   ├── ◈ EnemyShip.jsx       # Barco enemigo, ruta y disparos
 │   │   │   ├── ◈ EnemyWreck.jsx      # Hundimiento y restos del enemigo
+│   │   │   ├── ◈ ExplosionEffects.jsx # Explosión de objetos destruidos (HU16)
 │   │   │   ├── ◈ FollowCamera.jsx    # Cámara que sigue al barco
 │   │   │   ├── ◈ Island.jsx          # Modelo de la isla del faro
 │   │   │   ├── ◈ IslandColliders.jsx # Colisionadores de las islas
@@ -250,6 +254,7 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ ShipFireEffect.jsx  # Fuego del barco dañado
 │   │   │   ├── ◈ SternTrail.jsx      # Estela de popa
 │   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
+│   │   │   ├── ◈ WaterSplashEffects.jsx # Salpicadura de balas al caer al mar (HU16)
 │   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
 │   │   │   ├── ◈ WorldBarrier.jsx    # Barrera energética perimetral
 │   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
@@ -285,12 +290,14 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ dayCycle.js             # Horas y paletas del ciclo de día y noche
 │   │   ├── ⌨ enemyShip.js            # Configuración del barco enemigo
 │   │   ├── ⌨ environment.js          # Luz y posición del sol
+│   │   ├── ⌨ explosions.js           # Parámetros de la explosión
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
 │   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
 │   │   ├── ⌨ minimap.js              # Configuración del minimapa
 │   │   ├── ⌨ ship.js                 # Físicas y movimiento del barco
+│   │   ├── ⌨ splashes.js             # Parámetros de la salpicadura
 │   │   ├── ⌨ vortex.js               # Configuración del vórtice
 │   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
 │   │   ├── ⌨ wake.js                 # Configuración de la estela del barco
@@ -375,7 +382,7 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Vórtice oceánico con portal de salida (HU50) |   ✅   |
 |   4    | Nubes volumétricas y barrera perimetral (HU51) |   ✅   |
 |   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49) |   ✅   |
-|   4    | Explosión, fuego y humo al destruir un objeto (HU16) |   🔄   |
+|   4    | Explosión, fuego y humo al destruir un objeto (HU16) |   ✅   |
 |   4    | Documentación del proyecto (HU33) |   ✅   |
 
 

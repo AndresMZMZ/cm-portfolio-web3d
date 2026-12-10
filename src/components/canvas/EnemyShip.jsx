@@ -114,6 +114,7 @@ function EnemyRouteDebug({ pose, route }) {
 // Rumbo: 0 = norte (-Z), igual que el barco del jugador. Nombres en inglés: route (ruta), waypoint (punto de ruta),
 // mode (modo: patrol = patrullar, approach = acercarse), cooldown (enfriamiento).
 function EnemyShipBody({ debugRoute, health }) {
+  const fireHits = useEnemyStore((state) => state.fireHits);
   const clock = useThree((state) => state.clock);
   const bodyRef = useRef();
   const swayRef = useRef();
@@ -576,16 +577,18 @@ function EnemyShipBody({ debugRoute, health }) {
       })}
       <group ref={swayRef}>
         <EnemyHull waterline={SHIP.waterline} tiltRef={modelTiltRef} />
-        {health < ENEMY_SHIP.maxHealth && (
-          <group
-            rotation={[0, ENEMY_SHIP.modelYawOffset, 0]}
-            position-y={-SHIP.waterline}
-          >
+        <group
+          name="enemy-fire-anchor"
+          rotation={[0, ENEMY_SHIP.modelYawOffset, 0]}
+          position-y={-SHIP.waterline}
+        >
+          {fireHits.length > 0 && (
             <ShipFireEffect
+              positions={fireHits}
               intensity={1 + (ENEMY_SHIP.maxHealth - health) / 50}
             />
-          </group>
-        )}
+          )}
+        </group>
         <CombatHealthBar
           health={health}
           maxHealth={ENEMY_SHIP.maxHealth}

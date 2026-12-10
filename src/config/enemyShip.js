@@ -56,6 +56,8 @@ export const ENEMY_SHIP = {
   wreckHiddenMaterials: ["mat_25"], // Las velas desaparecen en los restos
   wreckFireDuration: 35,
   wreckFireIntensity: 1.4,
+  explosionScale: 3, // Bola de fuego amplia y visible sobre el casco
+  explosionHeight: 34, // Mantiene la bola completa por encima del oleaje
 };
 
 // Zonas circulares por donde la ruta no debe pasar: islas, vórtice y portal.

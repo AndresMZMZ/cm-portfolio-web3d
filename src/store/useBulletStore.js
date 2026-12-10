@@ -1,4 +1,6 @@
 import { BULLET } from '@/config/bullets'
+import { EXPLOSIONS } from '@/config/explosions'
+import { SPLASHES } from '@/config/splashes'
 import { IMPACTS } from '@/config/impacts'
 import { getImpactTime } from '@/utils/ballistics'
 import { create } from 'zustand'
@@ -25,6 +27,8 @@ export const useBulletStore = create((set) => ({
   scorchMarks: [], // Marcas persistentes de impactos en islas (máximo configurado en config/impacts.js)
   islandEffects: [], // Fuego y humo temporales de impactos en islas
   cannonSmokePuffs: [], // Bocanadas ligeras al disparar
+  explosions: [], // Explosiones de un solo evento (HU16): bola de fuego, destello, onda sobre el agua, escombros y humo
+  splashes: [], // Salpicaduras de balas al caer al mar (HU16): { id, position: [x, y, z] }
   salvoQueue: [], // Disparos individuales pendientes, cada uno con su instante fireAt
   activeSalvos: [], // Salvas programadas o con balas todavía en vuelo
   aim: { elevation: BULLET.elevation, yaw: 0 }, // Mira del modo cañones (HU13): elevación y giro lateral de la mira, en radianes. Se ajusta con W/S y A/D.
@@ -203,4 +207,26 @@ export const useBulletStore = create((set) => ({
     set((s) => ({
       cannonSmokePuffs: s.cannonSmokePuffs.filter((puff) => puff.id !== id),
     })),
+  // ACCIÓN: Crear una explosión en 'position' ([x, y, z]); 'scale' ajusta su tamaño (1 = objeto pequeño, ~4 = barco).
+  // Si ya hay maxActive explosiones, se retira la más antigua.
+  addExplosion: (position, scale = 1) =>
+    set((s) => ({
+      explosions: [
+        ...s.explosions,
+        { id: nextId++, position: [...position], scale },
+      ].slice(-EXPLOSIONS.maxActive),
+    })),
+
+  removeExplosion: (id) =>
+    set((s) => ({ explosions: s.explosions.filter((e) => e.id !== id) })),
+  // ACCIÓN: Crear una salpicadura en 'position' ([x, y, z]). Si ya hay maxActive, se retira la más antigua.
+  addSplash: (position) =>
+    set((s) => ({
+      splashes: [...s.splashes, { id: nextId++, position: [...position] }].slice(
+        -SPLASHES.maxActive,
+      ),
+    })),
+
+  removeSplash: (id) =>
+    set((s) => ({ splashes: s.splashes.filter((splash) => splash.id !== id) })),
 }))
