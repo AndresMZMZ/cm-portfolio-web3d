@@ -115,7 +115,5 @@ export const FOG = {
         ? [{ name: `Neblina de ${destination.name}`, center: [destination.x, destination.z], radius: 1100 }]
         : [];
     }),
-    // TEMPORAL de prueba: neblina sobre el punto de partida del barco. Elimina esta línea cuando termines de probar.
-    { name: "PRUEBA", center: [0, 820], radius: 700 },
   ],
 };

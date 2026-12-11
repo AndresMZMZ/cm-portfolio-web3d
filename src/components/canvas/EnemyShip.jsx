@@ -425,6 +425,15 @@ function EnemyShipBody({ debugRoute, health }) {
         r.vortexWaypoint = false;
         r.cooldown = Math.max(r.cooldown, ENEMY_SHIP.approachCooldown);
       }
+
+      if (r.waypoint) {
+        const detourYaw = Math.atan2(
+          -(r.waypoint.x - p.x),
+          -(r.waypoint.z - p.z),
+        );
+        const detourDiff = wrapAngle(detourYaw - p.yaw);
+        p.yaw += THREE.MathUtils.clamp(detourDiff, -maxTurn, maxTurn);
+      }
     }
 
     if (
