@@ -31,6 +31,7 @@ export function useGameKeyboardMap() {
     { name: 'toggleAudio', keys: ['KeyN'] },  // Silenciar o activar el audio
     { name: 'toggleWeather', keys: ['KeyC'] }, // Activar o desactivar el clima
     { name: 'toggleMap', keys: ['KeyM'] },    // Abrir o cerrar el mapa del mundo (HU12)
+    { name: 'toggleSpyglass', keys: ['KeyG'] }, // Activar o desactivar el catalejo (HU17)
     { name: 'cancel', keys: ['Escape'] },     // Salir del modo apuntar, cerrar menús o paneles con la tecla Escape    
     
     // AUTO-NAVEGACIÓN (Piloto automático):

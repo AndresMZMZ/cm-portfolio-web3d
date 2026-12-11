@@ -23,6 +23,7 @@ export const useGameStore = create((set) => ({
   isTeleporting: false,
   isTeleportFading: false,
   mapTravelRequest: null,
+  spyglassActive: false, // catalejo activo (HU17)
   audioEnabled: true,    // Audio activado (activado = enabled): lo elige el visitante en el panel de HU02 y lo usará HU03 (puedes renombrarla a tu gusto).
   masterVolume: 0.7,
   
@@ -96,7 +97,7 @@ export const useGameStore = create((set) => ({
     set((s) =>
       s.mode === MODES.INTRO || s.mode === MODES.SETTINGS
         ? s
-        : { mode: MODES.NAVIGATION, activePanel: null, combatSide: null },
+        : { mode: MODES.NAVIGATION, activePanel: null, combatSide: null, spyglassActive: false },// Esc también cierra el catalejo
     ),
     
   // ACCIÓN: Abrir o cerrar el mapa del mundo con la tecla M (HU12). Reutiliza el modo PANEL con activePanel "mapa".
@@ -115,4 +116,17 @@ export const useGameStore = create((set) => ({
       }
       return { mode: MODES.PANEL, activePanel: 'mapa' }
     }),
+
+  // ACCIÓN: Alternar el catalejo con la tecla G (HU17). Solo se activa navegando, sin teletransporte y con el barco a flote.
+  toggleSpyglass: () =>
+    set((s) =>
+      s.spyglassActive
+        ? { spyglassActive: false }
+        : s.mode === MODES.NAVIGATION &&
+            !s.isTeleporting &&
+            !useShipDamageStore.getState().isSunk
+          ? { spyglassActive: true }
+          : s,
+    ),
+  setSpyglassActive: (value) => set({ spyglassActive: Boolean(value) }),
 }))

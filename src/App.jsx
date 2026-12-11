@@ -39,10 +39,10 @@ import AudioManager from "@/components/ui/AudioManager";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
 import CreditsPanel from "@/components/ui/CreditsPanel";
+import IslandAchievement from "@/components/ui/IslandAchievement";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import MapButton from "@/components/ui/MapButton";
-import IslandAchievement from "@/components/ui/IslandAchievement";
 import MapPanel from "@/components/ui/MapPanel";
 import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
@@ -50,6 +50,7 @@ import ResumePanel from "@/components/ui/ResumePanel";
 import SettingsPanel from "@/components/ui/SettingsPanel";
 import ShipSunkNotice from "@/components/ui/ShipSunkNotice";
 import SidebarMenu from "@/components/ui/SidebarMenu";
+import Spyglass from "@/components/ui/Spyglass";
 import TeleportFade from "@/components/ui/TeleportFade";
 import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
@@ -120,14 +121,11 @@ function App() {
       {/* Botón flotante de "Ver Isla" cuando estás cerca */}
       <ProjectPanel />
       {/* Modal del portafolio con la lista de proyectos */}
-      <ResumePanel />{" "}
-      <CreditsPanel />{" "}
+      <ResumePanel /> <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}
       <MapPanel />
       {/* Mapa del mundo con viaje rápido (HU12) */}
-      <Minimap />{" "}
-      <MapButton />{" "}
-      <IslandAchievement />{" "}
+      <Minimap /> <MapButton /> <IslandAchievement /> <Spyglass />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
@@ -168,8 +166,7 @@ function App() {
             <StormDebug />
           )}
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
-        <Atmosphere />{" "}
-        <NightStars />{" "}
+        <Atmosphere /> <NightStars />{" "}
         {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
         <Moon />
         {/* Luna visible opuesta al sol (HU20) */}
@@ -231,8 +228,7 @@ function App() {
         <Suspense fallback={null}>
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
-            <Ship />{" "}
-            <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
+            <Ship /> <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[
