@@ -45,6 +45,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 
 - Escena 3D con océano animado e islas.
 - Navegación del barco con teclado y reducción gradual de velocidad cerca de las islas.
+- Catalejo (HU17), activado con `G` o con el botón junto al minimapa: permite orientar la vista desde la cofa y ajustar el zoom con la rueda del mouse.
 - Título 3D y botón de interacción cuando el barco entra en el radio de las islas.
 - Panel con información del perfil y los proyectos.
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
@@ -52,7 +53,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
 - Impactos de cañón no destructivos en las islas: marcas persistentes y efectos ligeros de fuego y humo que se disipan.
 - Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
-- Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, LinkedIn) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
+- Isla de redes y hoja de vida: carteles 3D clicables para GitHub, Hoja de vida, LinkedIn y Correo, además de un panel con estudios y gustos. El cartel Correo copia el correo institucional al portapapeles; un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
 - Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
@@ -68,6 +69,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
 - Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra todas las islas, el vórtice y el portal, los destinos futuros como acertijos y, en tiempo real, tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
 - Registro de islas visitadas: al entrar por primera vez en la zona de una isla aparece el aviso "Exploraste …"; el avance (por ejemplo 1/2) se ve en el minimapa y en el mapa, se guarda en `localStorage` y se puede reiniciar desde el panel de configuración. Las islas visitadas quedan reveladas en la niebla del minimapa (HU37).
+- Neblina misteriosa (HU22) en los destinos futuros de Sobre mí, Habilidades y Experiencia. Se intensifica gradualmente al acercarse y acompaña el color del cielo; es independiente de la niebla de guerra del minimapa.
 - Interruptor de clima en la barra lateral y con la tecla `C`.
 
 <a id="tecnologias"></a>
@@ -122,9 +124,12 @@ npm run dev
 | M                          | Abrir o cerrar el mapa del mundo                                     |
 | N                          | Silenciar o activar el audio                                         |
 | C                          | Activar o desactivar el clima                                        |
+| G                          | Activar o desactivar el catalejo                                     |
 | Z                          | Activar o desactivar el piloto automático                            |
 
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
+
+Con el catalejo activo, mueve el mouse para orientar la vista y usa la rueda para acercar o alejar. Solo está disponible durante la navegación; se cierra al cambiar a combate, abrir un panel o el mapa, teletransportarse o hundirse.
 
 ### 🐛 Cámara de depuración
 
@@ -151,6 +156,18 @@ Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
 También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. La tecla `C` activa o desactiva el clima, pero no fuerza los efectos.
 
 **Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
+
+### 🌫️ Neblina misteriosa (HU22)
+
+La neblina del mundo es distinta de la niebla de guerra del minimapa (HU11). Aparece al navegar cerca de los destinos futuros, con una transición suave y un color que sigue la iluminación del cielo. Las zonas se generan desde `MAP_DESTINATIONS` en `src/config/worldMap.js` y se ajustan en `FOG` dentro de `src/config/weather.js`:
+
+| Destino | Centro `[x, z]` |
+| --- | --- |
+| Sobre mí | `[-3600, -2600]` |
+| Habilidades | `[3400, -3600]` |
+| Experiencia | `[-3800, 2800]` |
+
+Cada zona tiene un radio de `1100` unidades. La densidad alcanza su intensidad completa en el interior y se desvanece gradualmente en el borde. Para ver el efecto, navega hasta una de estas coordenadas; fuera de esas zonas, la neblina misteriosa permanece apagada.
 
 <a id="mundo-vórtice-y-shaders"></a>
 
