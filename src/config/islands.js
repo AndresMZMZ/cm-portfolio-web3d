@@ -3,6 +3,7 @@ export const ISLANDS = [
   {
     id: 'proyectos',
     name: 'Isla de Proyectos', 
+    shortName: 'Proyectos', // Nombre corto para el minimapa y la interfaz de navegación
     title: 'EL FARO DE LOS PROYECTOS',
     position: [0, 0, -80], // Centro de la isla en el mundo: [X, Y, Z].
     rotationY: 0, // Rotación sobre el eje vertical, en radianes.
@@ -41,6 +42,7 @@ export const ISLANDS = [
   {
     id: 'redes',
     name: 'Isla de Redes y Hoja de Vida',
+    shortName: 'Redes', // Nombre corto para el minimapa y la interfaz de navegación
     title: 'EL PUERTO DE LAS REDES',
     position: [950, 0, 260],
     mapArrival: {

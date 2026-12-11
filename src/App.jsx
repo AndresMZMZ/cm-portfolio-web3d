@@ -42,6 +42,7 @@ import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import MapButton from "@/components/ui/MapButton";
+import IslandAchievement from "@/components/ui/IslandAchievement";
 import MapPanel from "@/components/ui/MapPanel";
 import Minimap from "@/components/ui/Minimap";
 import ProjectPanel from "@/components/ui/ProjectPanel";
@@ -126,6 +127,7 @@ function App() {
       {/* Mapa del mundo con viaje rápido (HU12) */}
       <Minimap />{" "}
       <MapButton />{" "}
+      <IslandAchievement />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
