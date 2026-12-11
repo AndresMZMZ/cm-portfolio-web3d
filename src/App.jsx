@@ -115,12 +115,17 @@ function App() {
       <BoundaryWarning />
       <CombatHud />
       {/* Muestra el lado activo y las teclas disponibles solo en combate */}
-      <IslandPrompt /> {/* Botón flotante de "Ver Isla" cuando estás cerca */}
-      <ProjectPanel /> {/* Modal del portafolio con la lista de proyectos */}
-      <ResumePanel /> <CreditsPanel />{" "}
+      <IslandPrompt />
+      {/* Botón flotante de "Ver Isla" cuando estás cerca */}
+      <ProjectPanel />
+      {/* Modal del portafolio con la lista de proyectos */}
+      <ResumePanel />{" "}
+      <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}
-      <MapPanel /> {/* Mapa del mundo con viaje rápido (HU12) */}
-      <Minimap /> <MapButton />{" "}
+      <MapPanel />
+      {/* Mapa del mundo con viaje rápido (HU12) */}
+      <Minimap />{" "}
+      <MapButton />{" "}
       {/* Brújula circular y minimapa en la esquina inferior izquierda (HU11) */}
       <SettingsPanel />{" "}
       {/* Panel de configuración inicial con audio e instrucciones */}
@@ -161,9 +166,11 @@ function App() {
             <StormDebug />
           )}
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
-        <Atmosphere /> <NightStars />{" "}
+        <Atmosphere />{" "}
+        <NightStars />{" "}
         {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
-        <Moon /> {/* Luna visible opuesta al sol (HU20) */}
+        <Moon />
+        {/* Luna visible opuesta al sol (HU20) */}
         {WEATHER.rain.layers.map((layer) => (
           <Rain key={layer.seed} layer={layer} />
         ))}
@@ -172,14 +179,17 @@ function App() {
         <Lightning />{" "}
         {/* Rayos, destello ambiental y anillos de impacto (HU20) */}
         {/* Luces solares, ambientales y color del domo del cielo */}
-        <Ocean /> {/* El agua con movimiento de olas */}
+        <Ocean />
+        {/* El agua con movimiento de olas */}
         <WorldBarrier />
-        <BowWave /> {/* Ola de proa en forma de V (HU10)*/}
+        <BowWave />
+        {/* Ola de proa en forma de V (HU10)*/}
         <SternTrail />{" "}
         {/* Rastro de popa que dibuja la curva del recorrido (HU10) */}
         <BowWave source="enemy" />
         <SternTrail source="enemy" />
-        <LighthouseBeam /> {/* El cono volumétrico de luz rotativo del faro */}
+        <LighthouseBeam />
+        {/* El cono volumétrico de luz rotativo del faro */}
         {/* CONTENEDORES DE ESPERA (Suspense): 
             Evitan que el juego se rompa o se congele mientras los archivos pesados (.glb / fuentes) se descargan */}
         <Suspense fallback={null}>
@@ -219,7 +229,8 @@ function App() {
         <Suspense fallback={null}>
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
-            <Ship /> <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
+            <Ship />{" "}
+            <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[
@@ -268,4 +279,5 @@ function App() {
     </KeyboardControls>
   );
 }
+
 export default App;
