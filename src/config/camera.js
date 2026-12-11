@@ -22,4 +22,14 @@ export const CAMERA = {
     lookAhead: 250,        // más lejos que en navegación: el alcance de los cañones llega a unas 600 unidades
     lookHeight: 20,        // más bajo: la mira queda cerca del agua y se ve el anillo de impacto
   },
+  // HU17: catalejo. Nombres en inglés: spyglass (catalejo), damping (suavizado) y lookDistance (distancia de mira).
+  spyglass: {
+    fov: 12, // Campo de visión con el catalejo (el normal es 50 en App.jsx); más bajo = más zoom (12 es unas 4 veces)
+    damping: 4, // Qué tan rápido entra y sale del zoom (más alto = más rápido)
+    zoomDamping: 7,
+    minZoom: 1,
+    maxZoom: 3,
+    eyeOffset: [0, 140, 0], // Ojos en la cofa del mástil principal, por encima de velas y cubierta
+    lookDistance: 3000, // Distancia a la que apunta la cámara, hacia donde mira el barco
+  },
 }

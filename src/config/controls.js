@@ -15,5 +15,6 @@ export const CONTROLS = [
   { keys: ['M'], action: 'Abrir o cerrar el mapa del mundo' },
   { keys: ['N'], action: 'Silenciar o activar el audio' },
   { keys: ['C'], action: 'Activar o desactivar el clima' },
+  { keys: ['G'], action: 'Usar el catalejo para ver lejos (Esc o G para salir)' },
   { keys: ['Esc'], action: 'Cerrar un panel o volver a navegar' },
 ]
