@@ -23,6 +23,7 @@ import {
 } from "@/components/canvas/models/PortalSalida";
 import { Vortice } from "@/components/canvas/models/Vortice";
 import Moon from "@/components/canvas/Moon";
+import MysteryFog from "@/components/canvas/MysteryFog";
 import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
 import Rain from "@/components/canvas/Rain";
@@ -165,6 +166,7 @@ function App() {
           (mode === MODES.NAVIGATION || mode === MODES.COMBAT) && (
             <StormDebug />
           )}
+          <MysteryFog />
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
         <Atmosphere /> <NightStars />{" "}
         {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}

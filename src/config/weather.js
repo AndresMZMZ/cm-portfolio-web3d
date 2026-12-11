@@ -1,4 +1,6 @@
 import { VORTEX_CONFIG } from "@/config/vortex";
+import { MAP_DESTINATIONS } from "@/config/worldMap";
+
 
 // Clima localizado (HU20): celdas de tormenta, lluvia, salpicaduras y viento. Todo se ajusta aquí.
 // Nombres en inglés: WEATHER (clima), storms (tormentas), wander (vagabundeo: cuánto se mueve la celda), period (periodo),
@@ -92,4 +94,28 @@ export const WEATHER = {
     vortexBurstMinStrikes: 3,
     vortexBurstMaxStrikes: 4,
   },
+};
+// Neblina fija en zonas misteriosas (HU22). No confundir con la niebla de guerra del minimapa (HU11).
+// Las zonas son círculos fijos sobre los destinos aún sin descubrir de config/worldMap.js; si cambias su posición allí, la neblina las sigue.
+// Nombres en inglés: FOG (neblina), zones (zonas), maxDensity (densidad máxima), edgeSoftness (suavidad del borde),
+// damping (suavizado del cambio), minBrightness (brillo mínimo del color de noche), skyHaze (bruma extra del cielo).
+// Puedes renombrarlos a tu gusto.
+export const FOG = {
+  // Densidad de FogExp2 (niebla exponencial al cuadrado de Three.js) en el centro de la zona.
+  // Referencia: 0.0009 deja ver la mitad de una isla a 1000 unidades; sube el valor para más niebla, bájalo para menos.
+  maxDensity: 0.0009,
+  edgeSoftness: 0.45, // Fracción del radio, desde el borde, donde la neblina sube de 0 a 100 % (más alto = entrada más gradual)
+  damping: 1.5, // Qué tan rápido sigue la densidad al valor objetivo (más alto = más rápido)
+  minBrightness: 0.6, // De noche el color de la neblina se atenúa hasta este factor del color del cielo
+  skyHaze: 10, // Turbidez extra del cielo dentro de la neblina, para que el horizonte no quede cortado
+  zones: [
+    ...["sobre-mi", "habilidades", "experiencia"].flatMap((id) => {
+      const destination = MAP_DESTINATIONS.find((item) => item.id === id);
+      return destination
+        ? [{ name: `Neblina de ${destination.name}`, center: [destination.x, destination.z], radius: 1100 }]
+        : [];
+    }),
+    // TEMPORAL de prueba: neblina sobre el punto de partida del barco. Elimina esta línea cuando termines de probar.
+    { name: "PRUEBA", center: [0, 820], radius: 700 },
+  ],
 };

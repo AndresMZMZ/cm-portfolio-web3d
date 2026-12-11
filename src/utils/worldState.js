@@ -13,6 +13,7 @@ export const worldState = {
   sunDirection: new THREE.Vector3(1, 0, 0), // Vector unitario hacia el sol; WorldClock lo recalcula en cada frame y la luna usa el opuesto
   cells: createStormCells(), // Zonas de tormenta del frame actual (las actualiza WorldClock)
   storm: 0, // Intensidad de tormenta en la posición del barco, de 0 a 1 (0 si el clima está desactivado)
+  fog: 0, // Intensidad de la neblina en la posición del barco, de 0 a 1 (HU22); la escribe MysteryFog y la lee Atmosphere
   shipPosition: new THREE.Vector3(), // Posición del barco; la leen la lluvia, las salpicaduras y las ráfagas
   shipHeading: 0, // Rumbo en radianes (0 = norte -Z, horario); WorldClock lo actualiza y Minimap lo lee
   shipSpeed: 0, // Velocidad con signo del barco; WorldClock la actualiza y BowWave la usa
