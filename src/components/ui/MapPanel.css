@@ -1,0 +1,232 @@
+@font-face {
+  font-family: "Pirata One";
+  src: url("/fonts/PirataOne-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.mp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(6px);
+  color: #f3e6c4;
+  font-family: "Pirata One", Georgia, serif;
+}
+
+.mp-backdrop:focus,
+.mp-dialog:focus {
+  outline: none;
+}
+
+.mp-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.mp-frame {
+  position: relative;
+  flex: none;
+  width: min(92vw, calc(100vh - 190px));
+  aspect-ratio: 1;
+  border: 3px solid #4a2f12;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.mp-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mp-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(26px, 4.4vw, 38px);
+  height: clamp(26px, 4.4vw, 38px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #3b2712;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mp-marker__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgba(244, 228, 190, 0.85);
+  box-shadow: 0 2px 6px rgba(59, 39, 18, 0.45);
+}
+
+.mp-marker__icon svg {
+  width: 70%;
+  height: 70%;
+}
+
+.mp-marker__label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 14ch;
+  font-size: clamp(0.62rem, 1.5vw, 0.9rem);
+  line-height: 1.05;
+  text-align: center;
+  text-shadow: 0 0 4px rgba(244, 228, 190, 0.95);
+  pointer-events: none;
+}
+
+.mp-marker[data-label-side="left"] .mp-marker__label {
+  top: 50%;
+  right: calc(100% + 4px);
+  left: auto;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.mp-marker[data-label-side="right"] .mp-marker__label {
+  top: 50%;
+  right: auto;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  text-align: left;
+}
+
+.mp-marker--vortex {
+  color: #8b1e1e;
+}
+
+.mp-marker--future {
+  color: #7a6a4f;
+}
+
+.mp-marker--future .mp-marker__icon {
+  border-style: dashed;
+}
+
+.mp-marker:hover,
+.mp-marker:focus-visible,
+.mp-marker[aria-pressed="true"] {
+  z-index: 2;
+  outline: none;
+}
+
+.mp-marker:hover .mp-marker__icon,
+.mp-marker:focus-visible .mp-marker__icon,
+.mp-marker[aria-pressed="true"] .mp-marker__icon {
+  background: #f4e4be;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.85), 0 2px 8px rgba(59, 39, 18, 0.6);
+}
+
+.mp-ship {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(18px, 3vw, 26px);
+  height: clamp(18px, 3vw, 26px);
+  color: #1b5e8a;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.mp-ship__tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(0.6rem, 1.3vw, 0.8rem);
+  color: #1b5e8a;
+  text-shadow: 0 0 4px rgba(244, 228, 190, 0.95);
+}
+
+.mp-card {
+  width: min(92vw, 520px);
+  min-height: 74px;
+  padding: 10px 14px;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  background: rgba(11, 19, 41, 0.9);
+  color: #fff7db;
+  font-family: Georgia, serif;
+}
+
+.mp-card h3 {
+  margin: 0 0 4px;
+  font-family: "Pirata One", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.mp-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.mp-card .mp-warning {
+  margin-top: 4px;
+  color: #ffb4a8;
+}
+
+.mp-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.mp-hint {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* inicio cambio, LINEAS NUEVAS */
+.mp-marker--portal {
+  color: #1c6f8f;
+}
+
+.mp-marker--portal .mp-marker__icon {
+  border-color: #9fe6ff;
+  background: #12324a;
+  color: #9fe6ff;
+  box-shadow: 0 0 12px rgba(159, 230, 255, 0.9), 0 2px 6px rgba(59, 39, 18, 0.45);
+}
+
+.mp-marker--portal:hover .mp-marker__icon,
+.mp-marker--portal:focus-visible .mp-marker__icon,
+.mp-marker--portal[aria-pressed="true"] .mp-marker__icon {
+  background: #1b4a6a;
+  box-shadow: 0 0 0 3px rgba(159, 230, 255, 0.95), 0 0 14px rgba(159, 230, 255, 0.9);
+}
+
+.mp-ship--enemy {
+  color: #c1121f;
+}
+
+.mp-ship--enemy .mp-ship__tag {
+  color: #c1121f;
+}
+/* fin cambio, FIN LINEAS NUEVAS */

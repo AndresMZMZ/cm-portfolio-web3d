@@ -6,6 +6,10 @@ export const ISLANDS = [
     title: 'EL FARO DE LOS PROYECTOS',
     position: [0, 0, -80], // Centro de la isla en el mundo: [X, Y, Z].
     rotationY: 0, // Rotación sobre el eje vertical, en radianes.
+    mapArrival: {
+      offset: [0, 0, 220], // Aguas despejadas delante del collider; el rumbo 0 mira hacia la isla.
+      heading: 0,
+    },
 
     // Aquí manipulas la altura (eje Y) de la isla respecto al nivel del mar (SHIP.waterline = 5).
     modelY: 107.068,
@@ -39,6 +43,10 @@ export const ISLANDS = [
     name: 'Isla de Redes y Hoja de Vida',
     title: 'EL PUERTO DE LAS REDES',
     position: [950, 0, 260],
+    mapArrival: {
+      offset: [0, 0, 430], // Aguas despejadas delante del collider; el rumbo 0 mira hacia la isla.
+      heading: 0,
+    },
     beachY: 5, // Altura de la superficie de la arena en el eje Y.
     modelScale: 0.7,
     rotationY: 0, // Rotación de la isla sobre el eje vertical, en radianes.

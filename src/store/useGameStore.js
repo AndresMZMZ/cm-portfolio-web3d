@@ -22,6 +22,7 @@ export const useGameStore = create((set) => ({
   outOfBounds: false,    // Bandera booleana (true/false) indica si el barco entró en la franja límite del océano (HU09).
   isTeleporting: false,
   isTeleportFading: false,
+  mapTravelRequest: null,
   audioEnabled: true,    // Audio activado (activado = enabled): lo elige el visitante en el panel de HU02 y lo usará HU03 (puedes renombrarla a tu gusto).
   masterVolume: 0.7,
   
@@ -33,6 +34,26 @@ export const useGameStore = create((set) => ({
   setOutOfBounds: (value) => set({ outOfBounds: value }),
   setTeleporting: (value) => set({ isTeleporting: value }),
   setTeleportFading: (value) => set({ isTeleportFading: value }),
+  clearMapTravelRequest: () => set({ mapTravelRequest: null }),
+  requestMapTravel: (destinationId) =>
+    set((s) =>
+      typeof destinationId === 'string' &&
+      destinationId.length > 0 &&
+      s.mode === MODES.PANEL &&
+      s.activePanel === 'mapa' &&
+      !s.isTeleporting &&
+      !s.isTeleportFading &&
+      !useShipDamageStore.getState().isSunk
+        ? {
+            mode: MODES.NAVIGATION,
+            activePanel: null,
+            combatSide: null,
+            nearIsland: null,
+            isTeleporting: true,
+            mapTravelRequest: destinationId,
+          }
+        : s,
+    ),
 
   // ACCIÓN: Pasar de la pantalla de carga al panel de configuración (Botón INICIAR de la pantalla de carga)
   // Regla estricta: Solo cambia el modo a CONFIGURACIÓN (SETTINGS) si el jugador se encuentra actualmente en la fase INTRO.
@@ -77,4 +98,21 @@ export const useGameStore = create((set) => ({
         ? s
         : { mode: MODES.NAVIGATION, activePanel: null, combatSide: null },
     ),
+    
+  // ACCIÓN: Abrir o cerrar el mapa del mundo con la tecla M (HU12). Reutiliza el modo PANEL con activePanel "mapa".
+  // Solo se abre navegando, sin teletransporte en curso y con el barco a flote; con el mapa abierto, M lo cierra.
+  toggleMap: () =>
+    set((s) => {
+      if (s.mode === MODES.PANEL && s.activePanel === 'mapa') {
+        return { mode: MODES.NAVIGATION, activePanel: null, combatSide: null }
+      }
+      if (
+        s.mode !== MODES.NAVIGATION ||
+        s.isTeleporting ||
+        useShipDamageStore.getState().isSunk
+      ) {
+        return s
+      }
+      return { mode: MODES.PANEL, activePanel: 'mapa' }
+    }),
 }))

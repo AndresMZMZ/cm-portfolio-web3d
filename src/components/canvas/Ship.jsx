@@ -1,6 +1,7 @@
 import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
 import CombatHealthBar from "@/components/canvas/CombatHealthBar";
 import ShipFireEffect from "@/components/canvas/ShipFireEffect";
+import { ISLANDS } from "@/config/islands";
 import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
 import { useBulletStore } from "@/store/useBulletStore";
 import { useEnemyStore } from "@/store/useEnemyStore";
@@ -113,6 +114,12 @@ export default function Ship() {
     fadeStarted: false,
     ticket: null,
   });
+  const mapTravel = useRef({
+    phase: "idle",
+    elapsed: 0,
+    target: null,
+    heading: 0,
+  });
 
   useEffect(() => {
     if (!isSunk) return undefined;
@@ -170,6 +177,13 @@ export default function Ship() {
           fadeStarted: false,
           ticket: null,
         };
+        mapTravel.current = {
+          phase: "idle",
+          elapsed: 0,
+          target: null,
+          heading: 0,
+        };
+        useGameStore.getState().clearMapTravelRequest();
         worldState.teleportPhase = "idle";
         worldState.shipSpeed = 0;
         contactNormals.current.clear();
@@ -228,6 +242,102 @@ export default function Ship() {
         swayRef.current.rotation.set(0, 0, 0);
       }
       if (modelTiltRef.current) modelTiltRef.current.rotation.set(0, 0, 0);
+      return;
+    }
+
+    const gameStore = useGameStore.getState();
+    if (
+      mapTravel.current.phase === "idle" &&
+      gameStore.mapTravelRequest !== null
+    ) {
+      const destinationId = gameStore.mapTravelRequest;
+      gameStore.clearMapTravelRequest();
+      const island = ISLANDS.find((item) => item.id === destinationId);
+      const offset = island?.mapArrival?.offset;
+      const target = offset && {
+        x: island.position[0] + offset[0],
+        y: SHIP_SPAWN_POSITION[1] + offset[1],
+        z: island.position[2] + offset[2],
+      };
+      const heading = island?.mapArrival?.heading;
+      if (
+        !target ||
+        ![target.x, target.y, target.z, heading].every(Number.isFinite) ||
+        !isValidPosition(target)
+      ) {
+        console.error(
+          `No se puede viajar al destino del mapa "${destinationId}": punto de llegada inválido.`,
+        );
+        gameStore.setTeleportFading(false);
+        gameStore.setTeleporting(false);
+        return;
+      }
+
+      mapTravel.current = { phase: "fadeOut", elapsed: 0, target, heading };
+      worldState.teleportPhase = "mapTravel";
+      worldState.shipSpeed = 0;
+      gameStore.setNearIsland(null);
+      gameStore.setTeleportFading(true);
+    }
+
+    if (mapTravel.current.phase !== "idle") {
+      const travel = mapTravel.current;
+      if (!Number.isFinite(delta)) return;
+      travel.elapsed += delta;
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      if (swayRef.current) {
+        swayRef.current.position.y = 0;
+        swayRef.current.rotation.set(0, 0, 0);
+      }
+      if (modelTiltRef.current) modelTiltRef.current.rotation.set(0, 0, 0);
+
+      if (
+        travel.phase === "fadeOut" &&
+        travel.elapsed >= VORTEX_CONFIG.fadeOutDuration
+      ) {
+        body.setTranslation(travel.target, true);
+        yaw.current = travel.heading;
+        vectors.current.quaternion.setFromEuler(
+          vectors.current.euler.set(0, yaw.current, 0),
+        );
+        body.setRotation(vectors.current.quaternion, true);
+        contactNormals.current.clear();
+        lastSafePosition.current.set(
+          travel.target.x,
+          travel.target.y,
+          travel.target.z,
+        );
+        worldState.shipPosition.set(
+          travel.target.x,
+          travel.target.y,
+          travel.target.z,
+        );
+        worldState.shipHeading = travel.heading;
+        worldState.shipSpeed = 0;
+        worldState.cameraSnapVersion += 1;
+        travel.phase = "blackHold";
+        travel.elapsed = 0;
+      } else if (
+        travel.phase === "blackHold" &&
+        travel.elapsed >= VORTEX_CONFIG.blackHoldDuration
+      ) {
+        gameStore.setTeleportFading(false);
+        travel.phase = "fadeIn";
+        travel.elapsed = 0;
+      } else if (
+        travel.phase === "fadeIn" &&
+        travel.elapsed >= VORTEX_CONFIG.fadeInDuration
+      ) {
+        worldState.teleportPhase = "idle";
+        gameStore.setTeleporting(false);
+        mapTravel.current = {
+          phase: "idle",
+          elapsed: 0,
+          target: null,
+          heading: 0,
+        };
+      }
       return;
     }
 
