@@ -39,6 +39,14 @@ function saveVisitedIslands(ids) {
   }
 }
 
+function clearVisitedIslandsStorage() {
+  try {
+    window.localStorage.removeItem(VISITED_STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento disponible: el avance solo se limpia en el estado actual
+  }
+}
+
 // Preferencias del visitante sobre el mundo (HU20). El estado que cambia en cada frame NO va aquí, sino en utils/worldState.js.
 // Nombres en inglés: cycleMode (modo del ciclo): "auto" = ciclo continuo, "day" = día fijo, "night" = noche fija.
 export const useWorldStore = create((set, get) => ({
@@ -55,6 +63,7 @@ export const useWorldStore = create((set, get) => ({
     ),
   visitedIslands: loadVisitedIslands(), // IDs de islas visitadas (HU37); se guardan en localStorage
   achievement: null, // Último aviso pendiente de mostrar: { id, count, stamp }
+  explorationResetVersion: 0,
   // Marca una isla como visitada. Si ya estaba (o el ID no existe) no hace nada, así el aviso no se repite.
   visitIsland: (id) => {
     const { visitedIslands } = get();
@@ -69,6 +78,14 @@ export const useWorldStore = create((set, get) => ({
       visitedIslands: next,
       achievement: { id, count: next.length, stamp: Date.now() },
     });
+  },
+  resetExploration: () => {
+    clearVisitedIslandsStorage();
+    set((state) => ({
+      visitedIslands: [],
+      achievement: null,
+      explorationResetVersion: state.explorationResetVersion + 1,
+    }));
   },
   clearAchievement: () => set({ achievement: null }),
 }));

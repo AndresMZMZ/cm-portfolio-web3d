@@ -1,5 +1,6 @@
 import { MAP_DESTINATIONS, WORLD_MAP } from "@/config/worldMap";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { useWorldStore } from "@/store/useWorldStore";
 import { worldState } from "@/utils/worldState";
 import { useEffect, useRef, useState } from "react";
 import "./MapPanel.css";
@@ -16,6 +17,11 @@ const MARKER_LAYOUT = {
   proyectos: { x: -1.5, labelSide: "left" },
   redes: { x: 1.5, labelSide: "right" },
 };
+
+// Total de islas construidas, para el progreso "X de N" (HU37). total (total) puedes renombrarlo a tu gusto.
+const BUILT_ISLANDS_TOTAL = MAP_DESTINATIONS.filter(
+  (destination) => destination.kind === "island" && destination.built,
+).length;
 
 function toPercent(x, z) {
   return {
@@ -254,6 +260,7 @@ export default function MapPanel() {
   const activePanel = useGameStore((s) => s.activePanel);
   const backToNavigation = useGameStore((s) => s.backToNavigation);
   const requestMapTravel = useGameStore((s) => s.requestMapTravel);
+  const visitedIslands = useWorldStore((s) => s.visitedIslands); // islas visitadas (HU37)
 
   const ref = useRef(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -292,11 +299,12 @@ export default function MapPanel() {
               destination.kind === "vortex" || destination.kind === "portal"
                 ? ` mp-marker--${destination.kind}`
                 : ""; // tone (tono): da al vórtice y al portal su propio color
+            const visited = visitedIslands.includes(destination.id); // visitada (HU37)
             return (
               <button
                 key={destination.id}
                 type="button"
-                className={`mp-marker${tone}${destination.built ? "" : " mp-marker--future"}`}
+                className={`mp-marker${tone}${destination.built ? "" : " mp-marker--future"}${visited ? " mp-marker--visited" : ""}`}
                 data-map-id={destination.id}
                 data-label-side={layout?.labelSide}
                 style={{
@@ -304,7 +312,7 @@ export default function MapPanel() {
                   top: `${point.top}%`,
                 }}
                 aria-pressed={selectedId === destination.id}
-                aria-label={`${destination.name}${destination.built ? "" : " (aún sin descubrir)"}`}
+                aria-label={`${destination.name}${destination.built ? "" : " (aún sin descubrir)"}${visited ? " (visitada)" : ""}`}
                 onClick={() => {
                   if (destination.travelable) {
                     setSelectedId(null);
@@ -322,9 +330,7 @@ export default function MapPanel() {
             );
           })}
 
-          {/* inicio cambio, LINEAS NUEVAS */}
           <LiveShips />
-          {/* fin cambio, FIN LINEAS NUEVAS */}
         </div>
 
         <div className="mp-card" role="status">
@@ -348,6 +354,9 @@ export default function MapPanel() {
         </div>
 
         <footer className="mp-footer">
+          <p className="mp-hint">
+            Islas exploradas: {visitedIslands.length} de {BUILT_ISLANDS_TOTAL}
+          </p>
           <p className="mp-hint">Presiona M o ESC para cerrar</p>
           <button
             type="button"

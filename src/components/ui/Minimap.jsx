@@ -2,6 +2,7 @@ import { ISLANDS } from "@/config/islands";
 import { MINIMAP } from "@/config/minimap";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { useWorldStore } from "@/store/useWorldStore";
 import { createFogOfWar } from "@/utils/fogOfWar";
 import { drawMinimapIcon } from "@/utils/minimapIcons";
 import { worldState } from "@/utils/worldState";
@@ -162,12 +163,33 @@ function drawMinimap(ctx, dpr, fog) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("N", northX, northY + 0.5);
+
+  // Contador de islas exploradas (HU37): pastilla dorada en la parte baja del aro.
+  // Nombres en inglés: visitedCount (cantidad visitada), pill (pastilla), pillWidth (ancho de la pastilla).
+  // Puedes renombrarlos a tu gusto.
+  const visitedCount = useWorldStore.getState().visitedIslands.length;
+  const progressLabel = `${visitedCount}/${ISLANDS.length}`;
+  ctx.font = "bold 12px sans-serif";
+  const pillWidth = ctx.measureText(progressLabel).width + 18;
+  ctx.beginPath();
+  ctx.roundRect(CENTER - pillWidth / 2, CENTER + RADIUS - 10, pillWidth, 20, 10);
+  ctx.fillStyle = colors.north;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = colors.outline;
+  ctx.stroke();
+  ctx.fillStyle = colors.northText;
+  ctx.fillText(progressLabel, CENTER, CENTER + RADIUS + 0.5);
 }
 
 export default function Minimap() {
   const mode = useGameStore((s) => s.mode);
+  const explorationResetVersion = useWorldStore(
+    (s) => s.explorationResetVersion,
+  );
   const canvasRef = useRef(null);
   const fogRef = useRef(null);
+  const fogResetVersionRef = useRef(explorationResetVersion);
 
   // Visible navegando y en combate; en la carga, la configuración y los paneles no se dibuja.
   const visible = mode === MODES.NAVIGATION || mode === MODES.COMBAT;
@@ -181,15 +203,30 @@ export default function Minimap() {
     const dpr = Math.min(window.devicePixelRatio || 1, MINIMAP.maxDpr);
     canvas.width = Math.round(SIDE * dpr);
     canvas.height = Math.round(SIDE * dpr);
-    if (!fogRef.current) fogRef.current = createFogOfWar();
+    if (
+      !fogRef.current ||
+      fogResetVersionRef.current !== explorationResetVersion
+    ) {
+      fogRef.current = createFogOfWar();
+      fogResetVersionRef.current = explorationResetVersion;
+    }
+    const fog = fogRef.current;
+    if (MINIMAP.fogEnabled) {
+      const visitedIslands = new Set(useWorldStore.getState().visitedIslands);
+      for (const island of ISLANDS) {
+        if (visitedIslands.has(island.id)) {
+          fog.revealAt(island.position[0], island.position[2]);
+        }
+      }
+    }
     let frame = 0;
     const loop = () => {
-      drawMinimap(ctx, dpr, fogRef.current);
+      drawMinimap(ctx, dpr, fog);
       frame = requestAnimationFrame(loop);
     };
     loop();
     return () => cancelAnimationFrame(frame);
-  }, [visible]);
+  }, [explorationResetVersion, visible]);
 
   if (!visible) return null;
 

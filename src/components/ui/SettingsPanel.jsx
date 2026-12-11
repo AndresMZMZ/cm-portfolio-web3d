@@ -27,6 +27,7 @@ export default function SettingsPanel() {
   const setCycleMode = useWorldStore((s) => s.setCycleMode);
   const weatherEnabled = useWorldStore((s) => s.weatherEnabled); // clima activado
   const setWeatherEnabled = useWorldStore((s) => s.setWeatherEnabled);
+  const resetExploration = useWorldStore((s) => s.resetExploration);
 
   const ref = useRef(null);
   const open = mode === MODES.SETTINGS;
@@ -129,6 +130,13 @@ export default function SettingsPanel() {
         <footer className="sp-footer">
           <button type="button" className="sp-start" onClick={confirmSettings}>
             Empezar a navegar
+          </button>
+          <button
+            type="button"
+            className="sp-reset-exploration"
+            onClick={resetExploration}
+          >
+            Reiniciar exploración
           </button>
         </footer>
       </section>
