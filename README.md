@@ -66,6 +66,9 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Efectos de impacto: las balas que caen al mar levantan una salpicadura con cavidad, corona, chorro central, gotas y anillos concéntricos; al destruir al barco enemigo hay una explosión con bola de fuego, escombros y una columna de humo. La explosión es reutilizable para cualquier objeto destruible con `addExplosion(position, scale)` en `useBulletStore`.
 - Vida del barco del jugador con aviso de "Barco hundido" y reaparición.
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
+- Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra todas las islas, el vórtice y el portal, los destinos futuros como acertijos y, en tiempo real, tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
+- Registro de islas visitadas: al entrar por primera vez en la zona de una isla aparece el aviso "Exploraste …"; el avance (por ejemplo 1/2) se ve en el minimapa y en el mapa, se guarda en `localStorage` y se puede reiniciar desde el panel de configuración. Las islas visitadas quedan reveladas en la niebla del minimapa (HU37).
+- Interruptor de clima en la barra lateral y con la tecla `C`.
 
 <a id="tecnologias"></a>
 
@@ -118,6 +121,7 @@ npm run dev
 | Escape                     | Salir del modo cañones o volver a la navegación                      |
 | M                          | Abrir o cerrar el mapa del mundo                                     |
 | N                          | Silenciar o activar el audio                                         |
+| C                          | Activar o desactivar el clima                                        |
 | Z                          | Activar o desactivar el piloto automático                            |
 
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
@@ -136,15 +140,15 @@ Con `?debug` también se dibujan las zonas de tormenta: un círculo de color viv
 
 ### 🌦️ Pruebas de clima
 
-El clima se activa desde **Antes de zarpar → Ambiente → Clima**. Si el sistema operativo tiene activada la opción de reducir movimiento, el interruptor empieza desactivado.
+El clima se activa desde **Antes de zarpar → Ambiente → Clima**, desde el interruptor de la barra lateral o con la tecla `C`. Si el sistema operativo tiene activada la opción de reducir movimiento, el interruptor empieza desactivado.
 
 Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
 
 1. En `src/config/weather.js`, cambia temporalmente `forceIntensity: null` por `forceIntensity: 1`.
-2. Ejecuta `npm run dev`, abre `http://localhost:5173/?debug` y activa **Clima** en el panel de configuración.
+2. Ejecuta `npm run dev`, abre `http://localhost:5173/?debug` y activa **Clima** en el panel de configuración o con la tecla `C`.
 3. Restaura `forceIntensity: null` después de la prueba para volver a las zonas de tormenta naturales.
 
-También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. No hay atajos de teclado para forzar los efectos.
+También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. La tecla `C` activa o desactiva el clima, pero no fuerza los efectos.
 
 **Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
 
@@ -272,19 +276,25 @@ cm-portfolio-web3d/
 │   │       ├── ▤ CreditsPanel.css    # Estilos de las filas de créditos
 │   │       ├── ◈ CreditsPanel.jsx    # Créditos: autor, fuente y licencia
 │   │       ├── ◈ ExternalLink.jsx    # Enlace externo o "Próximamente"
+│   │       ├── ▤ IslandAchievement.css # Estilos del aviso de isla explorada
+│   │       ├── ◈ IslandAchievement.jsx # Aviso al explorar una isla por primera vez (HU37)
 │   │       ├── ◈ IslandPrompt.jsx    # Botón para abrir la isla cercana
 │   │       ├── ▤ LoadingScreen.css   # Estilos de la pantalla de carga
 │   │       ├── ◈ LoadingScreen.jsx   # Pantalla inicial y progreso
-│   │       ├── ◈ Minimap.jsx         # Minimapa, brújula y contactos del radar (HU11)
+│   │       ├── ▤ MapButton.css       # Estilos del botón del mapa
+│   │       ├── ◈ MapButton.jsx       # Botón con la tecla M junto al minimapa
+│   │       ├── ▤ MapPanel.css        # Estilos del mapa en pergamino
+│   │       ├── ◈ MapPanel.jsx        # Mapa del mundo con viaje rápido (HU12)
+│   │       ├── ◈ Minimap.jsx         # Minimapa, brújula, contactos y progreso de exploración (HU11, HU37)
 │   │       ├── ▤ ProjectPanel.css    # Estilos del panel de proyectos
 │   │       ├── ◈ ProjectPanel.jsx    # Panel de proyectos y trayectoria
 │   │       ├── ◈ ResumePanel.jsx     # Panel de estudios, gustos y redes
 │   │       ├── ▤ SettingsPanel.css   # Estilos del panel de configuración
-│   │       ├── ◈ SettingsPanel.jsx   # Audio, ambiente e instrucciones de control
+│   │       ├── ◈ SettingsPanel.jsx   # Audio, ambiente, instrucciones y reinicio de la exploración
 │   │       ├── ◈ SceneErrorBoundary.jsx # Límite de errores de la escena 3D
 │   │       ├── ◈ ShipSunkNotice.jsx  # Aviso de barco hundido
 │   │       ├── ▤ SidebarMenu.css     # Estilos de la barra lateral
-│   │       ├── ◈ SidebarMenu.jsx     # Audio, volumen y créditos
+│   │       ├── ◈ SidebarMenu.jsx     # Audio, clima, volumen y créditos
 │   │       ├── ◈ TeleportFade.jsx    # Transición a negro del teletransporte
 │   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
 │   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
@@ -308,7 +318,8 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ weather.js              # Tormentas, lluvia, viento y rayos
 │   │   ├── ⌨ wake.js                 # Configuración de la estela del barco
 │   │   ├── ⌨ waves.js                # Parámetros del oleaje y del vaivén
-│   │   └── ⌨ world.js                # Límites del mundo
+│   │   ├── ⌨ world.js                # Límites del mundo
+│   │   └── ⌨ worldMap.js             # Destinos, acertijos y escala del mapa del mundo
 │   ├── 📁 data/                      # Datos y contenido
 │   │   └── ⌨ portfolio.js            # Perfil, prácticas, enlaces y créditos
 │   ├── 📁 hooks/                     # Hooks personalizados
@@ -318,7 +329,7 @@ cm-portfolio-web3d/
 │   │   ├── ⊞ useEnemyStore.js        # Estado del barco enemigo
 │   │   ├── ⊞ useGameStore.js         # Estado de navegación e interfaz
 │   │   ├── ⊞ useShipDamageStore.js   # Estado de daño del barco del jugador
-│   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo y del clima
+│   │   └── ⊞ useWorldStore.js        # Preferencias del ciclo, del clima y de las islas visitadas
 │   ├── 📁 shaders/                   # Shaders GLSL personalizados
 │   │   ├── ⌨ vortexShaders.js        # Shaders del vórtice
 │   │   └── ⌨ worldBarrierShaders.js  # Shaders de la barrera perimetral
@@ -390,6 +401,8 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Barco enemigo con ruta, combate, hundimiento y restos (HU49)              |   ✅   |
 |   4    | Explosión, fuego y humo al destruir un objeto (HU16)                      |   ✅   |
 |   4    | Documentación del proyecto (HU33)                                         |   ✅   |
+|   4    | Mapa del mundo en pergamino con viaje rápido (HU12)                       |   ✅   |
+|   4    | Registro de islas visitadas con aviso y progreso (HU37)                    |   ✅   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 
