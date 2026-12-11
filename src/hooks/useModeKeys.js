@@ -1,4 +1,5 @@
 import { MODES, useGameStore } from '@/store/useGameStore'
+import { useWorldStore } from '@/store/useWorldStore'
 import { useKeyboardControls } from '@react-three/drei'
 import { useEffect } from 'react'
 
@@ -29,6 +30,12 @@ export function useModeKeys() {
     const offCancel = subscribe((s) => s.cancel, (pressed) => pressed && backToNavigation())
 
     const offAudio = subscribe((s) => s.toggleAudio, (pressed) => pressed && toggleAudio())
+
+    const offWeather = subscribe((s) => s.toggleWeather, (pressed) => {
+      if (!pressed) return
+      const { weatherEnabled, setWeatherEnabled } = useWorldStore.getState()
+      setWeatherEnabled(!weatherEnabled)
+    })
     
     // SUSCRIPCIÓN DEL MAPA (Tecla M): abre o cierra el mapa del mundo (HU12).
     const offMap = subscribe((s) => s.toggleMap, (pressed) => pressed && toggleMap())
@@ -51,6 +58,6 @@ export function useModeKeys() {
     // FUNCIÓN DE LIMPIEZA (CLEANUP):
     // Cuando el componente que invoca este hook se desmonta, se ejecutan las funciones de limpieza.
     // Esto destruye los escuchadores en memoria y evita un error crítico donde las teclas se duplican o se quedan pegadas.
-    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract(); offAudio();offMap() }
+    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract(); offAudio(); offWeather(); offMap() }
   }, [subscribe]) // Se vuelve a ejecutar solo si la función de suscripción base de Drei cambia
 }

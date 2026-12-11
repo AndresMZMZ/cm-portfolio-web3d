@@ -1,0 +1,60 @@
+.island-achievement {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 12;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.island-achievement__card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  background: rgba(11, 19, 41, 0.68);
+  backdrop-filter: blur(8px);
+  color: #fff7db;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: island-achievement-in 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.island-achievement__icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: #d4af37;
+}
+
+.island-achievement__title {
+  margin: 0;
+  font-family: "Pirata One", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.island-achievement__count {
+  margin: 0;
+  font: 0.72rem Georgia, serif;
+  opacity: 0.8;
+}
+
+@keyframes island-achievement-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-achievement__card {
+    animation: none;
+  }
+}

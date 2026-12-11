@@ -203,7 +203,6 @@
   opacity: 0.8;
 }
 
-/* inicio cambio, LINEAS NUEVAS */
 .mp-marker--portal {
   color: #1c6f8f;
 }
@@ -229,4 +228,23 @@
 .mp-ship--enemy .mp-ship__tag {
   color: #c1121f;
 }
-/* fin cambio, FIN LINEAS NUEVAS */
+
+.mp-marker--visited .mp-marker__icon {
+  position: relative;
+}
+
+.mp-marker--visited .mp-marker__icon::after {
+  content: "✓";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: #fff;
+  font: 700 11px/1 sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}

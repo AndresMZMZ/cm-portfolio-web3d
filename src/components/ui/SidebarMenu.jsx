@@ -1,4 +1,5 @@
 import { MODES, useGameStore } from "@/store/useGameStore";
+import { useWorldStore } from "@/store/useWorldStore";
 import { useState } from "react";
 import "./SidebarMenu.css";
 
@@ -33,6 +34,15 @@ function SpeakerIcon({ enabled }) {
   );
 }
 
+function WeatherIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 14a4 4 0 1 1 .8-7.92A5.5 5.5 0 0 1 18 8.5a3 3 0 0 1-.5 5.96H7Z" />
+      <path d="m9 17-1 2m6-2-1 2m6-2-1 2" />
+    </svg>
+  );
+}
+
 function CreditsIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -50,6 +60,8 @@ export default function SidebarMenu() {
   const masterVolume = useGameStore((state) => state.masterVolume);
   const setMasterVolume = useGameStore((state) => state.setMasterVolume);
   const openPanel = useGameStore((state) => state.openPanel);
+  const weatherEnabled = useWorldStore((state) => state.weatherEnabled);
+  const setWeatherEnabled = useWorldStore((state) => state.setWeatherEnabled);
 
   if (mode !== MODES.NAVIGATION && mode !== MODES.COMBAT) return null;
 
@@ -81,6 +93,28 @@ export default function SidebarMenu() {
               <span className="sidebar-menu__action-label">Audio</span>
               <span className="sidebar-menu__action-state">
                 {audioEnabled ? "Activo" : "Silenciado"}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="sidebar-menu__action"
+            role="switch"
+            aria-checked={weatherEnabled}
+            aria-label={
+              weatherEnabled
+                ? "Desactivar clima (lluvia, rayos y viento) (C)"
+                : "Activar clima (lluvia, rayos y viento) (C)"
+            }
+            title="Alternar clima (C)"
+            onClick={() => setWeatherEnabled(!weatherEnabled)}
+          >
+            <WeatherIcon />
+            <span>
+              <span className="sidebar-menu__action-label">Clima</span>
+              <span className="sidebar-menu__action-state">
+                {weatherEnabled ? "Activo" : "Desactivado"}
               </span>
             </span>
           </button>

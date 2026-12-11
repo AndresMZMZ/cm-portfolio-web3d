@@ -127,7 +127,8 @@
 }
 
 .sp-switch:focus-visible,
-.sp-start:focus-visible {
+.sp-start:focus-visible,
+.sp-reset-exploration:focus-visible {
   outline: 2px solid #f3f4f6;
   outline-offset: 3px;
 }
@@ -199,10 +200,28 @@
   transition: all 0.3s ease;
 }
 
+.sp-reset-exploration {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .sp-start:hover {
   background: #d4af37;
   color: #0d0f12;
   box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.sp-reset-exploration:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  color: #f3f4f6;
 }
 
 /* En pantallas angostas la tecla y la acción pasan a dos filas */
@@ -218,7 +237,8 @@
   .sp-switch,
   .sp-switch-knob,
   .sp-segment,
-  .sp-start {
+  .sp-start,
+  .sp-reset-exploration {
     transition: none;
   }
 }
