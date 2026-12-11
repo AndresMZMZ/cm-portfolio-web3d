@@ -89,10 +89,16 @@ export default function FollowCamera() {
         domElement
           .requestPointerLock()
           ?.catch((error) =>
-            console.error("No se pudo activar Pointer Lock para el catalejo.", error),
+            console.error(
+              "No se pudo activar Pointer Lock para el catalejo.",
+              error,
+            ),
           );
       } catch (error) {
-        console.error("No se pudo activar Pointer Lock para el catalejo.", error);
+        console.error(
+          "No se pudo activar Pointer Lock para el catalejo.",
+          error,
+        );
       }
     };
 
@@ -117,9 +123,7 @@ export default function FollowCamera() {
       }
     };
 
-    const unsubscribeSpyglass = useGameStore.subscribe(
-      syncSpyglassPointerLock,
-    );
+    const unsubscribeSpyglass = useGameStore.subscribe(syncSpyglassPointerLock);
     document.addEventListener("pointerlockchange", handlePointerLockChange);
 
     const handlePointerDown = (event) => {
@@ -203,8 +207,12 @@ export default function FollowCamera() {
       domElement.removeEventListener("pointercancel", releasePointer);
       domElement.removeEventListener("wheel", handleWheel);
       unsubscribeSpyglass();
-      document.removeEventListener("pointerlockchange", handlePointerLockChange);
-      if (document.pointerLockElement === domElement) document.exitPointerLock();
+      document.removeEventListener(
+        "pointerlockchange",
+        handlePointerLockChange,
+      );
+      if (document.pointerLockElement === domElement)
+        document.exitPointerLock();
     };
   }, [domElement]);
 
@@ -223,6 +231,13 @@ export default function FollowCamera() {
     // Con la cámara mirando a estribor, la derecha de la pantalla es la popa; en babor es la proa (CombatControls.jsx usa lo mismo).
     const { mode, combatSide } = useGameStore.getState();
     const { isTeleporting } = useGameStore.getState();
+    const snapToTeleportedShip =
+      cameraSnapVersion.current !== worldState.cameraSnapVersion;
+    if (snapToTeleportedShip) {
+      orbit.current.yaw = 0;
+      orbit.current.polar = NORMAL_OFFSET.phi;
+      orbit.current.zoom = 1;
+    }
     const targetAngle =
       mode === MODES.COMBAT && combatSide
         ? combatSide === "stern"
@@ -397,8 +412,6 @@ export default function FollowCamera() {
         v.lookCurrent.lerpVectors(transition.fromLook, v.lookTarget, eased);
         if (progress === 1) transition.mode = "normal";
       } else {
-        const snapToTeleportedShip =
-          cameraSnapVersion.current !== worldState.cameraSnapVersion;
         if (snapToTeleportedShip) {
           v.quaternion.setFromEuler(v.euler.set(0, worldState.shipHeading, 0));
           v.offset.setFromSpherical(v.spherical).applyQuaternion(v.quaternion);

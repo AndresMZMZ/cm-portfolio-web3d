@@ -204,7 +204,14 @@ function EnemyShipBody({ debugRoute, health }) {
       r.mode = "patrol";
       r.cooldown = ENEMY_SHIP.approachCooldown;
       r.retarget = 0;
-      r.waypoint = null;
+      r.waypoint = pickWaypoint(p.x, p.z, false);
+      r.vortexWaypoint = false;
+      r.legsUntilVortex =
+        VORTEX_VISIT_RANGE[0] +
+        Math.floor(
+          Math.random() *
+            (VORTEX_VISIT_RANGE[1] - VORTEX_VISIT_RANGE[0] + 1),
+        );
       r.attackCooldown = ENEMY_SHIP.attackCooldown;
     } else if (!playerDefeated) {
       playerWasDefeated.current = false;
@@ -402,7 +409,6 @@ function EnemyShipBody({ debugRoute, health }) {
       p.x = nextX;
       p.z = nextZ;
     } else {
-      p.yaw = nextYaw;
       const detour = pickDetourWaypoint(
         p.x,
         p.z,
@@ -410,9 +416,15 @@ function EnemyShipBody({ debugRoute, health }) {
         r.waypoint.z,
         r.vortexWaypoint,
       );
-      r.waypoint = detour;
-      r.vortexWaypoint = false;
-      if (!detour) r.cooldown = 1;
+      if (detour) {
+        r.waypoint = detour;
+        r.vortexWaypoint = false;
+      } else {
+        r.mode = "patrol";
+        r.waypoint = pickWaypoint(p.x, p.z, false);
+        r.vortexWaypoint = false;
+        r.cooldown = Math.max(r.cooldown, ENEMY_SHIP.approachCooldown);
+      }
     }
 
     if (
