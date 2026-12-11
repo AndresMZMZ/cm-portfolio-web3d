@@ -5,6 +5,7 @@ export const IMPACTS = {
   maxActiveIslandEffects: 8,
   islandEffectDuration: 12.5, // Duración total del efecto hasta disiparse por completo
   flameDuration: 7.0, // Llamas naranja intenso que pierden fuerza gradualmente
+  fireExtinguishDuration: 4.5, // Segundos de lluvia intensa para apagar por completo el fuego del barco
   smokeDuration: 10.0, // Columna de humo alta que asciende y se desvanece
   smokePuffsPerImpact: 13, // Más segmentos para formar una columna vertical continua
   smokeOpacity: 0.22,
