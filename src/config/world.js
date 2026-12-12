@@ -1,11 +1,11 @@
-// Límites del mundo (HU09 / WorldBounds.jsx). El océano es un disco de radio 11000.
+// Límites navegables del mundo (HU09 / WorldBounds.jsx): radio 11000, alineado con el mapa de 22000 unidades.
 export const WORLD = {
   // Rango horizontal de referencia para el centro y radio del límite circular.
   bounds: {
-    left: -8000,   // Borde izquierdo (-X,límite oeste del área navegable)
-    right: 8000,   // Borde derecho (+X,límite este)
-    back: -8000,   // Borde trasero (-Z,limite norte hacia el fondo)
-    front: 8000,   // Borde delantero (+Z, límite sur hacia donde nace el barco)
+    left: -11000, // Borde izquierdo (-X)
+    right: 11000, // Borde derecho (+X)
+    back: -11000, // Borde inferior del mapa (-Z)
+    front: 11000, // Borde superior del mapa (+Z)
     bottom: -35,   // Borde inferior (-Y, profundidad del muro bajo el agua)
     top: 45,       // Borde superior (+Y, altura del muro sobre el agua)
   },

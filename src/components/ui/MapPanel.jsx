@@ -1,4 +1,10 @@
-import { MAP_DESTINATIONS, WORLD_MAP } from "@/config/worldMap";
+import {
+  MAP_DESTINATIONS,
+  MAP_ROUTE_IDS,
+  WORLD_MAP,
+} from "@/config/worldMap";
+import { SHIP_SPAWN_POSITION } from "@/config/ship";
+import { FOG, WEATHER } from "@/config/weather";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
 import { worldState } from "@/utils/worldState";
@@ -8,15 +14,39 @@ import "./ProjectPanel.css";
 
 // Mapa del mundo (HU12) con aspecto de pergamino pirata. Se abre con la tecla M (modo PANEL, activePanel "mapa").
 // Todo el dibujo es SVG y CSS (sin imágenes). Es HTML fuera del Canvas, como los demás paneles (clase 6).
-// Norte arriba: el mundo usa -Z como norte, así que la posición vertical es (z + extent) / (2 * extent).
+// El mapa sigue el diagrama: +Z arriba y +X a la derecha.
 // Nombres en inglés: toPercent (a porcentaje), selected (seleccionado), heading (rumbo), MapIcon (ícono del mapa).
 const SPAN = WORLD_MAP.extent * 2;
 const LIMIT_RADIUS = (WORLD_MAP.limitRadius / SPAN) * 1000; // En unidades del viewBox (0 a 1000)
 const INK = "#3b2712";
+const ROUTE_NUMBER = {
+  "sobre-mi": 1,
+  habilidades: 2,
+  experiencia: 3,
+  proyectos: 4,
+  redes: 5,
+};
 const MARKER_LAYOUT = {
   proyectos: { x: -1.5, labelSide: "left" },
   redes: { x: 1.5, labelSide: "right" },
 };
+const CLIMATE_MARKERS = [
+  ...WEATHER.storms.map((zone, index) => ({
+    id: `rain-${index}`,
+    kind: "rain",
+    label: `LLUVIA TR - ZN ${index + 1}`,
+    center: zone.center,
+    offset:
+      [[-48, -25], [-22, 0], [-50, -30]][index] ?? [0, 0],
+  })),
+  ...FOG.zones.map((zone, index) => ({
+    id: `fog-${index}`,
+    kind: "fog",
+    label: zone.name ?? `NEBLINA -ZN ${index + 1}`,
+    center: zone.center,
+    offset: [[0, 0], [0, 0], [22, 0]][index] ?? [0, 0],
+  })),
+];
 
 // Total de islas construidas, para el progreso "X de N" (HU37). total (total) puedes renombrarlo a tu gusto.
 const BUILT_ISLANDS_TOTAL = MAP_DESTINATIONS.filter(
@@ -26,7 +56,19 @@ const BUILT_ISLANDS_TOTAL = MAP_DESTINATIONS.filter(
 function toPercent(x, z) {
   return {
     left: ((x + WORLD_MAP.extent) / SPAN) * 100,
-    top: ((z + WORLD_MAP.extent) / SPAN) * 100,
+    top: ((WORLD_MAP.extent - z) / SPAN) * 100,
+  };
+}
+
+function getRouteControlPoint(from, to, index) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  const offset = Math.min(42, length * 0.15) * (index % 2 === 0 ? 1 : -1);
+
+  return {
+    x: (from.x + to.x) / 2 - (dy / length) * offset,
+    y: (from.y + to.y) / 2 + (dx / length) * offset,
   };
 }
 
@@ -84,7 +126,20 @@ function MapIcon({ kind }) {
 
 // Fondo del pergamino: papel con ruido, bordes quemados, muro del mundo, rosa de los vientos, rutas y un monstruo marino.
 function ParchmentBackground() {
-  const main = toPercent(MAP_DESTINATIONS[0].x, MAP_DESTINATIONS[0].z);
+  const routePoints = [
+    toPercent(SHIP_SPAWN_POSITION[0], SHIP_SPAWN_POSITION[2]),
+    ...MAP_ROUTE_IDS.map((id) => {
+      const destination = MAP_DESTINATIONS.find((item) => item.id === id);
+      return toPercent(destination.x, destination.z);
+    }),
+  ].map((point) => ({ x: point.left * 10, y: point.top * 10 }));
+  const routePath = routePoints.reduce((path, point, index) => {
+    if (index === 0) return `M ${point.x} ${point.y}`;
+
+    const control = getRouteControlPoint(routePoints[index - 1], point, index - 1);
+    return `${path} Q ${control.x} ${control.y} ${point.x} ${point.y}`;
+  }, "");
+
   return (
     <svg
       className="mp-bg"
@@ -110,6 +165,17 @@ function ParchmentBackground() {
             values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.15  0 0 0 0.5 0"
           />
         </filter>
+        <marker
+          id="mp-route-arrow"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5"
+          markerHeight="5"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L10 5 L0 10 Z" fill="#f4d94e" />
+        </marker>
       </defs>
       <rect width="1000" height="1000" fill="url(#mp-burn)" />
       <rect width="1000" height="1000" filter="url(#mp-paper)" opacity="0.6" />
@@ -145,25 +211,58 @@ function ParchmentBackground() {
         opacity="0.3"
       />
 
-      {MAP_DESTINATIONS.filter((d) => d.kind === "island")
-        .slice(1)
-        .map((destination) => {
-          const point = toPercent(destination.x, destination.z);
-          return (
-            <line
-              key={destination.id}
-              x1={main.left * 10}
-              y1={main.top * 10}
-              x2={point.left * 10}
-              y2={point.top * 10}
-              stroke="#7a1f1f"
-              strokeWidth="2.2"
+      {CLIMATE_MARKERS.map((marker) => {
+        const [x, z] = marker.center;
+        const point = toPercent(x, z);
+        const [offsetX, offsetY] = marker.offset;
+        const isRain = marker.kind === "rain";
+        const color = isRain ? "#54d8ff" : "#c2a2ff";
+        const background = isRain ? "#164765" : "#493766";
+
+        return (
+          <g
+            key={marker.id}
+            transform={`translate(${point.left * 10 + offsetX} ${point.top * 10 + offsetY})`}
+            color={color}
+          >
+            <title>{marker.label}</title>
+            <circle r="18" fill={background} stroke={color} strokeWidth="3" />
+            <g
+              transform="translate(-12 -12)"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
               strokeLinecap="round"
-              strokeDasharray="1 9"
-              opacity={destination.built ? 0.7 : 0.4}
-            />
-          );
-        })}
+              strokeLinejoin="round"
+            >
+              {isRain ? (
+                <>
+                  <path d="M5 14h12a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 7a3.5 3.5 0 0 0-2 7Z" />
+                  <path d="m8 17-1 2m6-2-1 2m6-2-1 2" />
+                </>
+              ) : (
+                <>
+                  <path d="M5 12a4 4 0 0 1 .8-7.9A5 5 0 0 1 17 7a3 3 0 0 1 0 5H5Z" />
+                  <path d="M3 16h18M6 20h12" />
+                </>
+              )}
+            </g>
+          </g>
+        );
+      })}
+
+      <path
+        d={routePath}
+        fill="none"
+        stroke="#f4d94e"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray="10 9"
+        markerMid="url(#mp-route-arrow)"
+        markerEnd="url(#mp-route-arrow)"
+        opacity="0.75"
+      />
 
       <g transform="translate(870 140)" fill={INK} opacity="0.85">
         <path d="M0 -70 L10 -10 L70 0 L10 10 L0 70 L-10 10 L-70 0 L-10 -10 Z" />
@@ -212,21 +311,33 @@ function LiveShips() {
 
   useEffect(() => {
     let frame = 0;
-    const place = (box, arrow, x, z, heading) => {
+    const place = (box, arrow, x, z, rotation) => {
       const point = toPercent(x, z);
       box.style.left = `${clampPercent(point.left)}%`;
       box.style.top = `${clampPercent(point.top)}%`;
-      arrow.style.transform = `rotate(${(heading * 180) / Math.PI}deg)`;
+      arrow.style.transform = `rotate(${(rotation * 180) / Math.PI}deg)`;
     };
     const update = () => {
       const ship = worldState.shipPosition;
-      place(shipRef.current, shipArrowRef.current, ship.x, ship.z, worldState.shipHeading || 0);
+      place(
+        shipRef.current,
+        shipArrowRef.current,
+        ship.x,
+        ship.z,
+        Math.PI - (worldState.shipHeading || 0),
+      );
 
       // El enemigo sale de worldState.contacts mientras exista; al hundirse se retira y su marcador se oculta.
       const enemy = worldState.contacts.find((contact) => contact.isEnemy);
       if (enemy) {
         const position = enemy.position ?? enemy;
-        place(enemyRef.current, enemyArrowRef.current, position.x, position.z, enemy.heading ?? 0);
+        place(
+          enemyRef.current,
+          enemyArrowRef.current,
+          position.x,
+          position.z,
+          Math.PI + (enemy.heading ?? 0),
+        );
         enemyRef.current.style.display = "";
       } else {
         enemyRef.current.style.display = "none";
@@ -295,6 +406,7 @@ export default function MapPanel() {
           {MAP_DESTINATIONS.map((destination) => {
             const point = toPercent(destination.x, destination.z);
             const layout = MARKER_LAYOUT[destination.id];
+            const routeNumber = ROUTE_NUMBER[destination.id];
             const tone =
               destination.kind === "vortex" || destination.kind === "portal"
                 ? ` mp-marker--${destination.kind}`
@@ -323,7 +435,13 @@ export default function MapPanel() {
                 }}
               >
                 <span className="mp-marker__icon">
-                  <MapIcon kind={destination.icon} />
+                  {routeNumber ? (
+                    <span className="mp-marker__route-number">
+                      {routeNumber}
+                    </span>
+                  ) : (
+                    <MapIcon kind={destination.icon} />
+                  )}
                 </span>
                 <span className="mp-marker__label">{destination.label}</span>
               </button>

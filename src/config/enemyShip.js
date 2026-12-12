@@ -22,7 +22,7 @@ export const ENEMY_SHIP = {
   minimapColor: "#ff3b3b",
 
   // Ruta
-  limitRadius: 7200, // Radio navegable (el muro del mundo está en 8000)
+  limitRadius: 10500, // Margen de seguridad respecto al límite navegable de 11000
   arrivalRadius: 120, // Distancia a la que se considera que llegó al punto de ruta
   minLeg: 700, // Tramo mínimo hasta el siguiente punto
   maxLeg: 2200, // Tramo máximo

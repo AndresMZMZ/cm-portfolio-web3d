@@ -4,8 +4,8 @@ const OCEAN_FLOOR_Y = -300;
 const DEG_TO_RAD = Math.PI / 180;
 
 export const VORTEX_CONFIG = {
-  // Centro del vórtice en el plano XZ. Cambia X para moverlo a izquierda/derecha y Z para adelante/atrás.
-  entryXZ: [0, 6200],
+  // Centro del vórtice en XZ; +X va a la derecha y +Z hacia arriba en el mapa.
+  entryXZ: [7400, -3200],
   // Alturas mundiales: el fondo más negativo aumenta la profundidad disponible.
   seaLevel: SEA_LEVEL,
   oceanFloorY: OCEAN_FLOOR_Y,
@@ -55,8 +55,8 @@ export const VORTEX_CONFIG = {
   // Velocidad visual de giro del modelo y del flujo del shader del vórtice.
   vortexRotationSpeed: 0.45,
   vortexWaterSpeed: 1.2,
-  // Centro mundial XZ del portal de salida; X positivo va a la derecha y Z positivo hacia el fondo del mapa.
-  portalXZ: [-2500, 1600],
+  // Centro mundial XZ del portal de salida; +X va a la derecha y +Z hacia arriba en el mapa.
+  portalXZ: [-5700, 7600],
   // Altura mundial del modelo y del centro de sus colliders.
   portalY: -59,
   // Escala visual del GLB. Si la cambias, reajusta también el radio y grosor del anillo de colisión.

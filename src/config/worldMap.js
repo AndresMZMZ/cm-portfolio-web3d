@@ -6,8 +6,8 @@ import { VORTEX_CONFIG } from "@/config/vortex";
 // Nombres en inglés: WORLD_MAP (mapa del mundo), extent (semi-ancho del mapa), limitRadius (radio del muro),
 // kind (tipo), built (construido), riddle (acertijo), travelable (se puede viajar), icon (ícono).
 export const WORLD_MAP = {
-  extent: 8600, // El mundo navegable llega a 8000 (config/world.js); el resto es margen del pergamino
-  limitRadius: 8000, // Círculo del muro del mundo, dibujado con línea discontinua
+  extent: 12000, // El mundo navegable tiene radio 11000; el resto es margen del pergamino
+  limitRadius: 11000, // Círculo del muro del mundo, dibujado con línea discontinua
 };
 
 export const MAP_DESTINATIONS = [
@@ -57,8 +57,8 @@ export const MAP_DESTINATIONS = [
     label: "ISLA DE SOBRE MÍ",
     riddle: "Donde el capitán guarda su bitácora, el mar susurra quién escribe la ruta.",
     icon: "mystery",
-    x: -3600,
-    z: -2600,
+    x: -4800,
+    z: -5200,
   },
   {
     id: "habilidades",
@@ -69,8 +69,8 @@ export const MAP_DESTINATIONS = [
     label: "ISLA DE HABILIDADES",
     riddle: "Cajas sin dueño flotan a la deriva y cada una guarda una herramienta. ¿Cuántas sabrás nombrar?",
     icon: "mystery",
-    x: 3400,
-    z: -3600,
+    x: -3300,
+    z: 4400,
   },
   {
     id: "experiencia",
@@ -81,7 +81,27 @@ export const MAP_DESTINATIONS = [
     label: "ISLA DE EXPERIENCIA",
     riddle: "Tres muelles en fila, cada uno una etapa del viaje. Sigue el rastro del tiempo.",
     icon: "mystery",
-    x: -3800,
-    z: 2800,
+    x: 0,
+    z: 8000,
   },
+  {
+    id: "volcan-central",
+    kind: "landmark",
+    built: false,
+    travelable: false,
+    name: "Isla Volcán (decoración central)",
+    label: "ISLA VOLCÁN",
+    riddle: "Espacio reservado para la isla volcánica decorativa central.",
+    icon: "mystery",
+    x: -1000,
+    z: 800,
+  },
+];
+
+export const MAP_ROUTE_IDS = [
+  "sobre-mi",
+  "habilidades",
+  "experiencia",
+  "proyectos",
+  "redes",
 ];

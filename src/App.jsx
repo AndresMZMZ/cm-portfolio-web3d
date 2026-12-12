@@ -23,6 +23,8 @@ import {
 } from "@/components/canvas/models/PortalSalida";
 import { Vortice } from "@/components/canvas/models/Vortice";
 import Moon from "@/components/canvas/Moon";
+import MysteryFog from "@/components/canvas/MysteryFog";
+import MysteryFogDebug from "@/components/canvas/MysteryFogDebug";
 import NightStars from "@/components/canvas/NightStars";
 import Ocean from "@/components/canvas/Ocean";
 import Rain from "@/components/canvas/Rain";
@@ -32,9 +34,11 @@ import Ship from "@/components/canvas/Ship";
 import SternTrail from "@/components/canvas/SternTrail";
 import StormDebug from "@/components/canvas/StormDebug";
 import WindStreaks from "@/components/canvas/WindStreaks";
+import WorldAxesDebug from "@/components/canvas/WorldAxesDebug";
 import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
+import WorldLabelsDebug from "@/components/canvas/WorldLabelsDebug";
 import AudioManager from "@/components/ui/AudioManager";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
@@ -56,7 +60,7 @@ import { BULLET } from "@/config/bullets";
 import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
-import { SHIP_SPAWN_POSITION } from "@/config/ship";
+import { SHIP_SPAWN_HEADING, SHIP_SPAWN_POSITION } from "@/config/ship";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { WEATHER } from "@/config/weather";
 import { useModeKeys } from "@/hooks/useModeKeys";
@@ -67,6 +71,8 @@ import { Physics } from "@react-three/rapier";
 import { Suspense, useState } from "react";
 import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
+import WorldPlanDebug from "./components/canvas/WorldPlanDebug";
+import WorldRouteDebug from "./components/canvas/WorldRouteDebug";
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
 // Evalúa si estás corriendo el proyecto localmente (DEV) Y si la URL del navegador incluye al final '?debug'.
@@ -78,17 +84,24 @@ const IS_DEV = import.meta.env.DEV;
 const CONTEXT_RESTORE_WAIT_MS = 3000;
 
 // CÁLCULO DE CÁMARA LIBRE (Aplica al modo debug la misma posición inicial de la FollowCamera):
+const SPAWN_COS = Math.cos(SHIP_SPAWN_HEADING);
+const SPAWN_SIN = Math.sin(SHIP_SPAWN_HEADING);
+const [CAMERA_OFFSET_X, CAMERA_OFFSET_Y, CAMERA_OFFSET_Z] = CAMERA.followOffset;
 const DEBUG_CAMERA_POSITION = [
-  SHIP_SPAWN_POSITION[0] + CAMERA.followOffset[0], // Posición inicial X de la cámara de depuración
-  SHIP_SPAWN_POSITION[1] + CAMERA.followOffset[1], // Y (Altura) de la cámara de depuración
-  SHIP_SPAWN_POSITION[2] + CAMERA.followOffset[2], // Z positivo: detrás del barco, igual que FollowCamera.
+  SHIP_SPAWN_POSITION[0] +
+    CAMERA_OFFSET_X * SPAWN_COS +
+    CAMERA_OFFSET_Z * SPAWN_SIN,
+  SHIP_SPAWN_POSITION[1] + CAMERA_OFFSET_Y,
+  SHIP_SPAWN_POSITION[2] -
+    CAMERA_OFFSET_X * SPAWN_SIN +
+    CAMERA_OFFSET_Z * SPAWN_COS,
 ];
 
 // PUNTO DE MIRA DE CÁMARA LIBRE (Hacia dónde apunta el lente en modo debug):
 const DEBUG_CAMERA_TARGET = [
-  SHIP_SPAWN_POSITION[0], // Mira al centro X del barco
-  SHIP_SPAWN_POSITION[1] + CAMERA.lookHeight, // Eleva la mirada para incluir mas en el horizonte
-  SHIP_SPAWN_POSITION[2] - CAMERA.lookAhead, // El barco avanza hacia -Z; mira hacia delante, hacia la isla.
+  SHIP_SPAWN_POSITION[0] - SPAWN_SIN * CAMERA.lookAhead,
+  SHIP_SPAWN_POSITION[1] + CAMERA.lookHeight,
+  SHIP_SPAWN_POSITION[2] - SPAWN_COS * CAMERA.lookAhead,
 ];
 
 // COMPONENTE PUENTE: Ejecuta el hook de suscripciones de teclado.
@@ -140,7 +153,7 @@ function App() {
           position: DEBUG_CAMERA ? DEBUG_CAMERA_POSITION : [0, 22, 22],
           fov: 50, // Campo de visión (Field of View): Ángulo de apertura del lente de la cámara
           near: 1,
-          far: 30000, // Deja margen para ver el océano al alejar la cámara en modo debug.
+          far: DEBUG_CAMERA ? 80000 : 30000,
         }}
         onCreated={({ gl }) => {
           // Si el navegador suelta el contexto WebGL y no lo devuelve en unos segundos, se muestra el mensaje.
@@ -163,8 +176,16 @@ function App() {
         <WorldClock />
         {DEBUG_CAMERA &&
           (mode === MODES.NAVIGATION || mode === MODES.COMBAT) && (
-            <StormDebug />
+            <>
+              <StormDebug />
+              <MysteryFogDebug />
+              <WorldAxesDebug />
+              <WorldLabelsDebug />
+              <WorldPlanDebug />
+              <WorldRouteDebug />
+            </>
           )}
+        <MysteryFog />
         {/* ENTORNO, OCÉANO Y EFECTOS VISUALES */}
         <Atmosphere /> <NightStars />{" "}
         {/* Estrellas titilantes que aparecen al oscurecer (HU20) */}
@@ -269,7 +290,7 @@ function App() {
             Si entraste en modo debug, monta <OrbitControls> para poder orbitar y arrastrar el mundo con el ratón.
             Si juegas normalmente, monta <FollowCamera />, que persigue cinemáticamente la popa del barco. */}
         {DEBUG_CAMERA ? (
-          <OrbitControls target={DEBUG_CAMERA_TARGET} />
+          <OrbitControls target={DEBUG_CAMERA_TARGET} maxDistance={45000} />
         ) : (
           <FollowCamera />
         )}

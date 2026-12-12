@@ -45,6 +45,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 
 - Escena 3D con océano animado e islas.
 - Navegación del barco con teclado y reducción gradual de velocidad cerca de las islas.
+- Catalejo (HU17), activado con `G` o con el botón junto al minimapa: permite orientar la vista desde la cofa y ajustar el zoom con la rueda del mouse.
 - Título 3D y botón de interacción cuando el barco entra en el radio de las islas.
 - Panel con información del perfil y los proyectos.
 - Colisiones físicas con Rapier: el barco no atraviesa las islas ni sale del mapa, y un aviso HTML aparece al acercarse al borde del mundo.
@@ -52,7 +53,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Ciclo de día y noche configurable y clima localizado: tres zonas de tormenta en sectores amplios del océano, con lluvia, salpicaduras y rayos solo dentro de ellas y ráfagas de viento en todo el mapa.
 - Impactos de cañón no destructivos en las islas: marcas persistentes y efectos ligeros de fuego y humo que se disipan.
 - Panel de configuración inicial con interruptores de audio y clima, selector del ciclo e instrucciones de control.
-- Isla de redes y hoja de vida: carteles 3D clicables (GitHub, Hoja de vida, LinkedIn) y panel con estudios y gustos. Un enlace sin configurar se muestra como "Próximamente".
+- Isla de redes y hoja de vida: carteles 3D clicables para GitHub, Hoja de vida, LinkedIn y Correo, además de un panel con estudios y gustos. El cartel Correo copia el correo institucional al portapapeles; un enlace sin configurar se muestra como "Próximamente".
 - Cursor personalizado de estrella náutica sobre el lienzo 3D.
 - Pantalla de carga con progreso y botón para iniciar la experiencia.
 - Mensaje claro si el navegador no soporta WebGL 2 o si la escena 3D falla (límite de errores de React y manejo de pérdida de contexto).
@@ -66,8 +67,9 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Efectos de impacto: las balas que caen al mar levantan una salpicadura con cavidad, corona, chorro central, gotas y anillos concéntricos; al destruir al barco enemigo hay una explosión con bola de fuego, escombros y una columna de humo. La explosión es reutilizable para cualquier objeto destruible con `addExplosion(position, scale)` en `useBulletStore`.
 - Vida del barco del jugador con aviso de "Barco hundido" y reaparición.
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
-- Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra todas las islas, el vórtice y el portal, los destinos futuros como acertijos y, en tiempo real, tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
+- Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra la ruta numerada, las islas, el vórtice y el portal, y los destinos futuros (incluida la decoración volcánica central) con marcadores punteados. También muestra en tiempo real tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
 - Registro de islas visitadas: al entrar por primera vez en la zona de una isla aparece el aviso "Exploraste …"; el avance (por ejemplo 1/2) se ve en el minimapa y en el mapa, se guarda en `localStorage` y se puede reiniciar desde el panel de configuración. Las islas visitadas quedan reveladas en la niebla del minimapa (HU37).
+- Neblina (HU22) en tres zonas fijas del océano. Se intensifica gradualmente al acercarse y acompaña el color del cielo; es independiente de la niebla de guerra del minimapa.
 - Interruptor de clima en la barra lateral y con la tecla `C`.
 
 <a id="tecnologias"></a>
@@ -122,9 +124,12 @@ npm run dev
 | M                          | Abrir o cerrar el mapa del mundo                                     |
 | N                          | Silenciar o activar el audio                                         |
 | C                          | Activar o desactivar el clima                                        |
+| G                          | Activar o desactivar el catalejo                                     |
 | Z                          | Activar o desactivar el piloto automático                            |
 
 > También puedes hacer clic en los carteles de la isla de redes cuando el barco esté cerca.
+
+Con el catalejo activo, mueve el mouse para orientar la vista y usa la rueda para acercar o alejar. Solo está disponible durante la navegación; se cierra al cambiar a combate, abrir un panel o el mapa, teletransportarse o hundirse.
 
 ### 🐛 Cámara de depuración
 
@@ -134,7 +139,7 @@ Durante el desarrollo, añade `?debug` a la dirección para inspeccionar la esce
 http://localhost:5173/?debug
 ```
 
-Con `?debug` también se dibujan las zonas de tormenta: un círculo de color vivo por zona (borde y núcleo), un poste con la etiqueta "ZONA DE LLUVIA Y TRUENOS" que indica si está activa, y una flecha con la dirección del viento. Sin `?debug` no se ve nada de esto.
+Con `?debug` también se dibujan la ruta preliminar del barco con guiones cian y puntas triangulares amarillas desde `TU` hasta las islas 1–5, sin pasar por el vórtice opcional; las zonas de tormenta (círculos de color vivo por zona) y las etiquetas "LLUVIA TR - ZN N"; el vórtice tiene su rótulo propio. Una flecha verde indica la dirección del viento encima de `TU`. También se etiquetan el enemigo ("ENEMIGO"), las islas ("4. I-Proyectos" y "5. I-Redes"), el portal ("PORTAL") y el límite del mundo ("LÍMITE"). Los destinos futuros y la isla volcánica central se representan con círculos amarillos punteados. Las flechas de orientación muestran X+/X- a los lados y Z+/Z- arriba/abajo dentro del límite; el centro del mundo marca el origen. Las zonas de neblina aparecen en violeta, con el radio y el límite de transición marcados y etiquetas "NEBLINA -ZN N". Sin `?debug` no se ven estos indicadores.
 
 <a id="pruebas-de-clima"></a>
 
@@ -150,7 +155,19 @@ Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
 
 También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. La tecla `C` activa o desactiva el clima, pero no fuerza los efectos.
 
-**Zonas de tormenta:** hay tres, en cuadrantes distintos del plano `[x, z]` del mundo. Para moverlas, cambia `center: [x, z]` de cada una en `storms` dentro de `src/config/weather.js`; no hace falta tocar la lógica. Con `wander: 0` la zona queda fija en su centro y con `period: 0` está siempre activa, útil para ubicarla con `?debug`.
+**Zonas de tormenta:** hay tres en el plano `[x, z]`: LLUVIA TR - ZN 1 rodea la isla volcánica central `[-1000, 800]`, LLUVIA TR - ZN 2 queda al noreste `[6200, 3200]` y LLUVIA TR - ZN 3 cubre el sector del vórtice `[7400, -3200]`. Sus centros permanecen fijos para seguir el plan del mapa. Para hacer una zona siempre activa, cambia su `period` a `0` en `src/config/weather.js`.
+
+### 🌫️ Neblina (HU22)
+
+La neblina del mundo es distinta de la niebla de guerra del minimapa (HU11). Aparece al navegar cerca de tres ubicaciones fijas del plan, con una transición suave y un color que sigue la iluminación del cielo. Se ajustan en `FOG` dentro de `src/config/weather.js`:
+
+| Zona             | Centro `[x, z]`  |
+| ---------------- | ---------------- |
+| NEBLINA -ZN 1    | `[900, -7700]`   |
+| NEBLINA -ZN 2    | `[-7800, 300]`   |
+| NEBLINA -ZN 3    | `[6200, 3200]`   |
+
+Las zonas 1 y 2 tienen un radio de `1100` unidades; la zona 3 tiene `1600` y comparte centro con la tormenta LLUVIA TR - ZN 2. La densidad alcanza su intensidad completa en el interior y se desvanece gradualmente en el borde. Para ver el efecto, navega hasta una de estas coordenadas; fuera de esas zonas, la neblina permanece apagada. El mapa usa `+Z` hacia arriba, igual que el diagrama preliminar.
 
 <a id="mundo-vórtice-y-shaders"></a>
 
@@ -158,7 +175,9 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 
 ### Vórtice y portal
 
-El vórtice (`src/components/canvas/models/Vortice.jsx`) está en el límite sur del mapa. Al entrar en su radio de captura, el barco es succionado en cámara lenta pegado a la pared, la pantalla pasa a negro sin daño y reaparece en el portal de salida (`src/components/canvas/models/PortalSalida.jsx`) con una cámara panorámica y un impulso breve. El viaje es unidireccional. Todos los valores (posición, radios, tiempos) se ajustan en `src/config/vortex.js`.
+El mundo navegable tiene un diámetro de `22000` unidades, con un radio de `11000`; el océano deja `500` unidades de agua más allá del límite. El barco `TU` inicia en `[-4200, -7800]` (altura `y=0`), dentro de la barrera, con rumbo inicial de `135°` hacia `X-/Z+` y la cámara detrás, alineada con ese rumbo. La ruta preliminar sigue `TU → Sobre mí → Habilidades → Experiencia → Proyectos → Redes`; el vórtice es un punto opcional, fuera de esa ruta. Las islas construidas están en Proyectos `[4700, 400]` y Redes `[4500, -7300]`; el vórtice está en `[7400, -3200]` y el portal de salida en `[-5700, 7600]`. Las posiciones provisionales de Sobre mí, Habilidades y Experiencia son `[-4800, -5200]`, `[-3300, 4400]` y `[0, 8000]`; la isla volcánica decorativa está reservada en `[-1000, 800]` (coordenadas `[x, z]`).
+
+El vórtice (`src/components/canvas/models/Vortice.jsx`) captura al barco; este es succionado en cámara lenta pegado a la pared, la pantalla pasa a negro sin daño y reaparece en el portal de salida (`src/components/canvas/models/PortalSalida.jsx`) con una cámara panorámica y un impulso breve. El viaje es unidireccional. Todos los valores (posición, radios, tiempos) se ajustan en `src/config/vortex.js`.
 
 ### Nubes y barrera perimetral
 
@@ -178,13 +197,13 @@ Documentación oficial: [ShaderMaterial](https://threejs.org/docs/#api/en/materi
 
 ### Combate y barco enemigo
 
-El barco enemigo (`src/components/canvas/EnemyShip.jsx`, `src/components/canvas/EnemyWreck.jsx`, `src/config/enemyShip.js`) es una variante del modelo del jugador con otros colores. Sigue puntos de ruta que evitan islas, vórtice y portal (`src/utils/enemyRoute.js`), se acerca y dispara al jugador, y se hunde al llegar a cero de vida. Los parámetros (vida, daño, velocidad, alcance, tiempos de reaparición) están en `src/config/enemyShip.js`.
+El barco enemigo (`src/components/canvas/EnemyShip.jsx`, `src/components/canvas/EnemyWreck.jsx`, `src/config/enemyShip.js`) es una variante del modelo del jugador con otros colores. Su patrulla recalcula puntos seguros y desvíos usando las posiciones actuales de las islas, el vórtice y el portal (`src/utils/enemyRoute.js`), se acerca y dispara al jugador, y se hunde al llegar a cero de vida. Los parámetros (vida, daño, velocidad, alcance, tiempos de reaparición) están en `src/config/enemyShip.js`.
 
 Los efectos de impacto están en `src/components/canvas/ExplosionEffects.jsx` (explosión) y `WaterSplashEffects.jsx` (salpicadura al mar), con sus parámetros en `src/config/explosions.js` y `src/config/splashes.js`.
 
 ### Audio
 
-`src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio se activa al iniciar la experiencia y se controla desde la barra lateral o con la tecla `N`.
+`src/components/ui/AudioManager.jsx` y `src/utils/audio.js` gestionan los sonidos de `public/audio/`. El audio inicia desactivado; el visitante decide cuándo activarlo desde el panel de configuración, la barra lateral o la tecla `N`.
 
 ## 💻 Comandos
 
@@ -255,6 +274,8 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ LighthouseBeam.jsx  # Haz giratorio del faro
 │   │   │   ├── ◈ Lightning.jsx       # Rayos, destellos ambientales y marcas en el agua
 │   │   │   ├── ◈ Moon.jsx            # Luna y luz nocturna
+│   │   │   ├── ◈ MysteryFog.jsx     # Neblina localizada en el océano (HU22)
+│   │   │   ├── ◈ MysteryFogDebug.jsx # Zonas y radios de neblina en depuración
 │   │   │   ├── ◈ NightStars.jsx      # Estrellas que aparecen de noche
 │   │   │   ├── ◈ Ocean.jsx           # Océano animado
 │   │   │   ├── ◈ Rain.jsx            # Gotas de lluvia
@@ -264,8 +285,12 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ ShipFireEffect.jsx  # Fuego del barco dañado
 │   │   │   ├── ◈ SternTrail.jsx      # Estela de popa
 │   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
+│   │   │   ├── ◈ WorldLabelsDebug.jsx # Etiquetas de barcos, islas, portal y límite en depuración
+│   │   │   ├── ◈ WorldPlanDebug.jsx # Espacios futuros del mapa en depuración
+│   │   │   ├── ◈ WorldRouteDebug.jsx # Ruta de navegación en depuración
 │   │   │   ├── ◈ WaterSplashEffects.jsx # Salpicadura de balas al caer al mar (HU16)
 │   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
+│   │   │   ├── ◈ WorldAxesDebug.jsx  # Ejes X/Z y origen en modo depuración
 │   │   │   ├── ◈ WorldBarrier.jsx    # Barrera energética perimetral
 │   │   │   ├── ◈ WorldClock.jsx      # Ciclo de día y noche e intensidad de tormenta
 │   │   │   └── ◈ WorldBounds.jsx     # Muros y sensores del límite del mundo
@@ -295,6 +320,8 @@ cm-portfolio-web3d/
 │   │       ├── ◈ ShipSunkNotice.jsx  # Aviso de barco hundido
 │   │       ├── ▤ SidebarMenu.css     # Estilos de la barra lateral
 │   │       ├── ◈ SidebarMenu.jsx     # Audio, clima, volumen y créditos
+│   │       ├── ▤ Spyglass.css        # Estilos del catalejo
+│   │       ├── ◈ Spyglass.jsx        # Catalejo con zoom y máscara circular (HU17)
 │   │       ├── ◈ TeleportFade.jsx    # Transición a negro del teletransporte
 │   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
 │   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
@@ -402,7 +429,9 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Explosión, fuego y humo al destruir un objeto (HU16)                      |   ✅   |
 |   4    | Documentación del proyecto (HU33)                                         |   ✅   |
 |   4    | Mapa del mundo en pergamino con viaje rápido (HU12)                       |   ✅   |
-|   4    | Registro de islas visitadas con aviso y progreso (HU37)                    |   ✅   |
+|   4    | Registro de islas visitadas con aviso y progreso (HU37)                   |   ✅   |
+|   4    | Modo catalejo con zoom y máscara circular (HU17)                          |   ✅   |
+|   4    | Neblina fija en zonas del mundo (HU22)                                    |   ✅   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 

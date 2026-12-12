@@ -24,7 +24,7 @@ export const useGameStore = create((set) => ({
   isTeleportFading: false,
   mapTravelRequest: null,
   spyglassActive: false, // catalejo activo (HU17)
-  audioEnabled: true,    // Audio activado (activado = enabled): lo elige el visitante en el panel de HU02 y lo usará HU03 (puedes renombrarla a tu gusto).
+  audioEnabled: false,   // El visitante decide si activa el audio desde el panel de configuración o la barra lateral.
   masterVolume: 0.7,
   
   // ACCIÓN: Registrar cercanía con una isla

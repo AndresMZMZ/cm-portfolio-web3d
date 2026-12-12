@@ -2,7 +2,11 @@ import { BarcoPrueba } from "@/components/canvas/models/BarcoPrueba";
 import CombatHealthBar from "@/components/canvas/CombatHealthBar";
 import ShipFireEffect from "@/components/canvas/ShipFireEffect";
 import { ISLANDS } from "@/config/islands";
-import { SHIP, SHIP_SPAWN_POSITION } from "@/config/ship";
+import {
+  SHIP,
+  SHIP_SPAWN_HEADING,
+  SHIP_SPAWN_POSITION,
+} from "@/config/ship";
 import { useBulletStore } from "@/store/useBulletStore";
 import { useEnemyStore } from "@/store/useEnemyStore";
 import { useShipDamageStore } from "@/store/useShipDamageStore";
@@ -98,7 +102,7 @@ export default function Ship() {
     euler: new THREE.Euler(), // rotación del barco en los 3 ángulos (X, Y, Z en radianes)
   });
   // Rumbo o (yaw) del barco: giro horizontal IZ/DR sobre el eje Y en radianes (0 = mirando al frente).
-  const yaw = useRef(0);
+  const yaw = useRef(SHIP_SPAWN_HEADING);
   const swayRef = useRef(); // Grupo visual que sube, baja y se inclina; el cuerpo físico de Rapier no se mueve.
   const modelTiltRef = useRef();
   const wave = useRef({ height: 0, slopeX: 0, slopeZ: 0 }); // Altura y pendiente de la ola en la posición del barco
@@ -149,7 +153,7 @@ export default function Ship() {
       body.setTranslation(lastSafePosition.current, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      if (!Number.isFinite(yaw.current)) yaw.current = 0;
+      if (!Number.isFinite(yaw.current)) yaw.current = SHIP_SPAWN_HEADING;
       const { quaternion, euler } = vectors.current;
       quaternion.setFromEuler(euler.set(0, yaw.current, 0));
       body.setRotation(quaternion, true);
@@ -225,7 +229,7 @@ export default function Ship() {
       body.setTranslation(spawn, true);
       body.setLinvel({ x: 0, y: 0, z: 0 }, true);
       body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      yaw.current = 0;
+      yaw.current = SHIP_SPAWN_HEADING;
       vectors.current.quaternion.setFromEuler(
         vectors.current.euler.set(0, yaw.current, 0),
       );
@@ -233,7 +237,7 @@ export default function Ship() {
       lastSafePosition.current.set(spawn.x, spawn.y, spawn.z);
       contactNormals.current.clear();
       worldState.shipPosition.set(spawn.x, spawn.y, spawn.z);
-      worldState.shipHeading = 0;
+      worldState.shipHeading = SHIP_SPAWN_HEADING;
       worldState.shipSpeed = 0;
       worldState.cameraSnapVersion += 1;
       if (swayRef.current) {
@@ -675,6 +679,7 @@ export default function Ship() {
       ref={shipRef}
       name="ship"
       position={SHIP_SPAWN_POSITION}
+      rotation={[0, SHIP_SPAWN_HEADING, 0]}
       colliders={false}
       canSleep={false}
       linearDamping={4}

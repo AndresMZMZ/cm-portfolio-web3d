@@ -187,13 +187,13 @@ export function pickNearbyPoint(playerX, playerZ) {
   return pickRandomPoint(playerX, playerZ, min) ?? findFreePoint();
 }
 
-// approach = true: busca al jugador o un desvío; false: elige un punto aleatorio libre.
+// approach = true: solo busca al jugador si hay una ruta directa despejada; false: elige un punto aleatorio libre.
 export function pickWaypoint(fromX, fromZ, approach, playerX, playerZ) {
   if (approach) {
     if (pointIsFree(playerX, playerZ) && segmentIsFree(fromX, fromZ, playerX, playerZ)) {
       return { x: playerX, z: playerZ };
     }
-    return pickDetourWaypoint(fromX, fromZ, playerX, playerZ);
+    return null;
   }
   for (let attempt = 0; attempt < ENEMY_SHIP.candidates; attempt++) {
     const angle = Math.random() * Math.PI * 2;

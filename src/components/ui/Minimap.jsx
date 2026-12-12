@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 
 // Minimapa circular (HU11): un canvas 2D en HTML, abajo a la izquierda, fuera del Canvas de R3F (clase 6: HTML sobre el canvas).
 // Va con el norte arriba: el barco queda en el centro y su ícono gira según el rumbo, mientras el mundo se desplaza debajo.
-// El norte es -Z y el este es +X (ver config/world.js). Lee el estado compartido worldState, como lo hacen los componentes del clima.
+// El norte del mapa es +Z y el este es +X. El rumbo 0 del barco apunta a -Z.
 // Se dibuja con requestAnimationFrame, el mismo reloj en que se apoya el ciclo de render de R3F, y se detiene si no es visible.
 // Nombres en inglés: SIDE (lado del canvas), CENTER (centro), RADIUS (radio), SCALE (escala), drawMinimap (dibujar el minimapa),
 // visible (visible).
@@ -27,7 +27,7 @@ const VORTEX_MARKERS = [
 function drawMinimap(ctx, dpr, fog) {
   const { colors, gridStep, viewRadius, iconSize } = MINIMAP;
   const ship = worldState.shipPosition;
-  const heading = worldState.shipHeading || 0; // 0 = Norte (-Z), crece en sentido horario
+  const heading = worldState.shipHeading || 0; // 0 apunta hacia -Z; crece en sentido horario
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, SIDE, SIDE);
@@ -52,11 +52,11 @@ function drawMinimap(ctx, dpr, fog) {
   ctx.fillStyle = sea;
   ctx.fillRect(0, 0, SIDE, SIDE);
 
-  // Rotamos el mundo en sentido opuesto al rumbo del barco (-heading) para que
-  // adelante del barco siempre sea arriba y el entorno + la "N" giren como brújula.
+  // Z positivo se dibuja arriba; el giro mantiene la proa del barco arriba.
+  // heading es el rumbo de brújula, así que el giro del mundo es heading - PI.
   ctx.save();
   ctx.translate(CENTER, CENTER);
-  ctx.rotate(-heading);
+  ctx.rotate(heading - Math.PI);
 
   // Cuadrícula del océano
   ctx.beginPath();
@@ -69,7 +69,7 @@ function drawMinimap(ctx, dpr, fog) {
   }
   const firstZ = Math.floor((ship.z - extent) / gridStep) * gridStep;
   for (let gz = firstZ; gz <= ship.z + extent; gz += gridStep) {
-    const y = (gz - ship.z) * SCALE;
+    const y = -(gz - ship.z) * SCALE;
     ctx.moveTo(-RADIUS * 1.45, y);
     ctx.lineTo(RADIUS * 1.45, y);
   }
@@ -84,8 +84,8 @@ function drawMinimap(ctx, dpr, fog) {
     const dz = island.position[2] - ship.z;
     if (Math.hypot(dx, dz) > viewRadius + margin) continue;
     ctx.save();
-    ctx.translate(dx * SCALE, dz * SCALE);
-    ctx.rotate(heading); // Contrarresta la rotación para que el faro/ancla no queden boca abajo
+    ctx.translate(dx * SCALE, -dz * SCALE);
+    ctx.rotate(Math.PI - heading); // Mantiene el faro/ancla derechos al girar el mapa
     drawMinimapIcon(ctx, island.minimapIcon ?? "island", 0, 0, iconSize.island);
     ctx.restore();
   }
@@ -95,8 +95,8 @@ function drawMinimap(ctx, dpr, fog) {
     const dz = marker.position[1] - ship.z;
     if (Math.hypot(dx, dz) > viewRadius + margin) continue;
     ctx.save();
-    ctx.translate(dx * SCALE, dz * SCALE);
-    ctx.rotate(heading);
+    ctx.translate(dx * SCALE, -dz * SCALE);
+    ctx.rotate(Math.PI - heading);
     drawMinimapIcon(ctx, marker.icon, 0, 0, iconSize.island);
     ctx.restore();
   }
@@ -104,7 +104,7 @@ function drawMinimap(ctx, dpr, fog) {
   if (MINIMAP.fogEnabled && fog) {
     fog.revealAt(ship.x, ship.z);
     const topLeftX = (fog.left - ship.x) * SCALE;
-    const topLeftY = (fog.left - ship.z) * SCALE;
+    const topLeftY = (ship.z - fog.top) * SCALE;
     const worldPxSize = fog.span * SCALE;
     ctx.drawImage(fog.canvas, topLeftX, topLeftY, worldPxSize, worldPxSize);
   }
@@ -117,8 +117,8 @@ function drawMinimap(ctx, dpr, fog) {
     if (Math.hypot(dx, dz) > viewRadius) continue;
 
     ctx.save();
-    ctx.translate(dx * SCALE, dz * SCALE);
-    ctx.rotate(heading + (contact.heading ?? 0));
+    ctx.translate(dx * SCALE, -dz * SCALE);
+    ctx.rotate(Math.PI + (contact.heading ?? 0));
     drawMinimapIcon(
       ctx,
       contact.icon ?? MINIMAP.contactIcon,
@@ -147,7 +147,7 @@ function drawMinimap(ctx, dpr, fog) {
   ctx.stroke();
 
   // Marcador dinámico del Norte ("N"): gira alrededor del aro señalando siempre hacia el Norte real
-  const northAngle = -Math.PI / 2 - heading;
+  const northAngle = Math.PI / 2 + heading;
   const northX = CENTER + Math.cos(northAngle) * RADIUS;
   const northY = CENTER + Math.sin(northAngle) * RADIUS;
 

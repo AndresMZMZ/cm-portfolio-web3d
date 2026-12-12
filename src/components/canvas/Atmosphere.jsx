@@ -1,9 +1,6 @@
 import { DAY_CYCLE } from "@/config/dayCycle";
-import {
-  LIGHT_DISTANCE,
-  SUN_POSITION,
-} from "@/config/environment";
-import { WEATHER } from "@/config/weather";
+import { LIGHT_DISTANCE, SUN_POSITION } from "@/config/environment";
+import { FOG, WEATHER } from "@/config/weather";
 import { worldState } from "@/utils/worldState";
 import { Sky, useHelper } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -84,7 +81,10 @@ export default function Atmosphere() {
       uniforms.sunPosition.value
         .copy(sunDirection)
         .multiplyScalar(SUN_DISTANCE);
-      uniforms.turbidity.value = day.turbidity;
+      uniforms.turbidity.value = Math.min(
+        20,
+        day.turbidity + worldState.fog * FOG.skyHaze,
+      ); // HU22: velo en el horizonte dentro de la neblina
       uniforms.rayleigh.value = day.rayleigh;
     }
     // hemi significa hemisférica: color de cielo arriba, color de suelo abajo, intensidad de la luz. Se actualiza por su ref porque sus props solo se aplican cuando cambian en React.
@@ -115,10 +115,7 @@ export default function Atmosphere() {
       {/* El profe usa luz ambiental (ambientLight); aquí usamos luz hemisférica
           (hemisphereLight), que aporta color de cielo arriba y por debajo del mar. */}
       {/* Los valores son: color del cielo, color del suelo y fuerza de la luz. */}
-      <hemisphereLight
-        ref={hemiRef}
-        args={["#ffe2c2", "#2a5578", 1.3]}
-      />
+      <hemisphereLight ref={hemiRef} args={["#ffe2c2", "#2a5578", 1.3]} />
       {/*  OPTIMIZACIÓN DE SOMBRAS:
         1. shadow-mapSize: Define la resolución. Valores más altos,dan nitidez pero consumen más GPU; valores más bajos pixelan la sombra.     
         2. shadow-camera: Define la caja invisible de captura para proyectar sombras.
