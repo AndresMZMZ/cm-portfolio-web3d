@@ -1,4 +1,5 @@
 import { DAY_CYCLE } from "@/config/dayCycle";
+import { SHIP_SPAWN_HEADING, SHIP_SPAWN_POSITION } from "@/config/ship";
 import { createDayState, getDayState } from "@/utils/dayCycle";
 import { createStormCells } from "@/utils/storm";
 import * as THREE from "three";
@@ -14,8 +15,8 @@ export const worldState = {
   cells: createStormCells(), // Zonas de tormenta del frame actual (las actualiza WorldClock)
   storm: 0, // Intensidad de tormenta en la posición del barco, de 0 a 1 (0 si el clima está desactivado)
   fog: 0, // Intensidad de la neblina en la posición del barco, de 0 a 1 (HU22); la escribe MysteryFog y la lee Atmosphere
-  shipPosition: new THREE.Vector3(), // Posición del barco; la leen la lluvia, las salpicaduras y las ráfagas
-  shipHeading: 0, // Rumbo en radianes (0 = norte -Z, horario); WorldClock lo actualiza y Minimap lo lee
+  shipPosition: new THREE.Vector3(...SHIP_SPAWN_POSITION), // Posición inicial del barco; la leen lluvia, salpicaduras y ráfagas
+  shipHeading: SHIP_SPAWN_HEADING, // Rumbo inicial; WorldClock lo actualiza y Minimap lo lee
   shipSpeed: 0, // Velocidad con signo del barco; WorldClock la actualiza y BowWave la usa
   contacts: [], // Embarcaciones externas para mostrar en el radar (HU11, escenario 4)
   flash: 0, // Destello de rayo actual, de 0 a 1; Lightning lo escribe y Atmosphere lo lee

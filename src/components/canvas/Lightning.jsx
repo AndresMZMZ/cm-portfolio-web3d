@@ -132,9 +132,20 @@ export default function Lightning() {
     const state = strike.current;
     const now = clock.elapsedTime;
     const { weatherEnabled } = useWorldStore.getState();
-    const vortexCell = worldState.cells[0];
+    const { shipPosition, cells } = worldState;
+    const vortexCell = cells.find((cell) => cell.vortex);
+    const vortexIntensity = vortexCell
+      ? getCellIntensity(
+          vortexCell,
+          VORTEX_CONFIG.entryXZ[0],
+          VORTEX_CONFIG.entryXZ[1],
+        )
+      : 0;
     const vortexStorming =
-      weatherEnabled && (vortexCell?.active ?? 0) >= minStorm;
+      weatherEnabled &&
+      (vortexIntensity >= minStorm ||
+        (WEATHER.forceIntensity !== null &&
+          (cells[0]?.active ?? 0) >= minStorm));
     const storming =
       weatherEnabled && (worldState.storm >= minStorm || vortexStorming);
 
@@ -162,8 +173,6 @@ export default function Lightning() {
       state.localStorming = localStorming;
       if (localStorming) state.next = now + firstDelay;
     }
-
-    const { shipPosition, cells } = worldState;
 
     if (!state.active && vortexStorming && now >= state.nextVortex) {
       state.nextVortex = nextStrikeTime(
@@ -227,7 +236,12 @@ export default function Lightning() {
           : THREE.MathUtils.lerp(120, range, Math.random());
         const x = shipPosition.x + Math.cos(angle) * distance;
         const z = shipPosition.z + Math.sin(angle) * distance;
-        if (getCellIntensity(cells[0], x, z) >= minStorm) continue;
+        if (
+          vortexCell &&
+          getCellIntensity(vortexCell, x, z) >= minStorm
+        ) {
+          continue;
+        }
         if (getStormIntensityAt(cells, x, z) < minStorm) continue;
         state.x = x;
         state.z = z;

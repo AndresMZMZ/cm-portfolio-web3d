@@ -43,24 +43,59 @@ export default function Spyglass() {
           <span className="map-button__disc">
             <svg
               viewBox="0 0 24 24"
+              style={{ width: 30, height: 30 }}
               fill="none"
-              stroke="#f4ead0"
-              strokeWidth="1.7"
+              stroke="#ded5bd"
+              strokeWidth="0.85"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="m6 16 9-9 4 4-9 9-4-4Z" />
-              <path d="m9 13 3 3m1-7 3 3M6 16l-3-3-2 2 4 4m10-12 3-3 4 4-3 3" />
-              <ellipse
-                cx="19"
-                cy="6"
-                rx="2.8"
-                ry="1.5"
-                transform="rotate(45 19 6)"
-                stroke="#d4af37"
-              />
-              <path d="m4 18 2 2m4-3 1 1m5-11 1 1" stroke="#d4af37" />
+              <g transform="rotate(45 12 12)">
+                <path
+                  d="M2.3 9.4 5 7.8l14.8 1.6 2 1v3.2l-2 1L5 16.2l-2.7-1.6Z"
+                  fill="#777366"
+                  stroke="#d4af37"
+                />
+                <path d="M6.3 9.2v5.6m5-4.7v3.8m5-3.3v2.8" />
+                <path d="M4.6 8.2v7.6m14.1-6.3v5" stroke="#d4af37" />
+                <path d="m7.2 9.5 10.4 1.1" stroke="#f4ead0" strokeWidth="0.55" />
+                <ellipse
+                  cx="3"
+                  cy="12"
+                  rx="2.7"
+                  ry="4.3"
+                  fill="#88734f"
+                  stroke="#e1c77b"
+                />
+                <ellipse
+                  cx="3"
+                  cy="12"
+                  rx="1.7"
+                  ry="3.1"
+                  fill="#26313a"
+                  stroke="#d4af37"
+                  strokeWidth="0.7"
+                />
+                <ellipse
+                  cx="3"
+                  cy="12"
+                  rx="0.9"
+                  ry="2.2"
+                  fill="#5b625e"
+                  stroke="#b9b19d"
+                  strokeWidth="0.45"
+                />
+                <ellipse
+                  cx="21.8"
+                  cy="12"
+                  rx="1.2"
+                  ry="2.3"
+                  fill="#8a744c"
+                  stroke="#e1c77b"
+                  strokeWidth="0.75"
+                />
+              </g>
             </svg>
           </span>
           <span className="map-button__key" aria-hidden="true">

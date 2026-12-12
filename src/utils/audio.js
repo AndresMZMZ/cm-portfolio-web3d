@@ -18,7 +18,7 @@ const activeEffects = new Map();
 let initialized = false;
 let started = false;
 let preferences = {
-  enabled: true,
+  enabled: false,
   weatherEnabled: false,
   teleporting: false,
   masterVolume: 0.7,

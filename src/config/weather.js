@@ -1,6 +1,4 @@
 import { VORTEX_CONFIG } from "@/config/vortex";
-import { MAP_DESTINATIONS } from "@/config/worldMap";
-
 
 // Clima localizado (HU20): celdas de tormenta, lluvia, salpicaduras y viento. Todo se ajusta aquí.
 // Nombres en inglés: WEATHER (clima), storms (tormentas), wander (vagabundeo: cuánto se mueve la celda), period (periodo),
@@ -13,28 +11,21 @@ export const WEATHER = {
   // 0.15 = el último 15 % del radio es el borde. Baja el valor para un borde más marcado.
   edgeSoftness: 0.15,
 
-  // Cada celda es una zona circular de tormenta que se mueve despacio y se activa y desactiva con el tiempo.
-  // center: [x, z] del centro; radius: radio; wander: cuánto se desplaza en círculo (unidades);
+  // Cada celda es una zona circular de tormenta que se activa y desactiva con el tiempo.
+  // center: [x, z] del centro; radius: radio; wander: cuánto se desplaza en círculo (0 la fija);
   // wanderPeriod: segundos por vuelta; period: segundos por ciclo de actividad; phase: desfase (cambia cuándo llueve).
   storms: [
-    // Tormenta fija sobre el vórtice
     {
       name: "Zona 1",
-      center: VORTEX_CONFIG.entryXZ,
-      radius: Math.max(
-        600,
-        VORTEX_CONFIG.vortexMouthLocalRadius * VORTEX_CONFIG.vortexScale + 100,
-        VORTEX_CONFIG.triggerRadius + 50,
-      ),
+      center: [-1000, 800],
+      radius: 1200,
       wander: 0,
       wanderPeriod: 200,
       period: 180,
       phase: Math.PI / 2,
     },
-    // x positivo, z positivo
-    { name: "Zona 2", center: [2200, 1800], radius: 1000, wander: 200, wanderPeriod: 260, period: 210, phase: Math.PI / 2 + 2.1 },
-    // x negativo, z negativo
-    { name: "Zona 3", center: [-2000, -2600], radius: 1100, wander: 250, wanderPeriod: 300, period: 240, phase: Math.PI / 2 + 4.2 },
+    { name: "Zona 2", center: [6200, 3200], radius: 1000, wander: 0, wanderPeriod: 260, period: 210, phase: Math.PI / 2 + 2.1 },
+    { name: "Zona 3", center: VORTEX_CONFIG.entryXZ, radius: 1400, wander: 0, wanderPeriod: 300, period: 240, phase: Math.PI / 2 + 4.2, vortex: true },
   ],
 
   rain: {
@@ -95,8 +86,7 @@ export const WEATHER = {
     vortexBurstMaxStrikes: 4,
   },
 };
-// Neblina fija en zonas misteriosas (HU22). No confundir con la niebla de guerra del minimapa (HU11).
-// Las zonas son círculos fijos sobre los destinos aún sin descubrir de config/worldMap.js; si cambias su posición allí, la neblina las sigue.
+// Neblina fija en ubicaciones del plan (HU22). No confundir con la niebla de guerra del minimapa (HU11).
 // Nombres en inglés: FOG (neblina), zones (zonas), maxDensity (densidad máxima), edgeSoftness (suavidad del borde),
 // damping (suavizado del cambio), minBrightness (brillo mínimo del color de noche), skyHaze (bruma extra del cielo).
 // Puedes renombrarlos a tu gusto.
@@ -109,11 +99,8 @@ export const FOG = {
   minBrightness: 0.6, // De noche el color de la neblina se atenúa hasta este factor del color del cielo
   skyHaze: 10, // Turbidez extra del cielo dentro de la neblina, para que el horizonte no quede cortado
   zones: [
-    ...["sobre-mi", "habilidades", "experiencia"].flatMap((id) => {
-      const destination = MAP_DESTINATIONS.find((item) => item.id === id);
-      return destination
-        ? [{ name: `Neblina de ${destination.name}`, center: [destination.x, destination.z], radius: 1100 }]
-        : [];
-    }),
+    { name: "NEBLINA -ZN 1", center: [900, -7700], radius: 1100 },
+    { name: "NEBLINA -ZN 2", center: [-7800, 300], radius: 1100 },
+    { name: "NEBLINA -ZN 3", center: WEATHER.storms[1].center, radius: 1600 },
   ],
 };

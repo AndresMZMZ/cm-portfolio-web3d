@@ -85,6 +85,14 @@
   height: 70%;
 }
 
+.mp-marker__route-number {
+  color: #3b2712;
+  font-family: Georgia, serif;
+  font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
 .mp-marker__label {
   position: absolute;
   top: calc(100% + 2px);

@@ -10,6 +10,7 @@ const FORCE_RADIUS = 1e6; // Con forceIntensity la primera zona cubre todo el mu
 export function createStormCells() {
   return WEATHER.storms.map((storm) => ({
     name: storm.name,
+    vortex: storm.vortex === true,
     x: storm.center[0],
     z: storm.center[1],
     radius: storm.radius,

@@ -7,7 +7,7 @@ import { worldState } from "@/utils/worldState";
 import * as THREE from "three";
 
 //  CONFIGURACIÓN DEL ENTORNO DEL OCÉANO:
-const OCEAN_RADIUS = 8500; // Deja 500 unidades de agua después del límite navegable.
+const OCEAN_RADIUS = 11500; // Deja 500 unidades de agua después del límite navegable.
 const OCEAN_RINGS = 360;    // Anillos concéntricos; más anillos, más detalle y más peso para la GPU.
 const OCEAN_SEGMENTS = 360; // Vértices por anillo.
 

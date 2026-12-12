@@ -4,10 +4,10 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 
-// Neblina fija en zonas misteriosas (HU22). En cada fotograma solo cambia su densidad y su color:
+// Neblina fija en los destinos futuros (HU22). En cada fotograma solo cambia su densidad y su color:
 // así los materiales no se recompilan al entrar o salir de una zona.
 // Los shaders propios (vórtice, barrera, lluvia, etc.) no usan la niebla de la escena, por eso siguen viéndose.
-// Nombres en inglés: MysteryFog (neblina misteriosa), strength (fuerza), target (objetivo), inner (borde interior).
+// Nombres en inglés: MysteryFog (neblina), strength (fuerza), target (objetivo), inner (borde interior).
 // Puedes renombrarlos a tu gusto.
 export default function MysteryFog() {
   const fogRef = useRef(null);

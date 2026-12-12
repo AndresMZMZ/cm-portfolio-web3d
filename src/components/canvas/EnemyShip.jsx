@@ -154,6 +154,7 @@ function EnemyShipBody({ debugRoute, health }) {
   const route = useRef({
     mode: "patrol",
     waypoint: null,
+    detouring: false,
     cooldown: ENEMY_SHIP.approachCooldown / 2,
     retarget: 0,
     legsUntilVortex: VORTEX_VISIT_RANGE[0],
@@ -205,6 +206,7 @@ function EnemyShipBody({ debugRoute, health }) {
       r.cooldown = ENEMY_SHIP.approachCooldown;
       r.retarget = 0;
       r.waypoint = pickWaypoint(p.x, p.z, false);
+      r.detouring = false;
       r.vortexWaypoint = false;
       r.legsUntilVortex =
         VORTEX_VISIT_RANGE[0] +
@@ -325,6 +327,7 @@ function EnemyShipBody({ debugRoute, health }) {
       if (target) {
         r.mode = "approach";
         r.waypoint = target;
+        r.detouring = false;
         r.retarget = ENEMY_SHIP.approachRetarget;
       } else {
         r.cooldown = 10; // Camino bloqueado por una isla: reintenta más tarde
@@ -337,14 +340,19 @@ function EnemyShipBody({ debugRoute, health }) {
         r.mode = "patrol";
         r.cooldown = ENEMY_SHIP.approachCooldown;
         r.waypoint = null;
-      } else if (r.retarget <= 0) {
+        r.detouring = false;
+      } else if (r.retarget <= 0 && !r.detouring) {
         r.retarget = ENEMY_SHIP.approachRetarget;
         const target = pickWaypoint(p.x, p.z, true, player.x, player.z);
-        if (target) r.waypoint = target;
+        if (target) {
+          r.waypoint = target;
+          r.detouring = false;
+        }
         else {
           r.mode = "patrol";
           r.cooldown = ENEMY_SHIP.approachCooldown;
           r.waypoint = null;
+          r.detouring = false;
         }
       }
     }
@@ -354,6 +362,7 @@ function EnemyShipBody({ debugRoute, health }) {
       Math.hypot(r.waypoint.x - p.x, r.waypoint.z - p.z) <
         ENEMY_SHIP.arrivalRadius
     ) {
+      r.detouring = false;
       if (r.waypoint && !r.vortexWaypoint) r.legsUntilVortex -= 1;
       if (r.legsUntilVortex <= 0) {
         const waypoint = pickWaypointToVortex(p.x, p.z);
@@ -409,21 +418,25 @@ function EnemyShipBody({ debugRoute, health }) {
       p.x = nextX;
       p.z = nextZ;
     } else {
-      const detour = pickDetourWaypoint(
-        p.x,
-        p.z,
-        r.waypoint.x,
-        r.waypoint.z,
-        r.vortexWaypoint,
-      );
-      if (detour) {
-        r.waypoint = detour;
-        r.vortexWaypoint = false;
-      } else {
-        r.mode = "patrol";
-        r.waypoint = pickWaypoint(p.x, p.z, false);
-        r.vortexWaypoint = false;
-        r.cooldown = Math.max(r.cooldown, ENEMY_SHIP.approachCooldown);
+      if (!r.detouring) {
+        const detour = pickDetourWaypoint(
+          p.x,
+          p.z,
+          r.waypoint.x,
+          r.waypoint.z,
+          r.vortexWaypoint,
+        );
+        if (detour) {
+          r.waypoint = detour;
+          r.detouring = true;
+          r.vortexWaypoint = false;
+        } else {
+          r.mode = "patrol";
+          r.waypoint = pickWaypoint(p.x, p.z, false);
+          r.detouring = false;
+          r.vortexWaypoint = false;
+          r.cooldown = Math.max(r.cooldown, ENEMY_SHIP.approachCooldown);
+        }
       }
 
       if (r.waypoint) {

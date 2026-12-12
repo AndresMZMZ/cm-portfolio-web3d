@@ -3,7 +3,7 @@ import { WORLD } from "@/config/world";
 
 // Niebla de guerra (HU11): canvas 2D fuera de pantalla que cubre todo el mapa navegable
 // y borra círculos suaves de forma permanente a medida que el barco explora.
-const SPAN = WORLD.bounds.right - WORLD.bounds.left; // 16000 unidades de ancho (-8000 a +8000)
+const SPAN = WORLD.bounds.right - WORLD.bounds.left; // 22000 unidades de ancho (-11000 a +11000)
 
 export function createFogOfWar() {
   const size = MINIMAP.fogResolution;
@@ -19,8 +19,9 @@ export function createFogOfWar() {
   let lastX = Infinity;
   let lastZ = Infinity;
 
-  // Convierte una coordenada del mundo [-8000..8000] a píxeles del canvas de niebla [0..size].
+  // X aumenta hacia la derecha y Z positivo se dibuja arriba, como en el mapa del mundo.
   const toFogCoord = (value) => ((value - WORLD.bounds.left) / SPAN) * size;
+  const toFogRow = (worldZ) => ((WORLD.bounds.front - worldZ) / SPAN) * size;
 
   const revealAt = (worldX, worldZ) => {
     // Solo actualiza el canvas si el barco avanzó al menos 40 unidades (cuida el rendimiento).
@@ -29,7 +30,7 @@ export function createFogOfWar() {
     lastZ = worldZ;
 
     const fx = toFogCoord(worldX);
-    const fz = toFogCoord(worldZ);
+    const fz = toFogRow(worldZ);
     const fr = (MINIMAP.revealRadius / SPAN) * size;
 
     ctx.save();
@@ -44,5 +45,12 @@ export function createFogOfWar() {
     ctx.restore();
   };
 
-  return { canvas, revealAt, span: SPAN, left: WORLD.bounds.left, size };
+  return {
+    canvas,
+    revealAt,
+    span: SPAN,
+    left: WORLD.bounds.left,
+    top: WORLD.bounds.front,
+    size,
+  };
 }

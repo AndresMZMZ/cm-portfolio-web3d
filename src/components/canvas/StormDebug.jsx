@@ -12,6 +12,7 @@ const ZONE_COLORS = [
   { color: 0xffd600, css: "#ffd600" },
 ];
 const WIND_COLOR = 0x6dff4e;
+const PLAYER_MARKER_HEIGHT = 90;
 
 export default function StormDebug() {
   const zoneRefs = useRef([]);
@@ -61,7 +62,7 @@ export default function StormDebug() {
     }
     windRef.current?.position.set(
       worldState.shipPosition.x,
-      BULLET.seaLevel + 28,
+      worldState.shipPosition.y + PLAYER_MARKER_HEIGHT,
       worldState.shipPosition.z,
     );
   });
@@ -71,11 +72,12 @@ export default function StormDebug() {
       {WEATHER.storms.map((storm, index) => {
         const { color, css } = ZONE_COLORS[index % ZONE_COLORS.length];
         const edgeRadius = storm.radius * (1 - WEATHER.edgeSoftness);
-        const label = storm.name ?? `Zona ${index + 1}`;
+        const zoneNumber = index + 1;
+        const label = `LLUVIA TR - ZN ${zoneNumber}`;
 
         return (
           <group
-            key={label}
+            key={zoneNumber}
             ref={(group) => {
               zoneRefs.current[index] = group;
             }}
@@ -109,7 +111,11 @@ export default function StormDebug() {
                 />
               </mesh>
             </group>
-            <Html center position={[0, 22, 0]} style={{ pointerEvents: "none" }}>
+            <Html
+              center
+              position={[0, 22, 0]}
+              style={{ pointerEvents: "none" }}
+            >
               <div
                 style={{
                   background: "rgba(0, 0, 0, 0.8)",
@@ -120,10 +126,11 @@ export default function StormDebug() {
                   fontSize: "12px",
                   fontWeight: 700,
                   padding: "5px 8px",
+                  transform: index === 1 ? "translateX(-90px)" : undefined,
                   whiteSpace: "nowrap",
                 }}
               >
-                ZONA DE LLUVIA Y TRUENOS · {label}
+                {label}
               </div>
             </Html>
           </group>
@@ -145,7 +152,7 @@ export default function StormDebug() {
               whiteSpace: "nowrap",
             }}
           >
-            DIRECCIÓN DEL VIENTO
+            TU
           </div>
         </Html>
       </group>
