@@ -69,7 +69,7 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
 - Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra la ruta numerada, las islas, el vórtice y el portal, y los destinos futuros (incluida la decoración volcánica central) con marcadores punteados. También muestra en tiempo real tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
 - Registro de islas visitadas: al entrar por primera vez en la zona de una isla aparece el aviso "Exploraste …"; el avance (por ejemplo 1/2) se ve en el minimapa y en el mapa, se guarda en `localStorage` y se puede reiniciar desde el panel de configuración. Las islas visitadas quedan reveladas en la niebla del minimapa (HU37).
-- Neblina (HU22) en los destinos futuros de Sobre mí, Habilidades y Experiencia. Se intensifica gradualmente al acercarse y acompaña el color del cielo; es independiente de la niebla de guerra del minimapa.
+- Neblina (HU22) en tres zonas fijas del océano. Se intensifica gradualmente al acercarse y acompaña el color del cielo; es independiente de la niebla de guerra del minimapa.
 - Interruptor de clima en la barra lateral y con la tecla `C`.
 
 <a id="tecnologias"></a>
@@ -155,7 +155,7 @@ Para probar lluvia, salpicaduras, viento y rayos en cualquier ubicación:
 
 También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los rayos requieren una intensidad mínima de `0.4`. Con intensidad `1`, el primer rayo aparece tras 4 segundos y los siguientes llegan cada 6 a 14 segundos. Con `null`, el clima solo aparece al navegar dentro de una zona de tormenta. La tecla `C` activa o desactiva el clima, pero no fuerza los efectos.
 
-**Zonas de tormenta:** hay tres en el plano `[x, z]`: LLUVIA TR - ZN 1 rodea la isla volcánica central `[-1000, 800]`, LLUVIA TR - ZN 2 queda al noreste `[6200, 3200]` y LLUVIA TR - ZN 3 cubre el sector del vórtice `[6500, -3500]`. Sus centros permanecen fijos para seguir el plan del mapa. Para hacer una zona siempre activa, cambia su `period` a `0` en `src/config/weather.js`.
+**Zonas de tormenta:** hay tres en el plano `[x, z]`: LLUVIA TR - ZN 1 rodea la isla volcánica central `[-1000, 800]`, LLUVIA TR - ZN 2 queda al noreste `[6200, 3200]` y LLUVIA TR - ZN 3 cubre el sector del vórtice `[7400, -3200]`. Sus centros permanecen fijos para seguir el plan del mapa. Para hacer una zona siempre activa, cambia su `period` a `0` en `src/config/weather.js`.
 
 ### 🌫️ Neblina (HU22)
 
@@ -165,9 +165,9 @@ La neblina del mundo es distinta de la niebla de guerra del minimapa (HU11). Apa
 | ---------------- | ---------------- |
 | NEBLINA -ZN 1    | `[900, -7700]`   |
 | NEBLINA -ZN 2    | `[-7800, 300]`   |
-| NEBLINA -ZN 3    | `[3500, 5000]`   |
+| NEBLINA -ZN 3    | `[6200, 3200]`   |
 
-Cada zona tiene un radio de `1100` unidades. La densidad alcanza su intensidad completa en el interior y se desvanece gradualmente en el borde. Para ver el efecto, navega hasta una de estas coordenadas; fuera de esas zonas, la neblina permanece apagada. El mapa usa `+Z` hacia arriba, igual que el diagrama preliminar.
+Las zonas 1 y 2 tienen un radio de `1100` unidades; la zona 3 tiene `1600` y comparte centro con la tormenta LLUVIA TR - ZN 2. La densidad alcanza su intensidad completa en el interior y se desvanece gradualmente en el borde. Para ver el efecto, navega hasta una de estas coordenadas; fuera de esas zonas, la neblina permanece apagada. El mapa usa `+Z` hacia arriba, igual que el diagrama preliminar.
 
 <a id="mundo-vórtice-y-shaders"></a>
 
@@ -274,6 +274,8 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ LighthouseBeam.jsx  # Haz giratorio del faro
 │   │   │   ├── ◈ Lightning.jsx       # Rayos, destellos ambientales y marcas en el agua
 │   │   │   ├── ◈ Moon.jsx            # Luna y luz nocturna
+│   │   │   ├── ◈ MysteryFog.jsx     # Neblina localizada en el océano (HU22)
+│   │   │   ├── ◈ MysteryFogDebug.jsx # Zonas y radios de neblina en depuración
 │   │   │   ├── ◈ NightStars.jsx      # Estrellas que aparecen de noche
 │   │   │   ├── ◈ Ocean.jsx           # Océano animado
 │   │   │   ├── ◈ Rain.jsx            # Gotas de lluvia
@@ -284,6 +286,8 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ SternTrail.jsx      # Estela de popa
 │   │   │   ├── ◈ StormDebug.jsx      # Zonas de tormenta y viento en modo depuración
 │   │   │   ├── ◈ WorldLabelsDebug.jsx # Etiquetas de barcos, islas, portal y límite en depuración
+│   │   │   ├── ◈ WorldPlanDebug.jsx # Espacios futuros del mapa en depuración
+│   │   │   ├── ◈ WorldRouteDebug.jsx # Ruta de navegación en depuración
 │   │   │   ├── ◈ WaterSplashEffects.jsx # Salpicadura de balas al caer al mar (HU16)
 │   │   │   ├── ◈ WindStreaks.jsx     # Ráfagas de viento
 │   │   │   ├── ◈ WorldAxesDebug.jsx  # Ejes X/Z y origen en modo depuración
@@ -316,6 +320,8 @@ cm-portfolio-web3d/
 │   │       ├── ◈ ShipSunkNotice.jsx  # Aviso de barco hundido
 │   │       ├── ▤ SidebarMenu.css     # Estilos de la barra lateral
 │   │       ├── ◈ SidebarMenu.jsx     # Audio, clima, volumen y créditos
+│   │       ├── ▤ Spyglass.css        # Estilos del catalejo
+│   │       ├── ◈ Spyglass.jsx        # Catalejo con zoom y máscara circular (HU17)
 │   │       ├── ◈ TeleportFade.jsx    # Transición a negro del teletransporte
 │   │       ├── ▤ WebGLFallback.css   # Estilos del mensaje sin soporte 3D
 │   │       └── ◈ WebGLFallback.jsx   # Mensaje cuando no hay WebGL 2 o falla la escena
@@ -424,6 +430,8 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Documentación del proyecto (HU33)                                         |   ✅   |
 |   4    | Mapa del mundo en pergamino con viaje rápido (HU12)                       |   ✅   |
 |   4    | Registro de islas visitadas con aviso y progreso (HU37)                   |   ✅   |
+|   4    | Modo catalejo con zoom y máscara circular (HU17)                          |   ✅   |
+|   4    | Neblina fija en zonas del mundo (HU22)                                    |   ✅   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 
