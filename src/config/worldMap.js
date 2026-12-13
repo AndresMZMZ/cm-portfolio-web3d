@@ -1,4 +1,5 @@
 import { ISLANDS } from "@/config/islands";
+import { VOLCANO } from "@/config/volcano";
 import { VORTEX_CONFIG } from "@/config/vortex";
 
 // Mapa del mundo (HU12). Los destinos construidos salen de config/islands.js y config/vortex.js; los que faltan son
@@ -17,7 +18,7 @@ export const MAP_DESTINATIONS = [
     built: true,
     travelable: true,
     name: island.name,
-    label: island.title,
+    label: island.id === "sobre-mi" ? "I-Sobre mí" : island.title,
     description: island.description,
     icon: island.minimapIcon ?? "island",
     x: island.position[0],
@@ -49,20 +50,19 @@ export const MAP_DESTINATIONS = [
     x: VORTEX_CONFIG.portalXZ[0],
     z: VORTEX_CONFIG.portalXZ[1],
   },
-  // Destinos que aún faltan: posiciones provisionales; actualízalas (y pasa built a true) cuando existan las islas.
   {
-    id: "sobre-mi",
-    kind: "island",
-    built: false,
+    id: "volcan-central",
+    kind: "landmark",
+    built: true,
     travelable: false,
-    name: "Isla de Sobre mí",
-    label: "ISLA DE SOBRE MÍ",
-    riddle:
-      "Donde el capitán guarda su bitácora, el mar susurra quién escribe la ruta.",
-    icon: "mystery",
-    x: -4800,
-    z: -5200,
+    name: "Volcán de la Destrucción",
+    label: "VOLCÁN",
+    description: "Un volcán imponente domina el centro del mundo.",
+    icon: "volcano",
+    x: VOLCANO.position[0],
+    z: VOLCANO.position[2],
   },
+  // Destinos que aún faltan: posiciones provisionales; actualízalas (y pasa built a true) cuando existan las islas.
   {
     id: "habilidades",
     kind: "island",
@@ -88,18 +88,6 @@ export const MAP_DESTINATIONS = [
     icon: "mystery",
     x: 0,
     z: 8000,
-  },
-  {
-    id: "volcan-central",
-    kind: "landmark",
-    built: false,
-    travelable: false,
-    name: "Isla Volcán (decoración central)",
-    label: "I-volcan",
-    riddle: "Espacio reservado para la isla volcánica decorativa central.",
-    icon: "mystery",
-    x: 0,
-    z: 0,
   },
 ];
 

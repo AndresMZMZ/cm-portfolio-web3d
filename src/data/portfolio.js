@@ -261,6 +261,17 @@ export const CREDITS = [
         changes: 'Reestructuración y dispersión de la malla en Blender para formar un anillo circular alrededor del vórtice (reduciendo planos superpuestos para mejorar el rendimiento), optimización de geometría y texturas para web mediante @gltf-transform/cli@4 optimize (compresión Draco y texturas WebP a 1024 px) e integración en React Three Fiber con gltfjsx.',
       },
       {
+        title: 'Baker and the Bridge (Isla Sobre mí)',
+        file: 'isla-sobre-mi.glb',
+        author: 'Conrad Justin',
+        authorUrl: 'https://sketchfab.com/ConradJustin',
+        sourceLabel: 'Baker and the Bridge',
+        sourceUrl: 'https://sketchfab.com/3d-models/baker-and-the-bridge-da3f6e7b85ed44b7aa8bb5571e365abc',
+        license: 'Free Standard (Sketchfab)',
+        licenseUrl: 'https://sketchfab.com/licenses',
+        changes: 'Pequeños ajustes del modelo y de la animación de la rueda en Blender; la rueda Rueda_Molino conserva un pivote centrado. En la aplicación, el molino se integra en React Three Fiber y gira continuamente con useFrame.',
+      },
+      {
         title: 'Isla volcánica',
         file: 'isla-volcan.glb',
         author: 'Varios autores',
