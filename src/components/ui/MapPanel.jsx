@@ -109,6 +109,13 @@ function MapIcon({ kind }) {
           <circle cx="12" cy="12" r="3.5" />
         </svg>
       );
+    case "volcano":
+      return (
+        <svg {...common}>
+          <path d="M3 20 9 9l3 4 3-7 6 14H3Z" />
+          <path d="m11 7 1.5-3L14 7M8 17h2m4 0h2" />
+        </svg>
+      );
     case "mystery":
       return (
         <svg {...common}>

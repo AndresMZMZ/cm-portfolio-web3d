@@ -19,7 +19,9 @@ const ISLAND_ROUTE_ORDER = { proyectos: 4, redes: 5 };
 const LANDMARKS = [
   ...ISLANDS.map((island) => ({
     id: island.id,
-    label: `${ISLAND_ROUTE_ORDER[island.id]}. I-${island.shortName}`,
+    label: ISLAND_ROUTE_ORDER[island.id]
+      ? `${ISLAND_ROUTE_ORDER[island.id]}. I-${island.shortName}`
+      : `I-${island.shortName}`,
     position: [
       island.position[0],
       island.modelY + island.titleOffset[1] + 48,
