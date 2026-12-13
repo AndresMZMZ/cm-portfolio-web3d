@@ -1,5 +1,6 @@
 import { NIGHT_SKY } from "@/config/dayCycle";
 import { worldState } from "@/utils/worldState";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -42,8 +43,8 @@ export default function Moon() {
           uColor: { value: new THREE.Color(NIGHT_SKY.moonDiscColor) },
           uOpacity: { value: 0 },
         },
-        vertexShader: VERT,
-        fragmentShader: FRAG,
+        vertexShader: logDepthVertex(VERT),
+        fragmentShader: logDepthFragment(FRAG),
         transparent: true,
         depthWrite: false, // El mar y las islas la tapan (depthTest), pero ella no tapa nada
         blending: THREE.AdditiveBlending,

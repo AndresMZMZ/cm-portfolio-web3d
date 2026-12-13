@@ -1,5 +1,6 @@
 import { WEATHER } from "@/config/weather";
 import { useWorldStore } from "@/store/useWorldStore";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { playAudioEffect } from "@/utils/audio";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -52,8 +53,8 @@ export default function WindStreaks() {
         uProgress: { value: 0 },
         uOpacity: { value: 0 },
       },
-      vertexShader: VERT,
-      fragmentShader: FRAG,
+      vertexShader: logDepthVertex(VERT),
+      fragmentShader: logDepthFragment(FRAG),
       transparent: true,
       depthWrite: false,
       toneMapped: false,

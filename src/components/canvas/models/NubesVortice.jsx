@@ -3,6 +3,7 @@ import {
   stormCloudFragmentShader,
   stormCloudVertexShader,
 } from "@/shaders/vortexShaders";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -43,8 +44,8 @@ function createCloudField() {
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: stormCloudVertexShader,
-    fragmentShader: stormCloudFragmentShader,
+    vertexShader: logDepthVertex(stormCloudVertexShader),
+    fragmentShader: logDepthFragment(stormCloudFragmentShader),
     transparent: false,
     depthTest: true,
     depthWrite: true,
