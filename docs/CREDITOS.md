@@ -52,6 +52,7 @@
       - **Fuente:** <a href="https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c" target="_blank">Sketchfab - Low Poly Big Old Tree</a>
       - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
   - **Modificaciones:** Creación e integración de una base de isla personalizada (`Island_Base`) y un río de lava desde el cráter hacia la costa; escalado, distribución e instanciación de los tres tipos de árboles; horneado y optimización de materiales y texturas a WebP; reducción poligonal, limpieza de geometría y exportación `.glb` con compresión Draco para WebGL/Three.js.
+
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>

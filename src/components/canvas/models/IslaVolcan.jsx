@@ -1,4 +1,4 @@
-// Créditos completos y licencias CC-BY-4.0 de este modelo en /CREDITOS.md
+// Créditos completos y licencias CC-BY-4.0 de este modelo en docs/CREDITOS.md
 
 import React from 'react'
 import { useGLTF } from '@react-three/drei'

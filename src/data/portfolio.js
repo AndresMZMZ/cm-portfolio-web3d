@@ -188,7 +188,7 @@ export const EXPERIENCE = [
 
 // Créditos de los recursos externos y propios (HU32). Es la misma información de docs/CREDITOS.md: si cambias uno, actualiza el otro.
 // Nombres en inglés: group (grupo), items (elementos), title (título), file (archivo), author (autor), authorUrl (enlace del autor),
-// sourceLabel y sourceUrl (nombre y enlace de la fuente), license y licenseUrl (licencia y su enlace), changes (modificaciones).
+// sourceLabel y sourceUrl (nombre y enlace de una fuente), sources (fuentes con sus autores), license y licenseUrl, changes (modificaciones).
 // Un enlace vacío ('') se muestra como texto sin enlace.
 export const CREDITS = [
   {
@@ -259,6 +259,41 @@ export const CREDITS = [
         license: 'CC-BY-4.0',
         licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
         changes: 'Reestructuración y dispersión de la malla en Blender para formar un anillo circular alrededor del vórtice (reduciendo planos superpuestos para mejorar el rendimiento), optimización de geometría y texturas para web mediante @gltf-transform/cli@4 optimize (compresión Draco y texturas WebP a 1024 px) e integración en React Three Fiber con gltfjsx.',
+      },
+      {
+        title: 'Isla volcánica',
+        file: 'isla-volcan.glb',
+        author: 'Varios autores',
+        authorUrl: '',
+        sources: [
+          {
+            sourceLabel: 'Sketchfab - Snowy Volcano',
+            sourceUrl: 'https://sketchfab.com/3d-models/snowy-volcano-4c8e17a5c16c46d99e4632046be23986',
+            author: 'PukarS',
+            authorUrl: 'https://sketchfab.com/PukarS',
+          },
+          {
+            sourceLabel: 'Sketchfab - Realistic Old Tree 3D',
+            sourceUrl: 'https://sketchfab.com/3d-models/realistic-old-tree-3d-model-free-4ba3182c52f848d79e9eb1149a4bab25',
+            author: 'iGauravRajput',
+            authorUrl: 'https://sketchfab.com/iGauravRajput',
+          },
+          {
+            sourceLabel: 'Sketchfab - Big Banyan Tree',
+            sourceUrl: 'https://sketchfab.com/3d-models/big-banyan-tree-3d-model-free-730023dc312a45668e0734bf6c66c265',
+            author: 'iGauravRajput',
+            authorUrl: 'https://sketchfab.com/iGauravRajput',
+          },
+          {
+            sourceLabel: 'Sketchfab - Low Poly Big Old Tree',
+            sourceUrl: 'https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c',
+            author: 'iGauravRajput',
+            authorUrl: 'https://sketchfab.com/iGauravRajput',
+          },
+        ],
+        license: 'CC-BY-4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        changes: 'Composición, modificación, optimización y texturizado en Blender: creación de una base personalizada Island_Base y un río de lava desde el cráter hacia la costa; escalado proporcional, distribución orgánica e instanciación de los tres tipos de árboles; horneado de mapas, ajuste de materiales y compresión de texturas WebP; reducción poligonal, limpieza de geometría huérfana y exportación .glb con compresión Draco para WebGL/Three.js.',
       },
     ],
   },
