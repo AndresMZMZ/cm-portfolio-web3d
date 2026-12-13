@@ -5,12 +5,6 @@
 export const PROFILE = {
   name: 'Camilo Andres Muñoz', 
   initials: 'CM',
-  roles: [
-    'Estudiante de Ingeniería de Sistemas', 
-    'Full-Stack Developer', 
-    'Creative Designer', 
-    'Desarrollador Web 3D'
-  ],
   summary: 'Apasionado por la creación de experiencias web interactivas y 3D utilizando tecnologías modernas como React Three Fiber y Vite.',
 }
 
@@ -78,23 +72,120 @@ export const CONTACT = {
   },
 }
 
-// Datos de formación, intereses y enlace a la hoja de vida (HU28)
+// RESUME (hoja de vida): ahora solo guarda el enlace del CV. Estudios y gustos pasaron a EXPERIENCE y ABOUT.
 export const RESUME = {
-  studies: [
-    {
-      title: 'Ingeniería de Sistemas',
-      place: 'Universidad del Valle, Cali',
-      detail: 'En curso',
-    },
-    {
-      title: 'Diseño de Experiencias Web 3D',
-      place: 'Curso de la carrera',
-      detail: 'Proyecto: este portafolio 3D',
-    },
-  ],
-  interests: ['Fútbol', 'Experiencias web interactivas y 3D'],
   cvUrl: '', // Pega aquí el enlace a tu CV (Google Drive, PDF en public/, etc.) o déjalo '' para mostrar "Próximamente"
 }
+
+// Contenido de la isla Sobre mí (HU52). Puedes renombrar estas constantes y campos a tu gusto.
+export const ABOUT = {
+  name: 'Camilo Andrés Muñoz Muñoz',
+  intro: 'Soy estudiante de Ingeniería de Sistemas y Tecnólogo en Diseño Industrial 3D. Combino desarrollo de software con modelado CAD y 3D para crear experiencias interactivas.',
+  focus: 'Perfil híbrido: Ingeniería de Sistemas + Diseño Industrial 3D',
+  interests: [
+    'Fútbol',
+    'Experiencias web interactivas y mundos 3D',
+    'Ciberseguridad',
+    'Desarrollo backend',
+    'Bioinformática',
+  ],
+}
+
+// Contenido de la isla Habilidades (HU48): solo nombres, agrupados por módulos.
+// Cada módulo: id (identificador), title (título), items (elementos).
+export const SKILL_MODULES = [
+  {
+    id: 'languages',
+    title: 'Lenguajes',
+    items: ['JavaScript', 'Python', 'Java', 'Scala', 'C++', 'SQL', 'Racket (DrRacket)'],
+  },
+  {
+    id: 'web-3d',
+    title: 'Desarrollo Web, Móvil & 3D',
+    items: ['React', 'Three.js', 'React Three Fiber', 'HTML/CSS', 'Vite', 'Android Studio', 'Blender'],
+  },
+  {
+    id: 'cad',
+    title: 'Diseño CAD, Simulación 3D & Ecosistema Industrial',
+    items: [
+      'CATIA V5 R19',
+      'ENOVIA (SmartTeam / VPLM)',
+      'DELMIA',
+      'SIMULIA (Abaqus)',
+      '3DVIA Composer',
+      'AutoCAD',
+      'Autodesk Inventor',
+      'SolidWorks',
+      'SketchUp',
+      'Adobe Photoshop',
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Bases de Datos & Analítica',
+    items: ['PostgreSQL', 'MongoDB', 'Firebase', 'Power BI'],
+  },
+  {
+    id: 'cloud',
+    title: 'Cloud, DevOps & SO',
+    items: ['AWS', 'Docker', 'Docker Compose', 'Kubernetes', 'VirtualBox', 'Linux', 'Kali Linux', 'Windows'],
+  },
+  {
+    id: 'software-security',
+    title: 'Diseño de Software, Ciberseguridad & Herramientas',
+    items: [
+      'UML',
+      'Patrones de diseño',
+      'Arquitectura por capas',
+      'APIs REST',
+      'Postman',
+      'Nmap',
+      'Zenmap',
+      'MiniZinc IDE',
+      'Figma',
+      'Jira',
+      'Git/GitHub',
+      'VS Code',
+      'Cursor',
+      'Antigravity',
+      'Microsoft Office',
+    ],
+  },
+  {
+    id: 'bioinformatics',
+    title: 'Bioinformática & Bases de Datos Genómicas',
+    items: ['MEGA', 'BioEdit', 'NCBI', 'UCSC Genome Browser'],
+  },
+]
+
+// Contenido de la isla Experiencia (HU48): línea de tiempo en el orden de visita.
+export const EXPERIENCE = [
+  {
+    id: 'systems-engineering',
+    title: 'Ingeniería de Sistemas',
+    place: 'Universidad del Valle',
+    city: 'Cali',
+    detail: '8.º semestre, en curso',
+    tools: [],
+  },
+  {
+    id: 'internship',
+    title: 'Prácticas Profesionales: Diseño de Equipos Industriales CAD 3D',
+    place: 'Tecnoquímicas',
+    city: 'Yumbo',
+    detail: 'Diseño de equipos industriales en CAD 3D',
+    tools: ['CATIA V5 R19'],
+  },
+  {
+    id: 'caspi',
+    title: 'Tecnólogo en Producción de Contenidos Animados para Procesos Industriales (CASPI)',
+    place: 'SENA, Complejo Salomia',
+    city: 'Cali',
+    detail: 'Ecosistema Dassault Systèmes',
+    tools: ['CATIA V5 R19', 'Ecosistema Dassault Systèmes'],
+  },
+]
+
 // Créditos de los recursos externos y propios (HU32). Es la misma información de docs/CREDITOS.md: si cambias uno, actualiza el otro.
 // Nombres en inglés: group (grupo), items (elementos), title (título), file (archivo), author (autor), authorUrl (enlace del autor),
 // sourceLabel y sourceUrl (nombre y enlace de la fuente), license y licenseUrl (licencia y su enlace), changes (modificaciones).
