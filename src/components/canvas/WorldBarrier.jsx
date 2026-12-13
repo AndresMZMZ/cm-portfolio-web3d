@@ -3,6 +3,7 @@ import {
   worldBarrierFragmentShader,
   worldBarrierVertexShader,
 } from "@/shaders/worldBarrierShaders";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { playAudioEffect } from "@/utils/audio";
 import { worldState } from "@/utils/worldState";
 import { useFrame } from "@react-three/fiber";
@@ -62,8 +63,8 @@ function BarrierVisual() {
     () =>
       new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: worldBarrierVertexShader,
-        fragmentShader: worldBarrierFragmentShader,
+        vertexShader: logDepthVertex(worldBarrierVertexShader),
+        fragmentShader: logDepthFragment(worldBarrierFragmentShader),
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,

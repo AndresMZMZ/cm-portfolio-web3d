@@ -2,6 +2,7 @@ import {
   vortexWaterFragmentShader,
   vortexWaterVertexShader,
 } from "@/shaders/vortexShaders";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { worldState } from "@/utils/worldState";
 import { useGLTF } from "@react-three/drei";
@@ -28,8 +29,8 @@ export function Vortice(props) {
     () =>
       new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: vortexWaterVertexShader,
-        fragmentShader: vortexWaterFragmentShader,
+        vertexShader: logDepthVertex(vortexWaterVertexShader),
+        fragmentShader: logDepthFragment(vortexWaterFragmentShader),
         side: THREE.DoubleSide,
         transparent: true,
         depthWrite: true,

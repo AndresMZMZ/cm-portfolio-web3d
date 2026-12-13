@@ -4,11 +4,11 @@ export const LIGHTHOUSE = {
   lampPosition: [4715.124, 200.235, 446.739],
 
   // DIMENSIONES DEL HAZ DE LUZ VOLUMÉTRICO:
-  beamLength: 420,            // Alcance/Largo del haz: Qué tan lejos se proyecta el cono de luz en el horizonte
-  beamRadius: 14,             // Ancho/Grosor del haz
+  beamLength: 4500,            // Alcance/Largo del haz: Qué tan lejos se proyecta el cono de luz en el horizonte
+  beamRadius: 95,             // Ancho/Grosor del haz
 
   // VELOCIDAD DE GIRO DE LA LINTERNA:tiempo que tarda la luz en dar una rotación completa de 360 grados sobre el eje Y.
-  period: 8,                  
+  period: 12,                  
 
   // ATRIBUTOS LUMÍNICOS:
   color: '#fff1c2',         // Tono de la luz

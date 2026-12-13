@@ -2,6 +2,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { portalFilmFragmentShader, portalFilmVertexShader } from "@/shaders/vortexShaders";
 import { VORTEX_CONFIG } from "@/config/vortex";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { worldState } from "@/utils/worldState";
 import { useEffect, useMemo } from "react";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
@@ -68,8 +69,8 @@ export function PortalSalida(props) {
     () =>
       new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: portalFilmVertexShader,
-        fragmentShader: portalFilmFragmentShader,
+        vertexShader: logDepthVertex(portalFilmVertexShader),
+        fragmentShader: logDepthFragment(portalFilmFragmentShader),
         side: THREE.DoubleSide,
         transparent: true,
         depthWrite: false,

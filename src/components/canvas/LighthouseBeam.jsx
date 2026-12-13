@@ -1,4 +1,5 @@
 import { LIGHTHOUSE } from "@/config/lighthouse";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { worldState } from "@/utils/worldState";
@@ -104,8 +105,8 @@ export default function LighthouseBeam() {
           uColor: { value: new THREE.Color(color) },
           uIntensity: { value: intensity },
         },
-        vertexShader: VERT,
-        fragmentShader: FRAG,
+        vertexShader: logDepthVertex(VERT),
+        fragmentShader: logDepthFragment(FRAG),
         transparent: true, // Permite la mezcla de transparencias
         depthWrite: false, // Evita que el cono tape u oculte los objetos que están detrás de él
         side: THREE.DoubleSide, // Renderiza tanto el interior como el exterior del cono

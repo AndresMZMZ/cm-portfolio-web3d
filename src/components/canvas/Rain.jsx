@@ -1,6 +1,7 @@
 import { WEATHER } from "@/config/weather";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { worldState } from "@/utils/worldState";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
@@ -177,8 +178,8 @@ export default function Rain({ layer }) {
         uColor: { value: new THREE.Color(color) },
         uOpacity: { value: opacity },
       },
-      vertexShader: VERT,
-      fragmentShader: FRAG,
+      vertexShader: logDepthVertex(VERT),
+      fragmentShader: logDepthFragment(FRAG),
       transparent: true,
       depthWrite: false,
       toneMapped: false,
