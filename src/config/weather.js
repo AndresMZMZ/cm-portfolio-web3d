@@ -17,7 +17,7 @@ export const WEATHER = {
   storms: [
     {
       name: "Zona 1",
-      center: [-1000, 800],
+      center: [-6750, 3950],
       radius: 1200,
       wander: 0,
       wanderPeriod: 200,
