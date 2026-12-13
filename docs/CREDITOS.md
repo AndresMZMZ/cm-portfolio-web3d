@@ -31,6 +31,27 @@
   - **Fuente:** <a href="https://sketchfab.com/3d-models/fluffy-cloud-2c887a28840f47cfae6b5dee0d11b842" target="_blank">Fluffy Cloud</a>
   - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
   - **Modificaciones:** Reestructuración y dispersión de la malla en Blender para formar un anillo circular alrededor del vórtice (reduciendo planos superpuestos para mejorar el rendimiento), optimización de geometría y texturas para web mediante `@gltf-transform/cli@4 optimize` (compresión Draco y texturas WebP a 1024px) e integración en React Three Fiber con `gltfjsx`.
+
+- **Isla volcánica (`isla-volcan.glb`):**
+  - **Tipo:** Obra derivada compuesta, modificada, optimizada y texturizada en Blender a partir de modelos publicados bajo CC-BY-4.0.
+  - **Modelos base:**
+    - **Volcán principal — Snowy Volcano:**
+      - **Autor:** <a href="https://sketchfab.com/PukarS" target="_blank">PukarS</a>
+      - **Fuente:** <a href="https://sketchfab.com/3d-models/snowy-volcano-4c8e17a5c16c46d99e4632046be23986" target="_blank">Sketchfab - Snowy Volcano</a>
+      - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+    - **Árbol seco viejo sin hojas — Realistic Old Tree 3D:**
+      - **Autor:** <a href="https://sketchfab.com/iGauravRajput" target="_blank">iGauravRajput</a>
+      - **Fuente:** <a href="https://sketchfab.com/3d-models/realistic-old-tree-3d-model-free-4ba3182c52f848d79e9eb1149a4bab25" target="_blank">Sketchfab - Realistic Old Tree 3D</a>
+      - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+    - **Árbol baniano — Big Banyan Tree:**
+      - **Autor:** <a href="https://sketchfab.com/iGauravRajput" target="_blank">iGauravRajput</a>
+      - **Fuente:** <a href="https://sketchfab.com/3d-models/big-banyan-tree-3d-model-free-730023dc312a45668e0734bf6c66c265" target="_blank">Sketchfab - Big Banyan Tree</a>
+      - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+    - **Árbol grande — Low Poly Big Old Tree:**
+      - **Autor:** <a href="https://sketchfab.com/iGauravRajput" target="_blank">iGauravRajput</a>
+      - **Fuente:** <a href="https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c" target="_blank">Sketchfab - Low Poly Big Old Tree</a>
+      - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
+  - **Modificaciones:** Creación e integración de una base de isla personalizada (`Island_Base`) y un río de lava desde el cráter hacia la costa; escalado, distribución e instanciación de los tres tipos de árboles; horneado y optimización de materiales y texturas a WebP; reducción poligonal, limpieza de geometría y exportación `.glb` con compresión Draco para WebGL/Three.js.
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
