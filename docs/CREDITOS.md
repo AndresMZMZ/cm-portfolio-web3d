@@ -53,6 +53,12 @@
       - **Licencia:** <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY-4.0</a>
   - **Modificaciones:** Creación e integración de una base de isla personalizada (`Island_Base`) y un río de lava desde el cráter hacia la costa; escalado, distribución e instanciación de los tres tipos de árboles; horneado y optimización de materiales y texturas a WebP; reducción poligonal, limpieza de geometría y exportación `.glb` con compresión Draco para WebGL/Three.js.
 
+- **Isla Sobre mí (`isla-sobre-mi.glb`):**
+  - **Autor:** <a href="https://sketchfab.com/ConradJustin" target="_blank">Conrad Justin</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/baker-and-the-bridge-da3f6e7b85ed44b7aa8bb5571e365abc" target="_blank">Baker and the Bridge</a>
+  - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
+  - **Modificaciones:** Pequeños ajustes del modelo y de la animación de la rueda en Blender; la rueda `Rueda_Molino` conserva un pivote centrado. En la aplicación, el molino se integra en React Three Fiber y gira continuamente con `useFrame`.
+
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
