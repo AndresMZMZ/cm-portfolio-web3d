@@ -86,7 +86,9 @@ export default function WorldPlanDebug() {
         >
           {placeholder.number
             ? `${placeholder.number}. I-${placeholder.label.replace(/^ISLA DE /, "")}`
-            : `${placeholder.label} · FUTURA`}
+            : placeholder.id === "volcan-central"
+              ? placeholder.label
+              : `${placeholder.label} · FUTURA`}
         </div>
       </Html>
     </group>

@@ -1,4 +1,5 @@
 import { ISLANDS } from "@/config/islands";
+import { VOLCANO } from "@/config/volcano";
 import { VORTEX_CONFIG } from "@/config/vortex";
 
 // Barco enemigo (HU49). Puedes renombrar estas constantes a tu gusto.
@@ -67,6 +68,7 @@ export const ENEMY_AVOID_ZONES = [
     z: island.position[2],
     radius: ENEMY_SHIP.islandClearance,
   })),
+  { x: VOLCANO.position[0], z: VOLCANO.position[2], radius: VOLCANO.avoidRadius },
   {
     x: VORTEX_CONFIG.entryXZ[0],
     z: VORTEX_CONFIG.entryXZ[1],

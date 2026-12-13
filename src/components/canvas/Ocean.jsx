@@ -103,6 +103,10 @@ export default function Ocean() {
       metalness: 0,
       transparent: true,
       opacity: 0.85,
+      // Prioriza el terreno cuando el agua y la isla coinciden en profundidad.
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
     });
     
     m.onBeforeCompile = (shader) => {

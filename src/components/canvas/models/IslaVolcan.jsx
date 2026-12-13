@@ -1,10 +1,10 @@
 // Créditos completos y licencias CC-BY-4.0 de este modelo en /CREDITOS.md
 
-import React, { useRef } from 'react'
+import React from 'react'
 import { useGLTF } from '@react-three/drei'
 
-export function Model(props) {
-  const { nodes, materials } = useGLTF('models/isla-volcan.glb')
+export function IslaVolcan(props) {
+  const { nodes, materials } = useGLTF('/models/isla-volcan.glb')
   return (
     <group {...props} dispose={null}>
       <group position={[0.587, 0.099, 0.827]} rotation={[-0.991, -0.763, 2.64]}>
@@ -1097,4 +1097,4 @@ export function Model(props) {
   )
 }
 
-useGLTF.preload('/isla-volcan.glb')
+useGLTF.preload('/models/isla-volcan.glb')
