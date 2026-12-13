@@ -39,6 +39,7 @@ import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
 import WorldLabelsDebug from "@/components/canvas/WorldLabelsDebug";
+import VolcanoSmoke from "@/components/canvas/VolcanoSmoke";
 import AudioManager from "@/components/ui/AudioManager";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
@@ -74,6 +75,8 @@ import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
 import WorldPlanDebug from "./components/canvas/WorldPlanDebug";
 import WorldRouteDebug from "./components/canvas/WorldRouteDebug";
+import { IslaVolcan } from "@/components/canvas/models/IslaVolcan";
+import { VOLCANO } from "@/config/volcano";
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
 // Evalúa si estás corriendo el proyecto localmente (DEV) Y si la URL del navegador incluye al final '?debug'.
@@ -153,6 +156,7 @@ function App() {
       {/* LIENZO GRÁFICO PRINCIPAL (CANVAS DE THREE.JS) Todo lo que esté dentro de esta etiqueta se procesará mediante WebGL / Tarjeta Gráfica.*/}
       <Canvas
         shadows // Activa el cálculo dinámico de sombras en el motor gráfico
+        gl={{ logarithmicDepthBuffer: true }}
         camera={{
           position: DEBUG_CAMERA ? DEBUG_CAMERA_POSITION : [0, 22, 22],
           fov: 50, // Campo de visión (Field of View): Ángulo de apertura del lente de la cámara
@@ -205,6 +209,7 @@ function App() {
         {/* Luces solares, ambientales y color del domo del cielo */}
         <Ocean />
         {/* El agua con movimiento de olas */}
+        <VolcanoSmoke />
         <WorldBarrier />
         <BowWave />
         {/* Ola de proa en forma de V (HU10)*/}
@@ -247,6 +252,13 @@ function App() {
             rotationY={island.rotationY}
           />
           <IslandRedes island={networkIsland} />{" "}
+          {/* Renderiza el volcán pasándole sus coordenadas y su escala */}
+          <IslaVolcan
+          name={`island-model-${VOLCANO.id}`}
+          position={[VOLCANO.position[0], VOLCANO.modelY, VOLCANO.position[2]]}
+          scale={VOLCANO.modelScale}
+          rotation={[0, VOLCANO.rotationY, 0]}
+        />
         </Suspense>
         {/* MUNDO DE FÍSICAS Y COLISIONES (HU09 / @react-three/rapier):
             Envuelve los cuerpos rígidos para calcular contactos y sensores sin detener el resto de la escena */}

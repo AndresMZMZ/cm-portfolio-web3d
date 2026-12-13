@@ -30,7 +30,8 @@ export const MAP_DESTINATIONS = [
     travelable: false,
     name: "El Vórtice",
     label: "EL VÓRTICE",
-    description: "Un remolino sin retorno que te lleva al otro lado del mundo. Solo para quien se atreve a explorar.",
+    description:
+      "Un remolino sin retorno que te lleva al otro lado del mundo. Solo para quien se atreve a explorar.",
     icon: "vortex",
     x: VORTEX_CONFIG.entryXZ[0],
     z: VORTEX_CONFIG.entryXZ[1],
@@ -42,7 +43,8 @@ export const MAP_DESTINATIONS = [
     travelable: false,
     name: "Portal de Salida",
     label: "PORTAL DE SALIDA",
-    description: "Aquí reaparece quien cruza el vórtice. No hay camino de vuelta.",
+    description:
+      "Aquí reaparece quien cruza el vórtice. No hay camino de vuelta.",
     icon: "portal",
     x: VORTEX_CONFIG.portalXZ[0],
     z: VORTEX_CONFIG.portalXZ[1],
@@ -55,7 +57,8 @@ export const MAP_DESTINATIONS = [
     travelable: false,
     name: "Isla de Sobre mí",
     label: "ISLA DE SOBRE MÍ",
-    riddle: "Donde el capitán guarda su bitácora, el mar susurra quién escribe la ruta.",
+    riddle:
+      "Donde el capitán guarda su bitácora, el mar susurra quién escribe la ruta.",
     icon: "mystery",
     x: -4800,
     z: -5200,
@@ -67,7 +70,8 @@ export const MAP_DESTINATIONS = [
     travelable: false,
     name: "Isla de Habilidades",
     label: "ISLA DE HABILIDADES",
-    riddle: "Cajas sin dueño flotan a la deriva y cada una guarda una herramienta. ¿Cuántas sabrás nombrar?",
+    riddle:
+      "Cajas sin dueño flotan a la deriva y cada una guarda una herramienta. ¿Cuántas sabrás nombrar?",
     icon: "mystery",
     x: -3300,
     z: 4400,
@@ -79,7 +83,8 @@ export const MAP_DESTINATIONS = [
     travelable: false,
     name: "Isla de Experiencia",
     label: "ISLA DE EXPERIENCIA",
-    riddle: "Tres muelles en fila, cada uno una etapa del viaje. Sigue el rastro del tiempo.",
+    riddle:
+      "Tres muelles en fila, cada uno una etapa del viaje. Sigue el rastro del tiempo.",
     icon: "mystery",
     x: 0,
     z: 8000,
@@ -90,11 +95,11 @@ export const MAP_DESTINATIONS = [
     built: false,
     travelable: false,
     name: "Isla Volcán (decoración central)",
-    label: "ISLA VOLCÁN",
+    label: "I-volcan",
     riddle: "Espacio reservado para la isla volcánica decorativa central.",
     icon: "mystery",
-    x: -1000,
-    z: 800,
+    x: 0,
+    z: 0,
   },
 ];
 

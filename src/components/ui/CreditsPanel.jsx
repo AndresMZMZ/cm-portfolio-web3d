@@ -56,12 +56,32 @@ export default function CreditsPanel() {
                     <strong>Archivo:</strong> <code>{item.file}</code>
                   </p>
                   <p className="cp-row">
-                    <strong>Autor:</strong>{" "}
-                    <CreditLink url={item.authorUrl} label={item.author} />
+                    <strong>{item.sources ? "Autores:" : "Autor:"}</strong>{" "}
+                    {item.sources
+                      ? item.sources.map((source, index) => (
+                          <span key={source.sourceUrl}>
+                            {index > 0 && " · "}
+                            <CreditLink
+                              url={source.authorUrl}
+                              label={source.author}
+                            />
+                          </span>
+                        ))
+                      : <CreditLink url={item.authorUrl} label={item.author} />}
                   </p>
                   <p className="cp-row">
-                    <strong>Fuente:</strong>{" "}
-                    <CreditLink url={item.sourceUrl} label={item.sourceLabel} />
+                    <strong>{item.sources ? "Fuentes base:" : "Fuente:"}</strong>{" "}
+                    {item.sources
+                      ? item.sources.map((source, index) => (
+                          <span key={source.sourceUrl}>
+                            {index > 0 && <br />}
+                            <CreditLink
+                              url={source.sourceUrl}
+                              label={source.sourceLabel}
+                            />
+                          </span>
+                        ))
+                      : <CreditLink url={item.sourceUrl} label={item.sourceLabel} />}
                   </p>
                   <p className="cp-row">
                     <strong>Licencia:</strong>{" "}

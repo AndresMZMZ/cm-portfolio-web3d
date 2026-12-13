@@ -85,7 +85,7 @@ export default function WorldAxesDebug() {
         <primitive key={AXES[index].id} object={arrow} />
       ))}
       <mesh>
-        <sphereGeometry args={[85, 16, 16]} />
+        <sphereGeometry args={[28, 16, 16]} />
         <meshBasicMaterial
           color={AXIS_COLOR}
           transparent={false}
