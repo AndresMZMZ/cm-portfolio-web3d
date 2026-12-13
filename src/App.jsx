@@ -44,6 +44,7 @@ import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
 import CreditsPanel from "@/components/ui/CreditsPanel";
 import IslandAchievement from "@/components/ui/IslandAchievement";
+import IslandInfoPanel from "@/components/ui/IslandInfoPanel";
 import IslandPrompt from "@/components/ui/IslandPrompt";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import MapButton from "@/components/ui/MapButton";
@@ -117,6 +118,7 @@ function App() {
   const [island] = ISLANDS; // Extrae los datos de la primera isla (isla de proyectos) para renderizarla
   const networkIsland = ISLANDS.find((i) => i.id === "redes"); // Extrae los datos de la isla de redes y hoja de vida
   const [contextLost, setContextLost] = useState(false); // contexto perdido (puedes renombrarlo a tu gusto)
+
   // Lanzar el error durante el render hace que SceneErrorBoundary (en main.jsx) muestre el mensaje (HU31, escenario 2)
   if (contextLost) throw new Error("Se perdió el contexto WebGL");
 
@@ -133,6 +135,8 @@ function App() {
       <IslandPrompt />
       {/* Botón flotante de "Ver Isla" cuando estás cerca */}
       <ProjectPanel />
+      {/* Panel genérico de Sobre mí, Habilidades y Experiencia (HU52, HU48) */}
+      <IslandInfoPanel />
       {/* Modal del portafolio con la lista de proyectos */}
       <ResumePanel /> <CreditsPanel />{" "}
       {/* Créditos de modelos, fuente e imágenes (HU32) */}

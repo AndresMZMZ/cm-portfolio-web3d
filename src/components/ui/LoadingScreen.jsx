@@ -1,4 +1,5 @@
 import { PROFILE } from "@/data/portfolio";
+import { PROFILE_ROLES } from "@/config/profile";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useProgress } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
@@ -51,7 +52,7 @@ export default function LoadingScreen() {
   useEffect(() => {
     if (started) return; // Detiene el bucle si ya empezó la navegación del barco
     const id = setInterval(
-      () => setRoleIndex((i) => (i + 1) % PROFILE.roles.length),
+      () => setRoleIndex((i) => (i + 1) % PROFILE_ROLES.length),
       2500,
     );
     return () => clearInterval(id); // Limpieza: Apaga el intervalo al desmontar o cambiar de estado
@@ -140,7 +141,7 @@ export default function LoadingScreen() {
       <h2 className="ls-title">{PROFILE.name}</h2>
       <div className="ls-role-container">
         {/* Muestra dinámicamente el rol actual correspondiente al índice del carrusel */}
-        <span className="ls-role-text">{PROFILE.roles[roleIndex]}</span>
+        <span className="ls-role-text">{PROFILE_ROLES[roleIndex]}</span>
       </div>
 
       {/* BOTÓN DE ACCIÓN PRINCIPAL:

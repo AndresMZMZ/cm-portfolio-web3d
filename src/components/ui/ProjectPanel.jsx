@@ -1,6 +1,6 @@
 import ExternalLink from "@/components/ui/ExternalLink";
 import { ISLANDS } from "@/config/islands";
-import { PRACTICES, PROFILE, REPOS } from "@/data/portfolio";
+import { PRACTICES, REPOS } from "@/data/portfolio";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useEffect, useRef } from "react";
 import "./ProjectPanel.css";
@@ -52,21 +52,10 @@ export default function ProjectPanel() {
         {/* TÍTULO PRINCIPAL: Si la isla existe muestra su nombre, de lo contrario muestra "Proyectos" por defecto */}
         <h2 id="pp-title">{island?.name ?? "Proyectos"}</h2>
 
-        {/* SECCIÓN 1: PERFIL GENERAL */}
-        <h3>Trayectoria</h3>
-        <p>
-          <strong>{PROFILE.name}</strong>
-        </p>
-        {/* Renderiza dinámicamente cada uno de tus roles como un elemento de lista individual */}
-        <ul className="pp-roles">
-          {PROFILE.roles.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
-        </ul>
-        <p>{PROFILE.summary}</p>
 
         {/* SECCIÓN 2: LISTADO DE PRÁCTICAS ACADÉMICAS */}
-        <h3>Prácticas del curso por semana</h3>
+        <h3>Proyectos y Prácticas</h3>
+        <p className="pp-subtitle">Prácticas del curso por semana</p>
         <ul className="pp-list">
           {PRACTICES.map((p) => (
             <li key={p.week} className="pp-card">

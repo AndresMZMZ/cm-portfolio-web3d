@@ -1,6 +1,6 @@
 import ExternalLink from "@/components/ui/ExternalLink";
 import { ISLANDS } from "@/config/islands";
-import { CONTACT, PROFILE, RESUME, SOCIALS } from "@/data/portfolio";
+import { CONTACT, RESUME, SOCIALS } from "@/data/portfolio";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { buildEmail, copyToClipboard } from "@/utils/contact";
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import "./ProjectPanel.css";
 // Panel de la isla de redes (HU28):
 // Se abre con el cartel "Hoja de vida" o con Enter/F cerca de la isla (activePanel "redes").
 // Reutiliza el aspecto de ProjectPanel (clases pp-*) y, como él, es HTML normal fuera del Canvas (clase 6).
-// ref (referencia), interests (gustos).
+// ref (referencia). Solo muestra redes, correos y hoja de vida; estudios y gustos viven en Experiencia y Sobre mí.
 export default function ResumePanel() {
   const mode = useGameStore((s) => s.mode);
   const activePanel = useGameStore((s) => s.activePanel);
@@ -63,29 +63,6 @@ export default function ResumePanel() {
         tabIndex={-1}
       >
         <h2 id="rp-title">{island?.name ?? "Redes y hoja de vida"}</h2>
-        <p>
-          <strong>{PROFILE.name}</strong>
-        </p>
-
-        <h3>Estudios</h3>
-        <ul className="pp-list">
-          {RESUME.studies.map((study) => (
-            <li key={study.title} className="pp-card">
-              <h4>{study.title}</h4>
-              <p>
-                {study.place}
-                {study.detail ? ` · ${study.detail}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <h3>Gustos</h3>
-        <ul className="pp-roles">
-          {RESUME.interests.map((interest) => (
-            <li key={interest}>{interest}</li>
-          ))}
-        </ul>
 
         <h3>Redes</h3>
         <ul className="pp-list">

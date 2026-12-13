@@ -57,7 +57,7 @@ export const ISLANDS = [
     titleOffset: [-25, 228, 68],
     interactRadius: 500,
     minSpeed: 0.35, 
-    description: 'Redes sociales, estudios y gustos del autor, con enlace a su hoja de vida.',
+    description: 'Redes sociales, correos de contacto y hoja de vida del autor.',
     minimapIcon: 'port', // Ícono temático de puerto/fortaleza en el minimapa (HU11)
    
     // Cuboide de colisión (IslandColliders.jsx); bordes relativos al centro de la isla.
