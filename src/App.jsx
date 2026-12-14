@@ -78,6 +78,7 @@ import WorldRouteDebug from "./components/canvas/WorldRouteDebug";
 import { IslaVolcan } from "@/components/canvas/models/IslaVolcan";
 import { VOLCANO } from "@/config/volcano";
 import { IslaSobreMi } from "@/components/canvas/models/IslaSobreMi";
+import { IslaExperiencia } from "@/components/canvas/models/IslaExperiencia";
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
 // Evalúa si estás corriendo el proyecto localmente (DEV) Y si la URL del navegador incluye al final '?debug'.
@@ -262,6 +263,15 @@ function App() {
         />
         {ISLANDS.filter((i) => i.id === "sobre-mi").map((i) => (
           <IslaSobreMi
+            key={i.id}
+            name={`island-model-${i.id}`}
+            position={[i.position[0], i.modelY, i.position[2]]}
+            scale={i.modelScale}
+            rotation={[0, i.rotationY, 0]}
+          />
+        ))}
+        {ISLANDS.filter((i) => i.id === "experiencia").map((i) => (
+          <IslaExperiencia
             key={i.id}
             name={`island-model-${i.id}`}
             position={[i.position[0], i.modelY, i.position[2]]}

@@ -59,6 +59,12 @@
   - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
   - **Modificaciones:** Pequeños ajustes del modelo y de la animación de la rueda en Blender; la rueda `Rueda_Molino` conserva un pivote centrado. En la aplicación, el molino se integra en React Three Fiber y gira continuamente con `useFrame`.
 
+- **Isla de Experiencia (`isla-experiencia.glb`):**
+  - **Autor:** <a href="https://sketchfab.com/ConradJustin" target="_blank">Conrad Justin</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/the-last-stronghold-animated-6b4ac951cefb43a791b2bd084b53a201" target="_blank">The Last Stronghold</a>
+  - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
+  - **Modificaciones:** Compresión Draco, ajuste de la llamada de texturas y escalado en Blender. En la aplicación se reproducen sus animaciones con `useAnimations` (React Three Fiber).
+
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
