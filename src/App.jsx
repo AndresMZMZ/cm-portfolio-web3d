@@ -35,6 +35,7 @@ import Rain from "@/components/canvas/Rain";
 import RainSplashes from "@/components/canvas/RainSplashes";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
+import SkillCubes from "@/components/canvas/SkillCubes";
 import SternTrail from "@/components/canvas/SternTrail";
 import StormDebug from "@/components/canvas/StormDebug";
 import VolcanoSmoke from "@/components/canvas/VolcanoSmoke";
@@ -290,6 +291,7 @@ function App() {
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship /> <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
+            <SkillCubes debug={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[

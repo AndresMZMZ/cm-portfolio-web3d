@@ -192,8 +192,8 @@ export const ISLANDS = [
     position: [-3300, 0, 4400],
     rotationY: 0,
     mapArrival: {
-      offset: [0, 0, -430], // Aguas despejadas al norte de la isla
-      heading: Math.PI, // Rumbo al sur (+Z): el barco mira hacia la isla
+      offset: [520, 0, 40], // Aguas despejadas al norte de la isla
+      heading: Math.PI / 2, // Rumbo al sur (+Z): el barco mira hacia la isla
     },
     modelY: 0, // La base de la roca central queda bajo el agua (SHIP.waterline = 5)
     modelScale: 5, // El .glb mide ~37 x 58 x 103 u.: queda de ~300 x 460 x 820
@@ -204,7 +204,7 @@ export const ISLANDS = [
     description: "Lenguajes, herramientas y tecnologías que domina el autor.",
     minimapIcon: "island",
     colliders: [
-      // Solo la roca central (x -38..120, z -85..124 con escala 8)
+      // Solo la roca central (x -38..120, z -85..124 con escala 5)
       {
         label: "roca-central",
         left: -95,

@@ -62,20 +62,6 @@ export const MAP_DESTINATIONS = [
     x: VOLCANO.position[0],
     z: VOLCANO.position[2],
   },
-  // Destino que aún falta: posición provisional; actualízala cuando exista la isla.
-  {
-    id: "habilidades",
-    kind: "island",
-    built: false,
-    travelable: false,
-    name: "Isla de Habilidades",
-    label: "ISLA DE HABILIDADES",
-    riddle:
-      "Cajas sin dueño flotan a la deriva y cada una guarda una herramienta. ¿Cuántas sabrás nombrar?",
-    icon: "mystery",
-    x: -3300,
-    z: 4400,
-  },
 ];
 
 export const MAP_ROUTE_IDS = [

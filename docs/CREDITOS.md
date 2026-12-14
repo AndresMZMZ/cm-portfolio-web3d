@@ -65,6 +65,11 @@
   - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
   - **Modificaciones:** Compresión Draco, ajuste de la llamada de texturas y escalado en Blender. En la aplicación se reproducen sus animaciones con `useAnimations` (React Three Fiber).
 
+- **Mobile Home (`isla-habilidades.glb`):**
+  - **Autor:** <a href="https://sketchfab.com/ConradJustin" target="_blank">Conrad Justin</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/mobile-home-5240b1dbc29c4ea28be7f91b3638951a" target="_blank">Mobile Home</a>
+  - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
+  - **Modificaciones:** Compresión Draco (Draco: biblioteca de compresión de geometría 3D de Google) y eliminación de algunos objetos en Blender. En la aplicación se reproduce su animación con `useAnimations` (React Three Fiber).
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
