@@ -124,7 +124,7 @@ export const ISLANDS = [
     },
     modelY: -48, // El fondo del modelo queda bajo el agua (SHIP.waterline = 5).
     modelScale: 13, // El .glb mide ~36 u. de ancho: queda de ~580 u.
-    titleOffset: [0, 400, 0], // Sube o baja el letrero si queda dentro de la copa de los árboles.
+    titleOffset: [0, 200, 0], // Sube o baja el letrero si queda dentro de la copa de los árboles.
     interactRadius: 500,
     minSpeed: 0.35,
     description: "Presentación personal de Camilo y sus intereses.",
@@ -159,13 +159,14 @@ export const ISLANDS = [
     position: [0, 0, 8000],
     rotationY: 90,
     mapArrival: {
-      offset: [0, 0, 430],
-      heading: 0,
+      offset: [0, 0, -430],
+      heading: Math.PI,
     },
     modelY: 65,
     modelScale: 2.5,
-    titleOffset: [0, 260, 0],
-    interactRadius: 450,
+    titleOffset: [0, 200, -60],
+    titleFontSize: 30,
+    interactRadius: 650,
     minSpeed: 0.35,
     description: "Trayectoria académica y profesional.",
     minimapIcon: "island",

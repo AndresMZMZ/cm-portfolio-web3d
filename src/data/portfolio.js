@@ -272,6 +272,17 @@ export const CREDITS = [
         changes: 'Pequeños ajustes del modelo y de la animación de la rueda en Blender; la rueda Rueda_Molino conserva un pivote centrado. En la aplicación, el molino se integra en React Three Fiber y gira continuamente con useFrame.',
       },
       {
+        title: 'The Last Stronghold (Isla de Experiencia)',
+        file: 'isla-experiencia.glb',
+        author: 'Conrad Justin',
+        authorUrl: 'https://sketchfab.com/ConradJustin',
+        sourceLabel: 'The Last Stronghold',
+        sourceUrl: 'https://sketchfab.com/3d-models/the-last-stronghold-animated-6b4ac951cefb43a791b2bd084b53a201',
+        license: 'Free Standard (Sketchfab)',
+        licenseUrl: 'https://sketchfab.com/licenses',
+        changes: 'Compresión Draco, ajuste de la llamada de texturas y escalado en Blender. En la aplicación se reproducen sus animaciones con useAnimations (React Three Fiber).',
+      },
+      {
         title: 'Isla volcánica',
         file: 'isla-volcan.glb',
         author: 'Varios autores',
