@@ -62,7 +62,7 @@ export const MAP_DESTINATIONS = [
     x: VOLCANO.position[0],
     z: VOLCANO.position[2],
   },
-  // Destinos que aún faltan: posiciones provisionales; actualízalas (y pasa built a true) cuando existan las islas.
+  // Destino que aún falta: posición provisional; actualízala cuando exista la isla.
   {
     id: "habilidades",
     kind: "island",
@@ -75,19 +75,6 @@ export const MAP_DESTINATIONS = [
     icon: "mystery",
     x: -3300,
     z: 4400,
-  },
-  {
-    id: "experiencia",
-    kind: "island",
-    built: false,
-    travelable: false,
-    name: "Isla de Experiencia",
-    label: "ISLA DE EXPERIENCIA",
-    riddle:
-      "Tres muelles en fila, cada uno una etapa del viaje. Sigue el rastro del tiempo.",
-    icon: "mystery",
-    x: 0,
-    z: 8000,
   },
 ];
 

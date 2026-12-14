@@ -150,4 +150,35 @@ export const ISLANDS = [
       },
     ],
   },
+
+  {
+    id: "experiencia",
+    name: "Isla de Experiencia",
+    shortName: "Experiencia",
+    title: "ISLA DE EXPERIENCIA",
+    position: [0, 0, 8000],
+    rotationY: 90,
+    mapArrival: {
+      offset: [0, 0, 430],
+      heading: 0,
+    },
+    modelY: 65,
+    modelScale: 2.5,
+    titleOffset: [0, 260, 0],
+    interactRadius: 450,
+    minSpeed: 0.35,
+    description: "Trayectoria académica y profesional.",
+    minimapIcon: "island",
+    colliders: [
+      {
+        label: "isla",
+        left: -155,
+        right: 150,
+        back: -144,
+        front: 35,
+        bottom: -66,
+        top: 131,
+      },
+    ],
+  },
 ];
