@@ -182,4 +182,38 @@ export const ISLANDS = [
       },
     ],
   },
+  // Isla de Habilidades (HU48): public/models/isla-habilidades.glb, dibujado por IslaHabilidades.jsx.
+  // Solo la roca central toca el mar; el resto del modelo flota. Valores iniciales: ajústalos con ?debug.
+  {
+    id: "habilidades",
+    name: "Isla de Habilidades",
+    shortName: "Habilidades",
+    title: "ISLA DE HABILIDADES",
+    position: [-3300, 0, 4400],
+    rotationY: 0,
+    mapArrival: {
+      offset: [0, 0, -430], // Aguas despejadas al norte de la isla
+      heading: Math.PI, // Rumbo al sur (+Z): el barco mira hacia la isla
+    },
+    modelY: 0, // La base de la roca central queda bajo el agua (SHIP.waterline = 5)
+    modelScale: 5, // El .glb mide ~37 x 58 x 103 u.: queda de ~300 x 460 x 820
+    titleOffset: [120, 155, 20], // Altura del letrero; bájalo o súbelo según lo veas desde el barco
+    titleFontSize: 30,
+    interactRadius: 600,
+    minSpeed: 0.35,
+    description: "Lenguajes, herramientas y tecnologías que domina el autor.",
+    minimapIcon: "island",
+    colliders: [
+      // Solo la roca central (x -38..120, z -85..124 con escala 8)
+      {
+        label: "roca-central",
+        left: -95,
+        right: 75,
+        back: -170,
+        front: 250,
+        bottom: -65,
+        top: 120,
+      },
+    ],
+  },
 ];
