@@ -2,7 +2,9 @@ import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
 import { SKILL_CUBES } from "@/config/skillCubes";
 import { useBulletStore } from "@/store/useBulletStore";
-import { RoundedBox, useTexture } from "@react-three/drei";
+import { createHouseSync } from "@/utils/houseSync";
+import { RoundedBox, useGLTF, useTexture } from "@react-three/drei";
+
 import { useFrame } from "@react-three/fiber";
 import {
   CuboidCollider,
@@ -20,6 +22,11 @@ const ICON_URLS = SKILL_CUBES.icons.map((name) => `/skill-icons/${name}.svg`);
 const NO_COLLISIONS = interactionGroups(2, []); // Sin colisiones: el cubo cae libre hasta el mar
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 const easeOut = (t) => 1 - (1 - t) ** 3;
+const easeIn = (t) => t * t;
+const IN_TRANSIT = ["grow", "wait", "enter", "inside"]; // Fases en las que el cubo de este ciclo aún no está sobre la losa
+const houseWorld = new THREE.Vector3();
+const houseCenter = new THREE.Vector3();
+const houseBox = new THREE.Box3();
 
 export default function SkillCubes({ debug = false }) {
   const island = ISLANDS.find((i) => i.id === SKILL_CUBES.islandId);
@@ -27,14 +34,18 @@ export default function SkillCubes({ debug = false }) {
   const bodies = useRef([]); // RigidBody de cada cubo
   const groups = useRef([]); // Grupo visual (para escalar sin tocar el collider)
   const materials = useRef([]);
-  const spawnClock = useRef(SKILL_CUBES.spawnInterval * 0.5);
+  const { scene } = useGLTF("/models/isla-habilidades.glb"); // Mismo objeto que dibuja IslaHabilidades (useGLTF lo guarda en caché)
+  const houseSync = useMemo(() => createHouseSync(SKILL_CUBES.house), []);
+  const houseNode = useRef(null); // Nodo home_02, la casa móvil
+  const houseWarned = useRef(false);
+  const houseMarker = useRef(null); // Esfera amarilla de ?debug
   const iconOrder = useRef({ queue: [] });
   const states = useMemo(
     () =>
       Array.from({ length: SKILL_CUBES.poolSize }, () => ({
         phase: "idle",
         time: 0,
-        wait: Math.random() * 2,
+        appear: 1,
         landedAt: 0,
       })),
     [],
@@ -74,11 +85,20 @@ export default function SkillCubes({ debug = false }) {
     return order.queue.pop();
   };
 
-  useFrame((_, rawDelta) => {
+  const log = (message) => {
+    if (debug) console.info("[SkillCubes]", message);
+  };
+
+  // Ciclo de cada cubo, dirigido por la posición real de la casa móvil (sin temporizadores):
+  //   idle -> grow (nace y crece sobre la plataforma de las tuberías) -> wait (espera a la casa)
+  //   -> enter (la casa llega: el cubo entra y desaparece) -> inside (oculto, viaja dentro de la casa)
+  //   -> live (la casa llega al otro extremo: reaparece sobre la losa, se apila y cae al mar) -> shrink -> idle
+  useFrame((frameState, rawDelta) => {
     if (!island || !toWorld) return;
     const delta = Math.min(rawDelta, 0.05);
-    const { size, growTime, flightTime, maxOnPlatform, pushSpeed } =
-      SKILL_CUBES;
+    const { size, growTime, enterTime, appearTime, dropHeight } = SKILL_CUBES;
+    const { maxOnPlatform, pushSpeed } = SKILL_CUBES;
+    const now = frameState.clock.elapsedTime;
     const spawnPoint = toWorld(SKILL_CUBES.spawn);
     const slabTop = toWorld([
       0,
@@ -87,7 +107,31 @@ export default function SkillCubes({ debug = false }) {
     ])[1];
     const slabCenter = toWorld(SKILL_CUBES.slab.center);
     const seaLevel = BULLET.seaLevel;
-    spawnClock.current -= delta;
+
+    // Posición real de la casa en este frame: la animación del .glb manda y los cubos la siguen
+    if (!houseNode.current) {
+      houseNode.current = scene.getObjectByName(SKILL_CUBES.house.nodeName);
+      if (!houseNode.current) {
+        if (!houseWarned.current) {
+          console.warn(
+            `SkillCubes: no se encontró el nodo "${SKILL_CUBES.house.nodeName}" en isla-habilidades.glb`,
+          );
+          houseWarned.current = true;
+        }
+        return;
+      }
+    }
+    const houseObject = houseNode.current;
+    houseObject.updateWorldMatrix(true, false);
+    houseObject.getWorldPosition(houseWorld);
+    if (houseMarker.current) houseMarker.current.position.copy(houseWorld);
+    const { modelScale: scale, rotationY: rotation } = island;
+    const offsetX = (houseWorld.x - island.position[0]) / scale;
+    const offsetZ = (houseWorld.z - island.position[2]) / scale;
+    const sync = houseSync(
+      offsetX * Math.sin(rotation) + offsetZ * Math.cos(rotation),
+    ); // Z de la casa en unidades del modelo
+    let spawnFree = !states.some((state) => IN_TRANSIT.includes(state.phase)); // Un solo cubo en tránsito por ciclo
 
     // Cubos que están sobre la plataforma, del más antiguo al más nuevo
     const live = states
@@ -123,9 +167,9 @@ export default function SkillCubes({ debug = false }) {
       state.time += delta;
 
       if (state.phase === "idle") {
-        state.wait -= delta;
-        if (state.wait <= 0 && spawnClock.current <= 0) {
-          spawnClock.current = SKILL_CUBES.spawnInterval;
+        // Nace cuando la casa vuelve hacia el lado de las tuberías (sin temporizador de aparición)
+        if (spawnFree && sync.canSpawn) {
+          spawnFree = false;
           const material = materials.current[i];
           material.map = textures[nextIcon()];
           material.needsUpdate = true;
@@ -144,6 +188,7 @@ export default function SkillCubes({ debug = false }) {
           state.phase = "grow";
           state.time = 0;
           state.pushed = false;
+          log(`cubo ${i} nace (t=${now.toFixed(2)} s, u=${sync.u.toFixed(3)})`);
         }
       } else if (state.phase === "grow") {
         // Crece en el punto de aparición, quieto y sin gravedad
@@ -155,32 +200,85 @@ export default function SkillCubes({ debug = false }) {
           true,
         );
         body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-        // inicio cambio, LINEAS NUEVAS
         if (state.time >= growTime) {
-          // Transporte recto dentro de la casa móvil (sin parábola por el aire)
+          state.phase = "wait";
+          state.time = 0;
+        }
+      } else if (state.phase === "wait") {
+        // Espera quieto hasta que la casa llegue a su lado
+        body.setTranslation(
+          { x: spawnPoint[0], y: spawnPoint[1], z: spawnPoint[2] },
+          true,
+        );
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        if (sync.atSpawnSide) {
+          state.phase = "enter";
+          state.time = 0;
+          log(
+            `cubo ${i} entra a la casa (t=${now.toFixed(2)} s, u=${sync.u.toFixed(3)})`,
+          );
+        }
+      } else if (state.phase === "enter") {
+        // La casa llegó: el cubo se desliza hacia su centro mientras se encoge y desaparece
+        const k = easeIn(Math.min(state.time / enterTime, 1));
+        houseBox.setFromObject(houseObject).getCenter(houseCenter);
+        body.setTranslation(
+          {
+            x: spawnPoint[0] + (houseCenter.x - spawnPoint[0]) * k,
+            y: spawnPoint[1] + (houseCenter.y - spawnPoint[1]) * k,
+            z: spawnPoint[2] + (houseCenter.z - spawnPoint[2]) * k,
+          },
+          true,
+        );
+        group.scale.setScalar(Math.max(0.001, 1 - k));
+        if (state.time >= enterTime) {
+          body.setEnabled(false);
+          group.visible = false;
+          state.phase = "inside";
+          state.time = 0;
+        }
+      } else if (state.phase === "inside") {
+        // Viaja oculto dentro de la casa; reaparece en cuanto ella llega al otro extremo
+        if (sync.atLandingSide) {
           const spread = SKILL_CUBES.landingSpread;
           const target = toWorld([
             SKILL_CUBES.landing[0] + randomBetween(-spread[0], spread[0]),
             SKILL_CUBES.landing[1],
             SKILL_CUBES.landing[2] + randomBetween(-spread[1], spread[1]),
           ]);
-          const targetY = slabTop + size / 2;
-          const vx = (target[0] - spawnPoint[0]) / flightTime;
-          const vz = (target[2] - spawnPoint[2]) / flightTime;
-          const vy = (targetY - spawnPoint[1]) / flightTime;
-          body.setGravityScale(0, true); // Sin gravedad mientras viaja dentro de la casa
-          body.setLinvel({ x: vx, y: vy, z: vz }, true);
-          body.setAngvel({ x: 0, y: 0, z: 0 }, true); // Quieto dentro de la cabina
-          state.phase = "flight";
-          state.time = 0;
-        }
-      } else if (state.phase === "flight" || state.phase === "live") {
-        const p = body.translation();
-        if (state.phase === "flight" && state.time > flightTime) {
-          body.setGravityScale(1, true); // Reactiva la gravedad al llegar a la plataforma derecha
+          const yaw = Math.random() * Math.PI * 2;
+          body.setEnabled(true);
+          body.setTranslation(
+            { x: target[0], y: slabTop + size / 2 + dropHeight, z: target[2] },
+            true,
+          );
+          body.setRotation(
+            { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) },
+            true,
+          );
+          body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+          body.setGravityScale(1, true); // Cae con física real sobre la losa
+          body.collider(0).setCollisionGroups(0xffffffff);
+          group.visible = true;
+          group.scale.setScalar(0.001);
           state.phase = "live";
+          state.time = 0;
+          state.appear = 0;
+          state.pushed = false;
           state.landedAt = performance.now();
+          log(
+            `cubo ${i} reaparece (t=${now.toFixed(2)} s, u=${sync.u.toFixed(3)})`,
+          );
         }
+      } else if (state.phase === "live") {
+        if (state.appear < appearTime) {
+          state.appear += delta;
+          group.scale.setScalar(
+            Math.max(0.001, easeOut(Math.min(state.appear / appearTime, 1))),
+          );
+        }
+        const p = body.translation();
         // Cayó del borde: ya no choca con nada (ni con el collider del barco) y cae hasta el mar
         if (p.y < slabTop - size * 0.6)
           body.collider(0).setCollisionGroups(NO_COLLISIONS);
@@ -204,7 +302,6 @@ export default function SkillCubes({ debug = false }) {
           group.visible = false;
           state.phase = "idle";
           state.time = 0;
-          state.wait = randomBetween(...SKILL_CUBES.respawnDelay);
         }
       }
     });
@@ -269,6 +366,12 @@ export default function SkillCubes({ debug = false }) {
           <mesh position={toWorld(SKILL_CUBES.landing)}>
             <sphereGeometry args={[8, 12, 12]} />
             <meshBasicMaterial color="#22c55e" />
+            {/* Amarillo = punto de la casa que sigue la sincronía (nodo home_02) */}
+            <mesh ref={houseMarker}>
+              <sphereGeometry args={[10, 12, 12]} />
+              <meshBasicMaterial color="#facc15" />
+            </mesh>
+            <meshStandardMaterial />
           </mesh>
         </>
       )}

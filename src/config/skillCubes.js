@@ -1,24 +1,33 @@
 export const SKILL_CUBES = {
   islandId: "habilidades",
   poolSize: 8,
-  size: 20, // Un poco más compacto (20 en vez de 24) para que quepa holgado dentro de la cabina de la casa
+  size: 20, // Arista del cubo en unidades del mundo (en el modelo son 4 unidades)
 
-  // 1. Aparición dentro del punto donde se detiene la casa en el peñasco izquierdo:
-  spawn: [-2, 34.5, -24], // Bajado de 37.5 a 34.5 para quedar oculto dentro de la estructura
+  // 1. Aparición sobre el suelo de la plataforma del peñasco de las tuberías (bridge_suspended.010).
+  // El suelo está en y = 35.5 (modelo) y el cubo mide 4, así que su centro va en 35.5 + 2 = 37.5.
+  spawn: [-2, 37.5, -24],
 
-  // 2. Aterrizaje justo donde la casa suelta la carga en el peñasco derecho:
-  landing: [-2, 39.5, 34], // Ajustado ligeramente hacia el centro de la plataforma derecha
+  // 2. Reaparición sobre la plataforma del árbol, donde la casa llega al otro extremo
+  landing: [-2, 39.5, 34],
   landingSpread: [3, 4],
-  slab: { center: [-2, 38, 42], halfSize: [19, 0.3, 11] },
+  // El suelo visible de esa plataforma está en y = 39 (modelo): la losa invisible queda con su cara superior ahí
+  slab: { center: [-2, 38.7, 42], halfSize: [19, 0.3, 11] },
 
-  // 3. Sincronización con el ciclo de 12 segundos de la casa móvil:
-  spawnInterval: 12, // Sale 1 cubo por cada ciclo completo de 12s de la casa (si quieres 2 seguidos, usa 6)
-  growTime: 1.2, // Crece rápido mientras la casa está estacionada a la izquierda
-  flightTime: 5.5, // Misma duración del viaje de ida de la casa (de izquierda a derecha)
+  // 3. Sincronía con la casa móvil (nodo home_02). Todo sale de su posición real en cada frame, sin temporizadores.
+  house: {
+    nodeName: "home_02",
+    zRange: [-12.9, 20.6], // Extremos de la casa en Z (modelo), medidos en las claves de la animación de 12 s
+    spawnBelowU: 0.35, // El cubo nace cuando la casa vuelve hacia las tuberías y baja de este avance (0 a 1)
+    boardU: 0.06, // La casa llegó al lado del cubo: entra y desaparece. Más alto = antes; más bajo = más tarde
+    appearU: 0.94, // La casa llegó al otro extremo: el cubo reaparece. Más bajo = antes
+  },
+  growTime: 1.2, // Segundos que tarda en crecer al nacer
+  enterTime: 0.35, // Segundos que tarda en deslizarse hacia la casa y desaparecer
+  appearTime: 0.25, // Segundos que tarda en crecer al reaparecer
+  dropHeight: 6, // Altura (mundo) sobre la losa desde la que cae al reaparecer
 
   maxOnPlatform: 5,
   pushSpeed: 45,
-  respawnDelay: [1.5, 3.0],
   icons: [
     "javascript",
     "python",
