@@ -67,3 +67,58 @@ export function CloseIcon() {
     </Icon>
   );
 }
+// Íconos de la isla Sobre mí. CapIcon (birrete), BallIcon (balón), GlobeIcon (globo),
+// ShieldIcon (escudo), ServerIcon (servidor), DnaIcon (ADN).
+export function CapIcon() {
+  return (
+    <Icon>
+      <path d="M2 9l10-5 10 5-10 5z" />
+      <path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
+    </Icon>
+  );
+}
+
+export function BallIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8.5l3 2.2-1.1 3.6h-3.8L9 10.7zM12 8.5V3.2M15 10.7l5-1.6M13.9 14.3l3 4.2M10.1 14.3l-3 4.2M9 10.7l-5-1.6" />
+    </Icon>
+  );
+}
+
+export function GlobeIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z" />
+    </Icon>
+  );
+}
+
+export function ShieldIcon() {
+  return (
+    <Icon>
+      <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </Icon>
+  );
+}
+
+export function ServerIcon() {
+  return (
+    <Icon>
+      <rect x="3" y="4" width="18" height="6" rx="1.5" />
+      <rect x="3" y="14" width="18" height="6" rx="1.5" />
+      <path d="M7 7h.01M7 17h.01" />
+    </Icon>
+  );
+}
+
+export function DnaIcon() {
+  return (
+    <Icon>
+      <path d="M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9M9 6.5h6M9 17.5h6" />
+    </Icon>
+  );
+}

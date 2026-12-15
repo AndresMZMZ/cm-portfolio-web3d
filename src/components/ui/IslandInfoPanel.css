@@ -1,0 +1,179 @@
+/* Panel de islas informativas: solo lo propio. El marco, el encabezado, el pie y los botones vienen de SettingsPanel.css. */
+
+.sp-panel.ip-panel {
+  position: relative;
+  height: auto;
+  max-height: min(680px, 90vh);
+}
+
+.ip-panel .sp-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  margin: 0;
+  z-index: 1;
+}
+
+.sp-header.ip-header {
+  padding-top: 28px;
+  text-align: center;
+}
+
+.ip-header h2 {
+  font-size: 36px;
+  line-height: 1.15;
+  text-shadow: 0 0 18px rgba(241, 227, 179, 0.35);
+}
+
+/* Texto superior y ornamento del timón, con líneas doradas a los lados */
+.ip-eyebrow,
+.ip-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #d4af37;
+}
+
+.ip-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ip-ornament {
+  margin-top: 10px;
+}
+
+.ip-eyebrow::before,
+.ip-eyebrow::after,
+.ip-ornament::before,
+.ip-ornament::after {
+  content: "";
+  width: 48px;
+  height: 1px;
+}
+
+.ip-eyebrow::before,
+.ip-ornament::before {
+  background: linear-gradient(90deg, transparent, #d4af37);
+}
+
+.ip-eyebrow::after,
+.ip-ornament::after {
+  background: linear-gradient(270deg, transparent, #d4af37);
+}
+
+/* Tarjeta de presentación */
+.ip-profile {
+  padding: 22px 24px;
+  text-align: center;
+  border: 1px solid var(--sp-gold-line);
+  border-radius: 12px;
+  background: var(--sp-surface);
+}
+
+.ip-profile-name {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  color: #f8fafc;
+}
+
+.ip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 6px 16px;
+  font-size: 14px;
+  color: #f1e3b3;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.ip-profile-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+/* Título de sección con línea dorada debajo, como en el mockup */
+.ip-body .sp-section-title {
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.ip-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.ip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: #f8fafc;
+  border: 1px solid var(--sp-gold-line);
+  border-radius: 999px;
+  background: var(--sp-surface);
+}
+
+.ip-chip svg {
+  width: 16px;
+  height: 16px;
+  color: #d4af37;
+}
+
+/* Pie: aviso a la izquierda y botón dorado a la derecha */
+.sp-footer.ip-footer {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ip-footer .sp-start {
+  width: auto;
+  padding: 10px 22px;
+  font-size: 14px;
+}
+
+.ip-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+@media (max-width: 480px) {
+  .ip-header h2 {
+    font-size: 28px;
+  }
+
+  .ip-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .ip-eyebrow::before,
+  .ip-eyebrow::after {
+    width: 20px;
+  }
+
+  .sp-footer.ip-footer {
+    flex-direction: column;
+  }
+
+  .ip-footer .sp-start {
+    width: 100%;
+  }
+}

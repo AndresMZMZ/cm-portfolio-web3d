@@ -85,17 +85,19 @@ export const RESUME = {
 };
 
 // Contenido de la isla Sobre mí (HU52). Puedes renombrar estas constantes y campos a tu gusto.
+// Contenido de la isla Sobre mí (HU52). Puedes renombrar estas constantes y campos a tu gusto.
+// badge (insignia), summary (resumen), interests (intereses), icon (clave del ícono en IslandInfoPanel.jsx).
 export const ABOUT = {
   name: "Camilo Andrés Muñoz Muñoz",
-  intro:
-    "Soy estudiante de Ingeniería de Sistemas y Tecnólogo en Diseño Industrial 3D. Combino desarrollo de software con modelado CAD y 3D para crear experiencias interactivas.",
-  focus: "Perfil híbrido: Ingeniería de Sistemas + Diseño Industrial 3D",
+  badge: "Ingeniería de Sistemas + Diseño Industrial 3D",
+  summary:
+    "Construyo experiencias web interactivas y mundos 3D uniendo el rigor del desarrollo de software con la precisión del modelado CAD industrial.",
   interests: [
-    "Fútbol",
-    "Experiencias web interactivas y mundos 3D",
-    "Ciberseguridad",
-    "Desarrollo backend",
-    "Bioinformática",
+    { label: "Fútbol", icon: "ball" },
+    { label: "Experiencias web interactivas y mundos 3D", icon: "globe" },
+    { label: "Ciberseguridad", icon: "shield" },
+    { label: "Desarrollo backend", icon: "server" },
+    { label: "Bioinformática", icon: "dna" },
   ],
 };
 
