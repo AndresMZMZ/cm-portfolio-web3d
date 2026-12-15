@@ -67,7 +67,9 @@ Portafolio web personal desarrollado con React y Three.js. El visitante navega p
 - Efectos de impacto: las balas que caen al mar levantan una salpicadura con cavidad, corona, chorro central, gotas y anillos concéntricos; al destruir al barco enemigo hay una explosión con bola de fuego, escombros y una columna de humo. La explosión es reutilizable para cualquier objeto destruible con `addExplosion(position, scale)` en `useBulletStore`.
 - Vida del barco del jugador con aviso de "Barco hundido" y reaparición.
 - Ruta del enemigo y contacto en el radar del minimapa (en rojo).
-- Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra la ruta numerada, las islas, el vórtice y el portal, y los destinos futuros (incluida la decoración volcánica central) con marcadores punteados. También muestra en tiempo real tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
+- Mapa del mundo en pergamino pirata (tecla `M` o botón junto al minimapa): muestra la ruta, las islas (cada una con un ícono propio y un nombre temático), el vórtice y el portal, y la isla volcánica central. También muestra en tiempo real tu barco y el barco enemigo. Al hacer clic en una isla construida se viaja hasta ella con un fundido a negro (HU12).
+- Islas de sobre mí, habilidades y experiencia (HU52 y HU48), cada una con su panel: presentación e intereses; siete módulos de habilidades con solo sus nombres; y la trayectoria académica y profesional. En la isla de habilidades, cubos con el logo de una tecnología aparecen, entran a la casa móvil y reaparecen al otro lado, sincronizados con la animación de la casa; se apilan y caen al océano.
+- Isla volcánica central con colisión sólida y sin interacción (HU21).
 - Registro de islas visitadas: al entrar por primera vez en la zona de una isla aparece el aviso "Exploraste …"; el avance (por ejemplo 1/2) se ve en el minimapa y en el mapa, se guarda en `localStorage` y se puede reiniciar desde el panel de configuración. Las islas visitadas quedan reveladas en la niebla del minimapa (HU37).
 - Neblina (HU22) en tres zonas fijas del océano. Se intensifica gradualmente al acercarse y acompaña el color del cielo; es independiente de la niebla de guerra del minimapa.
 - Interruptor de clima en la barra lateral y con la tecla `C`.
@@ -161,11 +163,11 @@ También puedes usar `forceIntensity: 0.3` para probar lluvia menos intensa; los
 
 La neblina del mundo es distinta de la niebla de guerra del minimapa (HU11). Aparece al navegar cerca de tres ubicaciones fijas del plan, con una transición suave y un color que sigue la iluminación del cielo. Se ajustan en `FOG` dentro de `src/config/weather.js`:
 
-| Zona             | Centro `[x, z]`  |
-| ---------------- | ---------------- |
-| NEBLINA -ZN 1    | `[900, -7700]`   |
-| NEBLINA -ZN 2    | `[-7800, 300]`   |
-| NEBLINA -ZN 3    | `[6200, 3200]`   |
+| Zona          | Centro `[x, z]` |
+| ------------- | --------------- |
+| NEBLINA -ZN 1 | `[900, -7700]`  |
+| NEBLINA -ZN 2 | `[-7800, 300]`  |
+| NEBLINA -ZN 3 | `[6200, 3200]`  |
 
 Las zonas 1 y 2 tienen un radio de `1100` unidades; la zona 3 tiene `1600` y comparte centro con la tormenta LLUVIA TR - ZN 2. La densidad alcanza su intensidad completa en el interior y se desvanece gradualmente en el borde. Para ver el efecto, navega hasta una de estas coordenadas; fuera de esas zonas, la neblina permanece apagada. El mapa usa `+Z` hacia arriba, igual que el diagrama preliminar.
 
@@ -175,7 +177,7 @@ Las zonas 1 y 2 tienen un radio de `1100` unidades; la zona 3 tiene `1600` y com
 
 ### Vórtice y portal
 
-El mundo navegable tiene un diámetro de `22000` unidades, con un radio de `11000`; el océano deja `500` unidades de agua más allá del límite. El barco `TU` inicia en `[-4200, -7800]` (altura `y=0`), dentro de la barrera, con rumbo inicial de `135°` hacia `X-/Z+` y la cámara detrás, alineada con ese rumbo. La ruta preliminar sigue `TU → Sobre mí → Habilidades → Experiencia → Proyectos → Redes`; el vórtice es un punto opcional, fuera de esa ruta. Las islas construidas están en Proyectos `[4700, 400]` y Redes `[4500, -7300]`; el vórtice está en `[7400, -3200]` y el portal de salida en `[-5700, 7600]`. Las posiciones provisionales de Sobre mí, Habilidades y Experiencia son `[-4800, -5200]`, `[-3300, 4400]` y `[0, 8000]`; la isla volcánica decorativa está reservada en `[-1000, 800]` (coordenadas `[x, z]`).
+El mundo navegable tiene un diámetro de `22000` unidades, con un radio de `11000`; el océano deja `500` unidades de agua más allá del límite. El barco `TU` inicia en `[-4200, -7800]` (altura `y=0`), dentro de la barrera, con rumbo inicial de `135°` hacia `X-/Z+` y la cámara detrás, alineada con ese rumbo. La ruta preliminar sigue `TU → Sobre mí → Habilidades → Experiencia → Proyectos → Redes`; el vórtice es un punto opcional, fuera de esa ruta. Las islas están en Sobre mí `[-4800, -5200]`, Habilidades `[-3300, 4400]`, Experiencia `[0, 8000]`, Proyectos `[4700, 400]` y Redes `[4500, -7300]`; el vórtice está en `[7400, -3200]` y el portal de salida en `[-5700, 7600]`. La isla volcánica central, con colisión sólida y sin interacción, está en `[0, 0]` (coordenadas `[x, z]`).
 
 El vórtice (`src/components/canvas/models/Vortice.jsx`) captura al barco; este es succionado en cámara lenta pegado a la pared, la pantalla pasa a negro sin daño y reaparece en el portal de salida (`src/components/canvas/models/PortalSalida.jsx`) con una cámara panorámica y un impulso breve. El viaje es unidireccional. Todos los valores (posición, radios, tiempos) se ajustan en `src/config/vortex.js`.
 
@@ -236,10 +238,15 @@ cm-portfolio-web3d/
 │   ├── 📁 images/                    # Recursos gráficos
 │   │   ├── 🖼 cursor-estrella.png    # Cursor de estrella náutica
 │   │   └── 🖼 rosaDeLosVientos.webp  # Imagen decorativa
+│   ├── 📁 skill-icons/               # Logos SVG de las habilidades (Simple Icons, CC0)
 │   ├── 📁 audio/                     # Música ambiental y efectos (.mp3)
 │   └── 📁 models/                    # Archivos 3D (.glb) estáticos
 │       ├── 📦 barco-prueba.glb       # Modelo 3D del barco
+│       ├── 📦 isla-experiencia.glb   # Modelo 3D de la isla de experiencia
+│       ├── 📦 isla-habilidades.glb   # Modelo 3D de la isla de habilidades
 │       ├── 📦 isla-redes.glb         # Modelo 3D de la isla de redes
+│       ├── 📦 isla-sobre-mi.glb      # Modelo 3D de la isla de sobre mí
+│       ├── 📦 isla-volcan.glb        # Modelo 3D de la isla volcánica
 │       ├── 📦 lighthouse.glb         # Modelo 3D del faro
 │       ├── 📦 nubes-vortice.glb      # Modelo 3D de las nubes del vórtice
 │       ├── 📦 portal-salida.glb      # Modelo 3D del portal de salida
@@ -250,6 +257,10 @@ cm-portfolio-web3d/
 │   │   │   ├── 📁 models/            # Componentes de modelos 3D
 │   │   │   │   ├── ◈ BarcoEnemigo.jsx # Variante del barco para el enemigo
 │   │   │   │   ├── ◈ BarcoPrueba.jsx # Mallas del modelo del barco
+│   │   │   │   ├── ◈ IslaExperiencia.jsx # Isla de experiencia
+│   │   │   │   ├── ◈ IslaHabilidades.jsx # Isla de habilidades y su casa móvil
+│   │   │   │   ├── ◈ IslaSobreMi.jsx # Isla de sobre mí
+│   │   │   │   ├── ◈ IslaVolcan.jsx  # Isla volcánica central
 │   │   │   │   ├── ◈ NubesVortice.jsx # Nubes volumétricas del vórtice
 │   │   │   │   ├── ◈ PortalSalida.jsx # Portal de salida del vórtice
 │   │   │   │   └── ◈ Vortice.jsx      # Vórtice oceánico
@@ -271,6 +282,8 @@ cm-portfolio-web3d/
 │   │   │   ├── ◈ IslandRedes.jsx     # Isla de redes y hoja de vida
 │   │   │   ├── ◈ IslandSigns.jsx     # Carteles clicables de la isla de redes
 │   │   │   ├── ◈ IslandTitle.jsx     # Título 3D de la isla
+│   │   │   ├── ◈ SkillCubes.jsx      # Cubos de habilidades con física
+│   │   │   ├── ◈ VolcanoSmoke.jsx    # Humo del volcán
 │   │   │   ├── ◈ LighthouseBeam.jsx  # Haz giratorio del faro
 │   │   │   ├── ◈ Lightning.jsx       # Rayos, destellos ambientales y marcas en el agua
 │   │   │   ├── ◈ Moon.jsx            # Luna y luz nocturna
@@ -304,6 +317,7 @@ cm-portfolio-web3d/
 │   │       ├── ▤ IslandAchievement.css # Estilos del aviso de isla explorada
 │   │       ├── ◈ IslandAchievement.jsx # Aviso al explorar una isla por primera vez (HU37)
 │   │       ├── ◈ IslandPrompt.jsx    # Botón para abrir la isla cercana
+│   │       ├── ◈ IslandInfoPanel.jsx # Panel informativo de sobre mí, habilidades y experiencia
 │   │       ├── ▤ LoadingScreen.css   # Estilos de la pantalla de carga
 │   │       ├── ◈ LoadingScreen.jsx   # Pantalla inicial y progreso
 │   │       ├── ▤ MapButton.css       # Estilos del botón del mapa
@@ -336,6 +350,10 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ explosions.js           # Parámetros de la explosión
 │   │   ├── ⌨ islands.js              # Datos y posiciones de las islas
 │   │   ├── ⌨ impacts.js              # Límites y apariencia de efectos de impacto
+│   │   ├── ⌨ infoPanels.js           # Paneles informativos por isla
+│   │   ├── ⌨ profile.js              # Roles y perfil compartidos
+│   │   ├── ⌨ skillCubes.js           # Cubos de habilidades: puntos, tiempos y físicas
+│   │   ├── ⌨ volcano.js              # Isla volcánica central
 │   │   ├── ⌨ keyboardMap.js          # Controles de teclado
 │   │   ├── ⌨ lighthouse.js           # Ajustes del faro
 │   │   ├── ⌨ minimap.js              # Configuración del minimapa
@@ -364,6 +382,12 @@ cm-portfolio-web3d/
 │   │   ├── ⌨ audio.js                # Gestión de audio ambiental y efectos
 │   │   ├── ⌨ cannons.js              # Posiciones y direcciones de las bocas
 │   │   ├── ⌨ ballistics.js           # Cálculo de trayectorias balísticas
+│   │   ├── ⌨ boxUv.js                # UV de caja para el RoundedBox de los cubos
+│   │   ├── ⌨ contact.js              # Contacto (correo y enlaces)
+│   │   ├── ⌨ foamTexture.js          # Textura de espuma
+│   │   ├── ⌨ houseSync.js            # Sincronía de los cubos con la casa móvil
+│   │   ├── ⌨ logDepth.js             # Profundidad logarítmica para los shaders
+│   │   ├── ⌨ smokeTexture.js         # Textura de humo
 │   │   ├── ⌨ dayCycle.js             # Interpolación de la iluminación por hora
 │   │   ├── ⌨ enemyRoute.js           # Ruta y navegación del barco enemigo
 │   │   ├── ⌨ fogOfWar.js             # Revelación progresiva del minimapa
@@ -432,6 +456,12 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Registro de islas visitadas con aviso y progreso (HU37)                   |   ✅   |
 |   4    | Modo catalejo con zoom y máscara circular (HU17)                          |   ✅   |
 |   4    | Neblina fija en zonas del mundo (HU22)                                    |   ✅   |
+|   4    | Isla volcánica central con colisión sólida y sin interacción (HU21)       |   ✅   |
+|   4    | Reorganización del contenido de la isla de proyectos (HU53)               |   ✅   |
+|   4    | Reorganización del contenido de la isla de redes y hoja de vida (HU54)    |   ✅   |
+|   4    | Isla de sobre mí con presentación personal e intereses (HU52)             |   ✅   |
+|   4    | Islas de habilidades y experiencia, con cubos animados y paneles (HU48)   |   🔄   |
+|   4    | Preparación de modelos de islas nuevas: UV, topología y baking (HT11)     |   🔄   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente
 

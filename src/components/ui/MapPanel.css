@@ -8,6 +8,7 @@
   position: fixed;
   inset: 0;
   z-index: 1050;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -27,16 +28,27 @@
 
 .mp-title {
   margin: 0;
+  width: 100%;
+  text-align: center;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
+.mp-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1120px;
+}
+
 .mp-frame {
   position: relative;
   flex: none;
-  width: min(92vw, calc(100vh - 190px));
+  width: min(52vw, calc(100vh - 215px));
   aspect-ratio: 1;
   border: 3px solid #4a2f12;
   border-radius: 10px;
@@ -85,14 +97,6 @@
   height: 70%;
 }
 
-.mp-marker__route-number {
-  color: #3b2712;
-  font-family: Georgia, serif;
-  font-size: clamp(0.9rem, 2.2vw, 1.25rem);
-  font-weight: 700;
-  line-height: 1;
-}
-
 .mp-marker__label {
   position: absolute;
   top: calc(100% + 2px);
@@ -108,7 +112,7 @@
 
 .mp-marker[data-label-side="left"] .mp-marker__label {
   top: 50%;
-  right: calc(100% + 4px);
+  right: calc(100% + 12px);
   left: auto;
   transform: translateY(-50%);
   text-align: right;
@@ -117,7 +121,7 @@
 .mp-marker[data-label-side="right"] .mp-marker__label {
   top: 50%;
   right: auto;
-  left: calc(100% + 4px);
+  left: calc(100% + 12px);
   transform: translateY(-50%);
   text-align: left;
 }
@@ -169,32 +173,56 @@
 }
 
 .mp-card {
-  width: min(92vw, 520px);
-  min-height: 74px;
-  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: min(92vw, 310px);
+  min-height: 150px;
+  padding: 16px 18px;
   border: 1px solid #d4af37;
   border-radius: 10px;
-  background: rgba(11, 19, 41, 0.9);
+  background: rgba(11, 19, 41, 0.92);
   color: #fff7db;
   font-family: Georgia, serif;
 }
 
 .mp-card h3 {
-  margin: 0 0 4px;
+  margin: 0;
   font-family: "Pirata One", Georgia, serif;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   font-weight: 400;
+  color: #f4d94e;
 }
 
 .mp-card p {
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.4;
+  font-size: 0.94rem;
+  line-height: 1.45;
 }
 
 .mp-card .mp-warning {
-  margin-top: 4px;
   color: #ffb4a8;
+}
+
+.mp-travel-btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
+
+@media (max-width: 1100px) {
+  .mp-body {
+    flex-direction: column;
+  }
+
+  .mp-frame {
+    width: min(86vw, calc(100vh - 330px));
+  }
+
+  .mp-card {
+    width: min(88vw, 480px);
+    min-height: 90px;
+  }
 }
 
 .mp-footer {
@@ -256,3 +284,4 @@
   font: 700 11px/1 sans-serif;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
+

@@ -1,10 +1,6 @@
-import {
-  MAP_DESTINATIONS,
-  MAP_ROUTE_IDS,
-  WORLD_MAP,
-} from "@/config/worldMap";
 import { SHIP_SPAWN_POSITION } from "@/config/ship";
 import { FOG, WEATHER } from "@/config/weather";
+import { MAP_DESTINATIONS, MAP_ROUTE_IDS, WORLD_MAP } from "@/config/worldMap";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
 import { worldState } from "@/utils/worldState";
@@ -19,32 +15,37 @@ import "./ProjectPanel.css";
 const SPAN = WORLD_MAP.extent * 2;
 const LIMIT_RADIUS = (WORLD_MAP.limitRadius / SPAN) * 1000; // En unidades del viewBox (0 a 1000)
 const INK = "#3b2712";
-const ROUTE_NUMBER = {
-  "sobre-mi": 1,
-  habilidades: 2,
-  experiencia: 3,
-  proyectos: 4,
-  redes: 5,
-};
+
 const MARKER_LAYOUT = {
-  proyectos: { x: -1.5, labelSide: "left" },
+  "sobre-mi": { x: 0, labelSide: "left" },
+  habilidades: { x: 0, labelSide: "right" },
+  experiencia: { x: 0, labelSide: "right" },
+  proyectos: { x: -1.5, labelSide: "right" },
   redes: { x: 1.5, labelSide: "right" },
 };
+
 const CLIMATE_MARKERS = [
   ...WEATHER.storms.map((zone, index) => ({
     id: `rain-${index}`,
     kind: "rain",
     label: `LLUVIA TR - ZN ${index + 1}`,
     center: zone.center,
-    offset:
-      [[-48, -25], [-22, 0], [-50, -30]][index] ?? [0, 0],
+    offset: [
+      [-48, -25],
+      [-22, 0],
+      [-50, -30],
+    ][index] ?? [0, 0],
   })),
   ...FOG.zones.map((zone, index) => ({
     id: `fog-${index}`,
     kind: "fog",
     label: zone.name ?? `NEBLINA -ZN ${index + 1}`,
     center: zone.center,
-    offset: [[0, 0], [0, 0], [22, 0]][index] ?? [0, 0],
+    offset: [
+      [0, 0],
+      [0, 0],
+      [22, 0],
+    ][index] ?? [0, 0],
   })),
 ];
 
@@ -96,12 +97,27 @@ function MapIcon({ kind }) {
           <path d="M12 7.5 V20 M7.5 12 H16.5 M5 14.5 C6 18.5 9 20 12 20 C15 20 18 18.5 19 14.5" />
         </svg>
       );
-    case "vortex":
+    case "bridge": // Sobre mí: el puente del modelo Baker and the Bridge
       return (
         <svg {...common}>
-          <path d="M12 12 a1.5 1.5 0 1 1 3 0 a4.5 4.5 0 1 1 -9 0 a7.5 7.5 0 1 1 15 0" />
+          <path d="M2.5 10.5 H21.5 M4.5 10.5 V19 M19.5 10.5 V19 M2.5 19 H21.5 M7.5 19 C7.5 12.8 16.5 12.8 16.5 19 M6.5 10.5 V7 M17.5 10.5 V7" />
         </svg>
       );
+    case "mobile-home": // Habilidades: la casa móvil sobre su rueda dentada
+      return (
+        <svg {...common}>
+          <path d="M3.5 11 L12 4.5 L20.5 11 M6 10 V15 H18 V10 M10.5 15 V12.5 H13.5 V15" />
+          <circle cx="12" cy="19" r="2.2" />
+          <path d="M12 15 V16.8 M7.5 19 H9.8 M14.2 19 H16.5" />
+        </svg>
+      );
+    case "fortress": // Experiencia: la fortaleza con sus almenas
+      return (
+        <svg {...common}>
+          <path d="M4 20 V7 H8 V10 H10 V7 H14 V10 H16 V7 H20 V20 Z M10.5 20 V16.5 A1.5 1.5 0 0 1 13.5 16.5 V20" />
+        </svg>
+      );
+
     case "portal":
       return (
         <svg {...common}>
@@ -143,7 +159,11 @@ function ParchmentBackground() {
   const routePath = routePoints.reduce((path, point, index) => {
     if (index === 0) return `M ${point.x} ${point.y}`;
 
-    const control = getRouteControlPoint(routePoints[index - 1], point, index - 1);
+    const control = getRouteControlPoint(
+      routePoints[index - 1],
+      point,
+      index - 1,
+    );
     return `${path} Q ${control.x} ${control.y} ${point.x} ${point.y}`;
   }, "");
 
@@ -357,14 +377,28 @@ function LiveShips() {
 
   return (
     <>
-      <div ref={enemyRef} className="mp-ship mp-ship--enemy" style={{ display: "none" }}>
-        <svg ref={enemyArrowRef} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <div
+        ref={enemyRef}
+        className="mp-ship mp-ship--enemy"
+        style={{ display: "none" }}
+      >
+        <svg
+          ref={enemyArrowRef}
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M12 2 L19 21 L12 17 L5 21 Z" />
         </svg>
         <span className="mp-ship__tag">Enemigo</span>
       </div>
       <div ref={shipRef} className="mp-ship">
-        <svg ref={shipArrowRef} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg
+          ref={shipArrowRef}
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M12 2 L19 21 L12 17 L5 21 Z" />
         </svg>
         <span className="mp-ship__tag">Tú</span>
@@ -390,8 +424,7 @@ export default function MapPanel() {
 
   if (!open) return null;
 
-  const selected = MAP_DESTINATIONS.find((d) => d.id === selectedId);
-
+    const selected = MAP_DESTINATIONS.find((d) => d.id === selectedId);
   return (
     <div className="mp-backdrop">
       <section
@@ -403,97 +436,101 @@ export default function MapPanel() {
         tabIndex={-1}
         style={{ display: "contents" }}
       >
-        <h2 id="map-title" className="mp-title">
-          Carta de navegación
-        </h2>
+        <div className="mp-body">
+          <div className="mp-left">
+            <h2 id="map-title" className="mp-title">
+              Carta de navegación
+            </h2>
 
-        <div className="mp-frame">
-          <ParchmentBackground />
+            <div className="mp-frame">
+              <ParchmentBackground />
 
-          {MAP_DESTINATIONS.map((destination) => {
-            const point = toPercent(destination.x, destination.z);
-            const layout = MARKER_LAYOUT[destination.id];
-            const routeNumber = ROUTE_NUMBER[destination.id];
-            const tone =
-              destination.kind === "vortex" || destination.kind === "portal"
-                ? ` mp-marker--${destination.kind}`
-                : ""; // tone (tono): da al vórtice y al portal su propio color
-            const visited = visitedIslands.includes(destination.id); // visitada (HU37)
-            return (
+              {MAP_DESTINATIONS.map((destination) => {
+                const point = toPercent(destination.x, destination.z);
+                const layout = MARKER_LAYOUT[destination.id];
+                const tone =
+                  destination.kind === "vortex" || destination.kind === "portal"
+                    ? ` mp-marker--${destination.kind}`
+                    : ""; // tone (tono): da al vórtice y al portal su propio color
+                const visited = visitedIslands.includes(destination.id); // visitada (HU37)
+                return (
+                  <button
+                    key={destination.id}
+                    type="button"
+                    className={`mp-marker${tone}${destination.built ? "" : " mp-marker--future"}${visited ? " mp-marker--visited" : ""}`}
+                    data-map-id={destination.id}
+                    data-label-side={layout?.labelSide}
+                    style={{
+                      left: `${point.left + (layout?.x ?? 0)}%`,
+                      top: `${point.top}%`,
+                    }}
+                    aria-pressed={selectedId === destination.id}
+                    aria-label={`${destination.name}${destination.built ? "" : " (aún sin descubrir)"}${visited ? " (visitada)" : ""}`}
+                    onClick={() => setSelectedId(destination.id)}
+                    onDoubleClick={() => {
+                      if (!destination.travelable) return;
+                      setSelectedId(null);
+                      requestMapTravel(destination.id);
+                    }}
+                  >
+                    <span className="mp-marker__icon">
+                      <MapIcon kind={destination.icon} />
+                    </span>
+                    <span className="mp-marker__label">{destination.label}</span>
+                  </button>
+                );
+              })}
+
+              <LiveShips />
+            </div>
+
+            <footer className="mp-footer">
+              <p className="mp-hint">
+                Islas exploradas: {visitedIslands.length} de {BUILT_ISLANDS_TOTAL}
+              </p>
+              <p className="mp-hint">Presiona M o ESC para cerrar</p>
               <button
-                key={destination.id}
                 type="button"
-                className={`mp-marker${tone}${destination.built ? "" : " mp-marker--future"}${visited ? " mp-marker--visited" : ""}`}
-                data-map-id={destination.id}
-                data-label-side={layout?.labelSide}
-                style={{
-                  left: `${point.left + (layout?.x ?? 0)}%`,
-                  top: `${point.top}%`,
-                }}
-                aria-pressed={selectedId === destination.id}
-                aria-label={`${destination.name}${destination.built ? "" : " (aún sin descubrir)"}${visited ? " (visitada)" : ""}`}
+                className="pp-close"
                 onClick={() => {
-                  if (destination.travelable) {
-                    setSelectedId(null);
-                    requestMapTravel(destination.id);
-                    return;
-                  }
-                  setSelectedId(destination.id);
+                  setSelectedId(null);
+                  backToNavigation();
                 }}
               >
-                <span className="mp-marker__icon">
-                  {routeNumber ? (
-                    <span className="mp-marker__route-number">
-                      {routeNumber}
-                    </span>
-                  ) : (
-                    <MapIcon kind={destination.icon} />
-                  )}
-                </span>
-                <span className="mp-marker__label">{destination.label}</span>
+                Sigue Navegando
               </button>
-            );
-          })}
+            </footer>
+          </div>
 
-          <LiveShips />
+          <div className="mp-card" role="status">
+            {selected ? (
+              <>
+                <h3>
+                  {selected.built
+                    ? selected.name
+                    : `${selected.name} · aún sin descubrir`}
+                </h3>
+                <p>{selected.built ? selected.description : selected.riddle}</p>
+
+                {selected.travelable && (
+                  <button
+                    type="button"
+                    className="pp-close mp-travel-btn"
+                    onClick={() => {
+                      const id = selected.id;
+                      setSelectedId(null);
+                      requestMapTravel(id);
+                    }}
+                  >
+                    Viajar a esta isla
+                  </button>
+                )}
+              </>
+            ) : (
+              <p>Toca un marcador del mapa para ver de qué lugar se trata.</p>
+            )}
+          </div>
         </div>
-
-        <div className="mp-card" role="status">
-          {selected ? (
-            <>
-              <h3>
-                {selected.built
-                  ? selected.name
-                  : `${selected.name} · aún sin descubrir`}
-              </h3>
-              <p>{selected.built ? selected.description : selected.riddle}</p>
-              {selected.kind === "vortex" && (
-                <p className="mp-warning">
-                  Sin retorno: te lleva al otro lado del mundo.
-                </p>
-              )}
-            </>
-          ) : (
-            <p>Toca un marcador del mapa para ver de qué lugar se trata.</p>
-          )}
-        </div>
-
-        <footer className="mp-footer">
-          <p className="mp-hint">
-            Islas exploradas: {visitedIslands.length} de {BUILT_ISLANDS_TOTAL}
-          </p>
-          <p className="mp-hint">Presiona M o ESC para cerrar</p>
-          <button
-            type="button"
-            className="pp-close"
-            onClick={() => {
-              setSelectedId(null);
-              backToNavigation();
-            }}
-          >
-            Sigue Navegando
-          </button>
-        </footer>
       </section>
     </div>
   );

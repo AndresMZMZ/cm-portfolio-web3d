@@ -16,6 +16,10 @@ import IslandSigns from "@/components/canvas/IslandSigns";
 import IslandTitle from "@/components/canvas/IslandTitle";
 import LighthouseBeam from "@/components/canvas/LighthouseBeam";
 import Lightning from "@/components/canvas/Lightning";
+import { IslaExperiencia } from "@/components/canvas/models/IslaExperiencia";
+import { IslaHabilidades } from "@/components/canvas/models/IslaHabilidades";
+import { IslaSobreMi } from "@/components/canvas/models/IslaSobreMi";
+import { IslaVolcan } from "@/components/canvas/models/IslaVolcan";
 import NubesVortice from "@/components/canvas/models/NubesVortice";
 import {
   PortalSalida,
@@ -31,15 +35,16 @@ import Rain from "@/components/canvas/Rain";
 import RainSplashes from "@/components/canvas/RainSplashes";
 import SalvoController from "@/components/canvas/SalvoController";
 import Ship from "@/components/canvas/Ship";
+import SkillCubes from "@/components/canvas/SkillCubes";
 import SternTrail from "@/components/canvas/SternTrail";
 import StormDebug from "@/components/canvas/StormDebug";
+import VolcanoSmoke from "@/components/canvas/VolcanoSmoke";
 import WindStreaks from "@/components/canvas/WindStreaks";
 import WorldAxesDebug from "@/components/canvas/WorldAxesDebug";
 import WorldBarrier from "@/components/canvas/WorldBarrier";
 import WorldBounds from "@/components/canvas/WorldBounds";
 import WorldClock from "@/components/canvas/WorldClock";
 import WorldLabelsDebug from "@/components/canvas/WorldLabelsDebug";
-import VolcanoSmoke from "@/components/canvas/VolcanoSmoke";
 import AudioManager from "@/components/ui/AudioManager";
 import BoundaryWarning from "@/components/ui/BoundaryWarning";
 import CombatHud from "@/components/ui/CombatHud";
@@ -63,6 +68,7 @@ import { CAMERA } from "@/config/camera";
 import { ISLANDS } from "@/config/islands";
 import { useGameKeyboardMap } from "@/config/keyboardMap";
 import { SHIP_SPAWN_HEADING, SHIP_SPAWN_POSITION } from "@/config/ship";
+import { VOLCANO } from "@/config/volcano";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { WEATHER } from "@/config/weather";
 import { useModeKeys } from "@/hooks/useModeKeys";
@@ -75,10 +81,6 @@ import "./App.css"; // Vincula los estilos globales de tamaño y visor dinámico
 import WaterSplashEffects from "./components/canvas/WaterSplashEffects";
 import WorldPlanDebug from "./components/canvas/WorldPlanDebug";
 import WorldRouteDebug from "./components/canvas/WorldRouteDebug";
-import { IslaVolcan } from "@/components/canvas/models/IslaVolcan";
-import { VOLCANO } from "@/config/volcano";
-import { IslaSobreMi } from "@/components/canvas/models/IslaSobreMi";
-import { IslaExperiencia } from "@/components/canvas/models/IslaExperiencia";
 
 // DETECTOR DE MODO DESARROLLADOR (DEBUG):
 // Evalúa si estás corriendo el proyecto localmente (DEV) Y si la URL del navegador incluye al final '?debug'.
@@ -116,7 +118,12 @@ function GameInputs() {
   useModeKeys(); // Escucha la Q, E, Esc, Enter y F para cambiar los modos globales del juego
   return null;
 }
-
+// Modelo de cada isla informativa por su id. Para una isla nueva: agrega su componente aquí.
+const ISLAND_MODELS = {
+  "sobre-mi": IslaSobreMi,
+  experiencia: IslaExperiencia,
+  habilidades: IslaHabilidades,
+};
 function App() {
   const keyboardMap = useGameKeyboardMap(); // Carga la lista indexada de teclas (flechas, WASD, etc.)
   const mode = useGameStore((state) => state.mode);
@@ -256,29 +263,27 @@ function App() {
           <IslandRedes island={networkIsland} />{" "}
           {/* Renderiza el volcán pasándole sus coordenadas y su escala */}
           <IslaVolcan
-          name={`island-model-${VOLCANO.id}`}
-          position={[VOLCANO.position[0], VOLCANO.modelY, VOLCANO.position[2]]}
-          scale={VOLCANO.modelScale}
-          rotation={[0, VOLCANO.rotationY, 0]}
-        />
-        {ISLANDS.filter((i) => i.id === "sobre-mi").map((i) => (
-          <IslaSobreMi
-            key={i.id}
-            name={`island-model-${i.id}`}
-            position={[i.position[0], i.modelY, i.position[2]]}
-            scale={i.modelScale}
-            rotation={[0, i.rotationY, 0]}
+            name={`island-model-${VOLCANO.id}`}
+            position={[
+              VOLCANO.position[0],
+              VOLCANO.modelY,
+              VOLCANO.position[2],
+            ]}
+            scale={VOLCANO.modelScale}
+            rotation={[0, VOLCANO.rotationY, 0]}
           />
-        ))}
-        {ISLANDS.filter((i) => i.id === "experiencia").map((i) => (
-          <IslaExperiencia
-            key={i.id}
-            name={`island-model-${i.id}`}
-            position={[i.position[0], i.modelY, i.position[2]]}
-            scale={i.modelScale}
-            rotation={[0, i.rotationY, 0]}
-          />
-        ))}
+          {ISLANDS.filter((i) => ISLAND_MODELS[i.id]).map((i) => {
+            const IslandModel = ISLAND_MODELS[i.id];
+            return (
+              <IslandModel
+                key={i.id}
+                name={`island-model-${i.id}`}
+                position={[i.position[0], i.modelY, i.position[2]]}
+                scale={i.modelScale}
+                rotation={[0, i.rotationY, 0]}
+              />
+            );
+          })}
         </Suspense>
         {/* MUNDO DE FÍSICAS Y COLISIONES (HU09 / @react-three/rapier):
             Envuelve los cuerpos rígidos para calcular contactos y sensores sin detener el resto de la escena */}
@@ -286,6 +291,7 @@ function App() {
           {/* El docente usa <Physics debug> siempre, pero usamos debug={DEBUG_CAMERA} porque en producción no se dibujan los colisionadores. */}
           <Physics debug={DEBUG_CAMERA} timeStep={BULLET.physicsTimeStep}>
             <Ship /> <EnemyShip debugRoute={DEBUG_CAMERA} />{" "}
+            <SkillCubes debug={DEBUG_CAMERA} />{" "}
             {/* Cuerpo dinámico del barco con cápsula de colisión en el casco */}
             <PortalSalidaColliders
               position={[

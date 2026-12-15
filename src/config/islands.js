@@ -20,7 +20,7 @@ export const ISLANDS = [
     interactRadius: 280, // Radio desde el centro: al entrar, aparece el botón y empieza el frenado.
     minSpeed: 0.35, // Velocidad mínima permitida dentro del radio, como fracción de SHIP.speed (0.35 = 35%).
     description:
-      "Isla principal del portafolio con proyectos de desarrollo web y diseño 3D.",
+      "Un faro en el horizonte donde cobran vida mis experimentos de código, mundos 3D y repositorios de software.",
     minimapIcon: "lighthouse", // Ícono temático de faro en el minimapa (HU11)
 
     // Collider continuo que envuelve la roca visible y bloquea el paso del barco.
@@ -127,8 +127,10 @@ export const ISLANDS = [
     titleOffset: [0, 200, 0], // Sube o baja el letrero si queda dentro de la copa de los árboles.
     interactRadius: 500,
     minSpeed: 0.35,
-    description: "Presentación personal de Camilo y sus intereses.",
-    minimapIcon: "island",
+    description: "Presentación personal del autor.",
+    minimapIcon: "bridge", // Ícono temático de puente en el minimapa (HU11)
+    mapLabel: "EL HOGAR DE MI HISTORIA", // Nombre en el mapa de la tecla M
+
     colliders: [
       {
         label: "terreno",
@@ -169,7 +171,8 @@ export const ISLANDS = [
     interactRadius: 650,
     minSpeed: 0.35,
     description: "Trayectoria académica y profesional.",
-    minimapIcon: "island",
+    minimapIcon: "fortress",
+    mapLabel: "LA FORTALEZA DE LA SABIDURÍA",
     colliders: [
       {
         label: "isla",
@@ -179,6 +182,41 @@ export const ISLANDS = [
         front: 35,
         bottom: -66,
         top: 131,
+      },
+    ],
+  },
+  // Isla de Habilidades (HU48): public/models/isla-habilidades.glb, dibujado por IslaHabilidades.jsx.
+  // Solo la roca central toca el mar; el resto del modelo flota. Valores iniciales: ajústalos con ?debug.
+  {
+    id: "habilidades",
+    name: "Isla de Habilidades",
+    shortName: "Habilidades",
+    title: "ISLA DE HABILIDADES",
+    position: [-3300, 0, 4400],
+    rotationY: 0,
+    mapArrival: {
+      offset: [520, 0, 40], // Aguas despejadas al norte de la isla
+      heading: Math.PI / 2, // Rumbo al sur (+Z): el barco mira hacia la isla
+    },
+    modelY: 0, // La base de la roca central queda bajo el agua (SHIP.waterline = 5)
+    modelScale: 5, // El .glb mide ~37 x 58 x 103 u.: queda de ~300 x 460 x 820
+    titleOffset: [120, 155, 20], // Altura del letrero; bájalo o súbelo según lo veas desde el barco
+    titleFontSize: 30,
+    interactRadius: 600,
+    minSpeed: 0.35,
+    description: "Lenguajes, herramientas y tecnologías que domina el autor.",
+    minimapIcon: "mobile-home", // Ícono temático de casa móvil en el minimapa (HU11)
+    mapLabel: "EL PUENTE DEL SABER", // Nombre en el mapa de la tecla M
+    colliders: [
+      // Solo la roca central (x -38..120, z -85..124 con escala 5)
+      {
+        label: "roca-central",
+        left: -95,
+        right: 75,
+        back: -170,
+        front: 250,
+        bottom: -65,
+        top: 120,
       },
     ],
   },

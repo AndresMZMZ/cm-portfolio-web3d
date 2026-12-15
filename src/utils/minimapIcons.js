@@ -179,7 +179,102 @@ function island(ctx, size, color) {
   paint(ctx, color, size)
 }
 
-export const MINIMAP_ICONS = { ship, lighthouse, port, vortex, portal, island }
+export const MINIMAP_ICONS = {
+  ship,
+  lighthouse,
+  port,
+  bridge,
+  "mobile-home": mobileHome,
+  fortress,
+  volcano,
+  vortex,
+  portal,
+  island,
+}
+// Puente de piedra (Sobre mí - "bridge"): tableros, pilares, arco central y bolardos.
+function bridge(ctx, size, color) {
+  const s = size
+  ctx.beginPath()
+  ctx.moveTo(-0.46 * s, -0.05 * s)
+  ctx.lineTo(0.46 * s, -0.05 * s)
+  ctx.lineTo(0.42 * s, 0.36 * s)
+  ctx.lineTo(0.24 * s, 0.36 * s)
+  ctx.quadraticCurveTo(0, 0.02 * s, -0.24 * s, 0.36 * s)
+  ctx.lineTo(-0.42 * s, 0.36 * s)
+  ctx.closePath()
+  paint(ctx, color, size)
+  // Postes superiores del puente
+  ctx.beginPath()
+  ctx.rect(-0.36 * s, -0.22 * s, 0.1 * s, 0.17 * s)
+  ctx.rect(0.26 * s, -0.22 * s, 0.1 * s, 0.17 * s)
+  paint(ctx, color, size)
+}
+
+// Casa móvil sobre engranaje (Habilidades - "mobile-home"): techo pagodado, cabina y rueda inferior.
+function mobileHome(ctx, size, color) {
+  const s = size
+  // Techo curvo
+  ctx.beginPath()
+  ctx.moveTo(-0.46 * s, -0.1 * s)
+  ctx.quadraticCurveTo(-0.18 * s, -0.22 * s, 0, -0.44 * s)
+  ctx.quadraticCurveTo(0.18 * s, -0.22 * s, 0.46 * s, -0.1 * s)
+  ctx.closePath()
+  paint(ctx, color, size)
+  // Cuerpo de la cabina
+  ctx.beginPath()
+  ctx.rect(-0.3 * s, -0.1 * s, 0.6 * s, 0.28 * s)
+  paint(ctx, color, size)
+  // Rueda mecánica inferior
+  ctx.beginPath()
+  ctx.arc(0, 0.34 * s, 0.15 * s, 0, Math.PI * 2)
+  paint(ctx, color, size)
+}
+
+// Fortaleza con almenas (Experiencia - "fortress"): muralla almenada y portón central.
+function fortress(ctx, size, color) {
+  const s = size
+  ctx.beginPath()
+  ctx.moveTo(-0.42 * s, 0.42 * s)
+  ctx.lineTo(-0.42 * s, -0.32 * s)
+  ctx.lineTo(-0.24 * s, -0.32 * s)
+  ctx.lineTo(-0.24 * s, -0.16 * s)
+  ctx.lineTo(-0.08 * s, -0.16 * s)
+  ctx.lineTo(-0.08 * s, -0.32 * s)
+  ctx.lineTo(0.08 * s, -0.32 * s)
+  ctx.lineTo(0.08 * s, -0.16 * s)
+  ctx.lineTo(0.24 * s, -0.16 * s)
+  ctx.lineTo(0.24 * s, -0.32 * s)
+  ctx.lineTo(0.42 * s, -0.32 * s)
+  ctx.lineTo(0.42 * s, 0.42 * s)
+  ctx.lineTo(0.12 * s, 0.42 * s)
+  ctx.arc(0, 0.42 * s, 0.12 * s, 0, Math.PI, true)
+  ctx.closePath()
+  paint(ctx, color, size)
+}
+
+// Volcán (La Fragua del Océano - "volcano"): cono volcánico, cráter de lava y columna de humo.
+function volcano(ctx, size, color) {
+  const s = size
+  // Humo sobre el cráter
+  ctx.strokeStyle = color
+  ctx.lineWidth = Math.max(1.2, s * 0.06)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(-0.06 * s, -0.26 * s)
+  ctx.quadraticCurveTo(-0.14 * s, -0.38 * s, -0.02 * s, -0.48 * s)
+  ctx.moveTo(0.06 * s, -0.26 * s)
+  ctx.quadraticCurveTo(0.16 * s, -0.36 * s, 0.06 * s, -0.46 * s)
+  ctx.stroke()
+  // Cono del volcán con cráter en V
+  ctx.beginPath()
+  ctx.moveTo(-0.48 * s, 0.42 * s)
+  ctx.lineTo(-0.16 * s, -0.18 * s)
+  ctx.lineTo(0, -0.06 * s)
+  ctx.lineTo(0.16 * s, -0.18 * s)
+  ctx.lineTo(0.48 * s, 0.42 * s)
+  ctx.closePath()
+  paint(ctx, color, size)
+}
 
 // Dibuja el ícono 'key' centrado en (x, y), de lado 'size' y girado 'rotation' radianes (en sentido horario).
 // Si la clave no existe se usa la isla genérica.

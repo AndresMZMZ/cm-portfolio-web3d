@@ -65,6 +65,11 @@
   - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
   - **Modificaciones:** Compresión Draco, ajuste de la llamada de texturas y escalado en Blender. En la aplicación se reproducen sus animaciones con `useAnimations` (React Three Fiber).
 
+- **Mobile Home (`isla-habilidades.glb`):**
+  - **Autor:** <a href="https://sketchfab.com/ConradJustin" target="_blank">Conrad Justin</a>
+  - **Fuente:** <a href="https://sketchfab.com/3d-models/mobile-home-5240b1dbc29c4ea28be7f91b3638951a" target="_blank">Mobile Home</a>
+  - **Licencia:** <a href="https://sketchfab.com/licenses" target="_blank">Free Standard (Sketchfab)</a>
+  - **Modificaciones:** Compresión Draco (Draco: biblioteca de compresión de geometría 3D de Google) y eliminación de algunos objetos en Blender. En la aplicación se reproduce su animación con `useAnimations` (React Three Fiber).
 ---
 
 <h2 style="border-bottom: none;">Tipografías</h2>
@@ -94,6 +99,12 @@
   - **Inspiración visual:** <a href="https://mx.pinterest.com/pin/682365781073785635/" target="_blank">Pinterest - Rosa náutica / Estrella de compás</a>
   - **Licencia:** Uso libre para el proyecto (obra original generada mediante prompt).
   - **Modificaciones:** Exportado a PNG de 32×32 px con fondo transparente y configurado como puntero personalizado sobre el lienzo 3D en `src/index.css`.
+
+- **Logos de tecnologías (`public/skill-icons/*.svg`):**
+  - **Autor:** <a href="https://simpleicons.org/" target="_blank">Simple Icons (colaboradores)</a>
+  - **Fuente:** <a href="https://simpleicons.org/" target="_blank">Simple Icons</a>
+  - **Licencia:** <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0 1.0 (dominio público)</a>. Las marcas pertenecen a sus respectivos propietarios.
+  - **Modificaciones:** SVG con fondo oscuro, recoloreados con el color de la marca y dibujados sobre las caras de los cubos. Las caras de NCBI y CATIA son texto propio.
 
 ---
 

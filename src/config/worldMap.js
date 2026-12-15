@@ -18,19 +18,20 @@ export const MAP_DESTINATIONS = [
     built: true,
     travelable: true,
     name: island.name,
-    label: island.id === "sobre-mi" ? "I-Sobre mí" : island.title,
+    label: island.mapLabel ?? island.title, // mapLabel: nombre propio en este mapa; si falta, el título del letrero
     description: island.description,
     icon: island.minimapIcon ?? "island",
     x: island.position[0],
     z: island.position[2],
   })),
+
   {
     id: "vortice",
     kind: "vortex",
     built: true,
     travelable: false,
-    name: "El Vórtice",
-    label: "EL VÓRTICE",
+    name: "Vórtice",
+    label: "VÓRTICE",
     description:
       "Un remolino sin retorno que te lleva al otro lado del mundo. Solo para quien se atreve a explorar.",
     icon: "vortex",
@@ -55,26 +56,12 @@ export const MAP_DESTINATIONS = [
     kind: "landmark",
     built: true,
     travelable: false,
-    name: "Volcán de la Destrucción",
-    label: "VOLCÁN",
+    name: "La Fragua del Océano",
+    label: "LA FRAGUA DEL OCÉANO",
     description: "Un volcán imponente domina el centro del mundo.",
     icon: "volcano",
     x: VOLCANO.position[0],
     z: VOLCANO.position[2],
-  },
-  // Destino que aún falta: posición provisional; actualízala cuando exista la isla.
-  {
-    id: "habilidades",
-    kind: "island",
-    built: false,
-    travelable: false,
-    name: "Isla de Habilidades",
-    label: "ISLA DE HABILIDADES",
-    riddle:
-      "Cajas sin dueño flotan a la deriva y cada una guarda una herramienta. ¿Cuántas sabrás nombrar?",
-    icon: "mystery",
-    x: -3300,
-    z: 4400,
   },
 ];
 
