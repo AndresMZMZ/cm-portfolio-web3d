@@ -460,7 +460,7 @@ Este proyecto se encuentra en desarrollo activo.
 |   4    | Reorganización del contenido de la isla de proyectos (HU53)               |   ✅   |
 |   4    | Reorganización del contenido de la isla de redes y hoja de vida (HU54)    |   ✅   |
 |   4    | Isla de sobre mí con presentación personal e intereses (HU52)             |   ✅   |
-|   4    | Islas de habilidades y experiencia, con cubos animados y paneles (HU48)   |   🔄   |
+|   4    | Islas de habilidades y experiencia, con cubos animados y paneles (HU48)   |   ✅   |
 |   4    | Preparación de modelos de islas nuevas: UV, topología y baking (HT11)     |   🔄   |
 
 > ✅ Completado · 🔄 En progreso · ⏳ Pendiente

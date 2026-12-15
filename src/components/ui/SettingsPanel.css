@@ -1,5 +1,4 @@
-/* Estilos del panel de configuración inicial (HU02).
-   Reutiliza la paleta de ProjectPanel (pizarra y azul cielo) y el dorado del botón de inicio de LoadingScreen. */
+/* Panel "Antes de zarpar" (HU02) con pestañas. Paleta: azul marino oscuro y acentos dorados (#d4af37). */
 
 /* Fondo oscuro que cubre la pantalla mientras el panel está abierto */
 .sp-backdrop {
@@ -13,48 +12,155 @@
   backdrop-filter: blur(6px);
 }
 
-/* Tarjeta central */
+/* inicio cambio, LINEAS NUEVAS */
+/* Tarjeta central: altura constante, columna con pestañas, cuerpo con scroll interno solo si hace falta y pie fijo */
 .sp-panel {
-  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 640px);
+  height: min(620px, 90vh);
+  background: linear-gradient(180deg, #0f1b33 0%, #0a1222 100%);
   color: #f8fafc;
-  padding: 32px;
-  border-radius: 16px;
-  width: 90%;
-  max-width: 560px;
-  max-height: 85vh;
-  overflow-y: auto;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  border: 1px solid #d4af37;
+  border-radius: 14px;
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 4px #0a1222,
+    inset 0 0 0 5px rgba(212, 175, 55, 0.35);
+  overflow: hidden;
   outline: none;
 }
 
-.sp-panel h2 {
-  margin-top: 0;
-  font-size: 26px;
-  color: #38bdf8;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.3);
-  padding-bottom: 10px;
+/* Barra de pestañas con el botón de cerrar a la derecha */
+.sp-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 14px 20px 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
 }
 
-.sp-sidebar-hint {
-  margin-top: 14px;
-  color: #cbd5e1;
+.sp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
   font-size: 14px;
-  line-height: 1.5;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.sp-panel h3 {
-  margin: 24px 0 10px;
-  font-size: 20px;
-  color: #93c5fd;
+.sp-tab:hover {
+  color: #e2e8f0;
 }
 
-/* Fila del audio: etiqueta a la izquierda e interruptor a la derecha */
+.sp-tab-on {
+  color: #d4af37;
+  border-bottom-color: #d4af37;
+}
+
+.sp-close {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.sp-close:hover {
+  color: #f8fafc;
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+/* Encabezado: título serif y subtítulo que cambia con la pestaña */
+.sp-header {
+  padding: 20px 28px 8px;
+}
+
+.sp-header h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #f1e3b3;
+}
+
+.sp-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+/* Cuerpo: ocupa el espacio libre entre el encabezado y el pie */
+.sp-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 28px 16px;
+}
+
+.sp-section-title {
+  margin: 18px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.sp-section-title:first-child {
+  margin-top: 4px;
+}
+
+/* Fila de ajuste: texto a la izquierda y control a la derecha, dentro de una tarjeta */
 .sp-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sp-row + .sp-row {
+  margin-top: 10px;
+}
+
+.sp-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-row-title {
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+.sp-row-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sp-sidebar-hint {
+  margin: 18px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid rgba(212, 175, 55, 0.5);
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* Interruptor: pastilla con una perilla que se desplaza al activarse */
@@ -68,7 +174,7 @@
   background: rgba(255, 255, 255, 0.05);
   color: #f8fafc;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -82,12 +188,12 @@
 }
 
 .sp-switch-on {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
+  background: rgba(212, 175, 55, 0.15);
+  border-color: #d4af37;
 }
 
 .sp-switch-on .sp-switch-knob {
-  background: #38bdf8;
+  background: #d4af37;
   transform: translateX(2px);
 }
 
@@ -104,36 +210,80 @@
   padding: 6px 14px;
   border: none;
   background: transparent;
-  color: #f8fafc;
+  color: #cbd5e1;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .sp-segment-on {
-  background: rgba(56, 189, 248, 0.25);
+  background: rgba(212, 175, 55, 0.25);
   color: #ffffff;
 }
 
-.sp-segment:focus-visible {
-  outline: 2px solid #f3f4f6;
-  outline-offset: -2px;
+/* Pie fijo: siempre visible, con el botón principal y el secundario */
+.sp-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px 20px;
+  border-top: 1px solid rgba(212, 175, 55, 0.3);
 }
 
-/* Separación entre filas consecutivas de ajustes */
-.sp-row + .sp-row {
-  margin-top: 12px;
+.sp-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  padding: 12px 28px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-radius: 8px;
+  border: 1px solid #f1d77a;
+  background: linear-gradient(180deg, #e6c458 0%, #b8901f 100%);
+  color: #0d0f12;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, filter 0.3s ease;
 }
 
+.sp-start:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+}
+
+.sp-reset-exploration {
+  padding: 6px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sp-reset-exploration:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  color: #f3f4f6;
+}
+
+.sp-tab:focus-visible,
+.sp-close:focus-visible,
 .sp-switch:focus-visible,
+.sp-segment:focus-visible,
 .sp-start:focus-visible,
 .sp-reset-exploration:focus-visible {
   outline: 2px solid #f3f4f6;
   outline-offset: 3px;
 }
 
-/* Lista de controles: teclas a la izquierda y acción a la derecha */
+/* Lista de controles (se usa en el paso 3): teclas a la izquierda y acción a la derecha */
 .sp-controls {
   list-style: none;
   padding: 0;
@@ -144,8 +294,13 @@
 
 .sp-control {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 130px 1fr;
+  padding: 8px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
   align-items: center;
+  color: #f8fafc;
   gap: 12px;
   font-size: 14px;
 }
@@ -162,6 +317,7 @@
   text-align: center;
   font-family: inherit;
   font-size: 13px;
+  color: #f8fafc;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.08);
@@ -180,52 +336,32 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-.sp-footer {
-  margin-top: 28px;
-  text-align: center;
-}
-
-/* Botón principal con el mismo aspecto dorado del botón de inicio */
-.sp-start {
-  padding: 12px 28px;
-  font-size: 15px;
-  font-family: inherit;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  border-radius: 6px;
-  border: 1px solid #d4af37;
-  background: rgba(212, 175, 55, 0.1);
-  color: #f3f4f6;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.sp-reset-exploration {
-  display: block;
-  margin: 10px auto 0;
-  padding: 6px 10px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 6px;
-  background: transparent;
-  color: #94a3b8;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.sp-start:hover {
-  background: #d4af37;
-  color: #0d0f12;
-  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-}
-
-.sp-reset-exploration:hover {
-  border-color: rgba(212, 175, 55, 0.55);
-  color: #f3f4f6;
-}
-
-/* En pantallas angostas la tecla y la acción pasan a dos filas */
+/* En pantallas angostas se ocultan los íconos de las pestañas para que quepan las tres etiquetas y la X */
 @media (max-width: 480px) {
+  .sp-tabs {
+    padding: 12px 12px 0;
+  }
+
+  .sp-tab {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+
+  .sp-tab svg {
+    display: none;
+  }
+
+  .sp-header,
+  .sp-body,
+  .sp-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .sp-row {
+    flex-wrap: wrap;
+  }
+
   .sp-control {
     grid-template-columns: 1fr;
     gap: 4px;
@@ -234,6 +370,8 @@
 
 /* Si el sistema pide reducir el movimiento, se quitan las transiciones */
 @media (prefers-reduced-motion: reduce) {
+  .sp-tab,
+  .sp-close,
   .sp-switch,
   .sp-switch-knob,
   .sp-segment,
