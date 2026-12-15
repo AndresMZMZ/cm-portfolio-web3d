@@ -2,6 +2,7 @@ import { BULLET } from "@/config/bullets";
 import { ISLANDS } from "@/config/islands";
 import { SKILL_CUBES } from "@/config/skillCubes";
 import { useBulletStore } from "@/store/useBulletStore";
+import { applyBoxUv } from "@/utils/boxUv";
 import { createHouseSync } from "@/utils/houseSync";
 import { RoundedBox, useGLTF, useTexture } from "@react-three/drei";
 
@@ -34,6 +35,7 @@ export default function SkillCubes({ debug = false }) {
   const bodies = useRef([]); // RigidBody de cada cubo
   const groups = useRef([]); // Grupo visual (para escalar sin tocar el collider)
   const materials = useRef([]);
+  const meshes = useRef([]); // Mallas RoundedBox de cada cubo (para corregir sus UV)
   const { scene } = useGLTF("/models/isla-habilidades.glb"); // Mismo objeto que dibuja IslaHabilidades (useGLTF lo guarda en caché)
   const houseSync = useMemo(() => createHouseSync(SKILL_CUBES.house), []);
   const houseNode = useRef(null); // Nodo home_02, la casa móvil
@@ -69,6 +71,9 @@ export default function SkillCubes({ debug = false }) {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
     });
+
+    meshes.current.forEach((mesh) => mesh && applyBoxUv(mesh.geometry));
+
     // Todos los cubos comienzan desactivados y ocultos
     bodies.current.forEach((body, i) => {
       body?.setEnabled(false);
@@ -172,6 +177,7 @@ export default function SkillCubes({ debug = false }) {
           spawnFree = false;
           const material = materials.current[i];
           material.map = textures[nextIcon()];
+          material.emissiveMap = material.map; // se ve también de noche, sin depender de la luz
           material.needsUpdate = true;
           body.setEnabled(true);
           body.setGravityScale(0, true);
@@ -342,6 +348,7 @@ export default function SkillCubes({ debug = false }) {
           />
           <group ref={(group) => (groups.current[i] = group)}>
             <RoundedBox
+              ref={(mesh) => (meshes.current[i] = mesh)}
               args={[SKILL_CUBES.size, SKILL_CUBES.size, SKILL_CUBES.size]}
               radius={SKILL_CUBES.size * 0.1}
               smoothness={4}
@@ -350,6 +357,8 @@ export default function SkillCubes({ debug = false }) {
                 ref={(material) => (materials.current[i] = material)}
                 roughness={0.55}
                 metalness={0.05}
+                emissive="#ffffff"
+                emissiveIntensity={0.55}
               />
             </RoundedBox>
           </group>
@@ -366,12 +375,11 @@ export default function SkillCubes({ debug = false }) {
           <mesh position={toWorld(SKILL_CUBES.landing)}>
             <sphereGeometry args={[8, 12, 12]} />
             <meshBasicMaterial color="#22c55e" />
-            {/* Amarillo = punto de la casa que sigue la sincronía (nodo home_02) */}
-            <mesh ref={houseMarker}>
-              <sphereGeometry args={[10, 12, 12]} />
-              <meshBasicMaterial color="#facc15" />
-            </mesh>
-            <meshStandardMaterial />
+          </mesh>
+          {/* Amarillo = punto de la casa que sigue la sincronía (nodo home_02) */}
+          <mesh ref={houseMarker}>
+            <sphereGeometry args={[10, 12, 12]} />
+            <meshBasicMaterial color="#facc15" />
           </mesh>
         </>
       )}

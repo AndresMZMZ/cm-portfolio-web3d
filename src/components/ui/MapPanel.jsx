@@ -19,17 +19,15 @@ import "./ProjectPanel.css";
 const SPAN = WORLD_MAP.extent * 2;
 const LIMIT_RADIUS = (WORLD_MAP.limitRadius / SPAN) * 1000; // En unidades del viewBox (0 a 1000)
 const INK = "#3b2712";
-const ROUTE_NUMBER = {
-  "sobre-mi": 1,
-  habilidades: 2,
-  experiencia: 3,
-  proyectos: 4,
-  redes: 5,
-};
+
 const MARKER_LAYOUT = {
-  proyectos: { x: -1.5, labelSide: "left" },
+  "sobre-mi": { x: 0, labelSide: "left" },
+  habilidades: { x: 0, labelSide: "right" },
+  experiencia: { x: 0, labelSide: "right" },
+  proyectos: { x: -1.5, labelSide: "right" },
   redes: { x: 1.5, labelSide: "right" },
 };
+
 const CLIMATE_MARKERS = [
   ...WEATHER.storms.map((zone, index) => ({
     id: `rain-${index}`,
@@ -96,12 +94,27 @@ function MapIcon({ kind }) {
           <path d="M12 7.5 V20 M7.5 12 H16.5 M5 14.5 C6 18.5 9 20 12 20 C15 20 18 18.5 19 14.5" />
         </svg>
       );
-    case "vortex":
+          case "bridge": // Sobre mí: el puente del modelo Baker and the Bridge
       return (
         <svg {...common}>
-          <path d="M12 12 a1.5 1.5 0 1 1 3 0 a4.5 4.5 0 1 1 -9 0 a7.5 7.5 0 1 1 15 0" />
+          <path d="M2.5 10.5 H21.5 M4.5 10.5 V19 M19.5 10.5 V19 M2.5 19 H21.5 M7.5 19 C7.5 12.8 16.5 12.8 16.5 19 M6.5 10.5 V7 M17.5 10.5 V7" />
         </svg>
       );
+    case "mobile-home": // Habilidades: la casa móvil sobre su rueda dentada
+      return (
+        <svg {...common}>
+          <path d="M3.5 11 L12 4.5 L20.5 11 M6 10 V15 H18 V10 M10.5 15 V12.5 H13.5 V15" />
+          <circle cx="12" cy="19" r="2.2" />
+          <path d="M12 15 V16.8 M7.5 19 H9.8 M14.2 19 H16.5" />
+        </svg>
+      );
+    case "fortress": // Experiencia: la fortaleza con sus almenas
+      return (
+        <svg {...common}>
+          <path d="M4 20 V7 H8 V10 H10 V7 H14 V10 H16 V7 H20 V20 Z M10.5 20 V16.5 A1.5 1.5 0 0 1 13.5 16.5 V20" />
+        </svg>
+      );
+      
     case "portal":
       return (
         <svg {...common}>
@@ -413,7 +426,6 @@ export default function MapPanel() {
           {MAP_DESTINATIONS.map((destination) => {
             const point = toPercent(destination.x, destination.z);
             const layout = MARKER_LAYOUT[destination.id];
-            const routeNumber = ROUTE_NUMBER[destination.id];
             const tone =
               destination.kind === "vortex" || destination.kind === "portal"
                 ? ` mp-marker--${destination.kind}`
@@ -442,13 +454,7 @@ export default function MapPanel() {
                 }}
               >
                 <span className="mp-marker__icon">
-                  {routeNumber ? (
-                    <span className="mp-marker__route-number">
-                      {routeNumber}
-                    </span>
-                  ) : (
-                    <MapIcon kind={destination.icon} />
-                  )}
+                  <MapIcon kind={destination.icon} />
                 </span>
                 <span className="mp-marker__label">{destination.label}</span>
               </button>

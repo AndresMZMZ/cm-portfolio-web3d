@@ -85,14 +85,6 @@
   height: 70%;
 }
 
-.mp-marker__route-number {
-  color: #3b2712;
-  font-family: Georgia, serif;
-  font-size: clamp(0.9rem, 2.2vw, 1.25rem);
-  font-weight: 700;
-  line-height: 1;
-}
-
 .mp-marker__label {
   position: absolute;
   top: calc(100% + 2px);
@@ -108,7 +100,7 @@
 
 .mp-marker[data-label-side="left"] .mp-marker__label {
   top: 50%;
-  right: calc(100% + 4px);
+  right: calc(100% + 12px);
   left: auto;
   transform: translateY(-50%);
   text-align: right;
@@ -117,7 +109,7 @@
 .mp-marker[data-label-side="right"] .mp-marker__label {
   top: 50%;
   right: auto;
-  left: calc(100% + 4px);
+  left: calc(100% + 12px);
   transform: translateY(-50%);
   text-align: left;
 }

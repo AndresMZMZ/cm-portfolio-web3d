@@ -128,7 +128,9 @@ export const ISLANDS = [
     interactRadius: 500,
     minSpeed: 0.35,
     description: "Presentación personal de Camilo y sus intereses.",
-    minimapIcon: "island",
+    minimapIcon: "bridge", // Ícono temático de puente en el minimapa (HU11)
+    mapLabel: "EL HOGAR DE MI HISTORIA", // Nombre en el mapa de la tecla M
+
     colliders: [
       {
         label: "terreno",
@@ -169,7 +171,8 @@ export const ISLANDS = [
     interactRadius: 650,
     minSpeed: 0.35,
     description: "Trayectoria académica y profesional.",
-    minimapIcon: "island",
+    minimapIcon: "fortress",
+    mapLabel: "LA FORTALEZA DE LA SABIDURÍA",
     colliders: [
       {
         label: "isla",
@@ -202,7 +205,8 @@ export const ISLANDS = [
     interactRadius: 600,
     minSpeed: 0.35,
     description: "Lenguajes, herramientas y tecnologías que domina el autor.",
-    minimapIcon: "island",
+    minimapIcon: "mobile-home", // Ícono temático de casa móvil en el minimapa (HU11)
+    mapLabel: "EL PUENTE DEL SABER", // Nombre en el mapa de la tecla M
     colliders: [
       // Solo la roca central (x -38..120, z -85..124 con escala 5)
       {
