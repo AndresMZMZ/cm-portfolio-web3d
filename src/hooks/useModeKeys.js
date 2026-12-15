@@ -1,4 +1,5 @@
 import { MODES, useGameStore } from '@/store/useGameStore'
+import { useWorldStore } from '@/store/useWorldStore'
 import { useKeyboardControls } from '@react-three/drei'
 import { useEffect } from 'react'
 
@@ -10,7 +11,7 @@ export function useModeKeys() {
 
   useEffect(() => {
     // Extrae las acciones globales del estado de Zustand para disparar transiciones de modo
-    const { startCombat, backToNavigation } = useGameStore.getState()
+    const { startCombat, backToNavigation, toggleAudio, toggleMap, toggleSpyglass } = useGameStore.getState()
 
     // SUSCRIPCIÓN PARA APUNTAR A LA IZQUIERDA (Tecla Q):
     // Cuando se presiona la tecla ('pressed' es true), activa inmediatamente el estado global de combate.
@@ -27,6 +28,19 @@ export function useModeKeys() {
     // SUSCRIPCIÓN DE CANCELACIÓN / ESCAPE (Tecla Esc):
     // Al presionar Escape, invoca 'backToNavigation' para cerrar menús, paneles de proyectos o salir del modo combate.
     const offCancel = subscribe((s) => s.cancel, (pressed) => pressed && backToNavigation())
+
+    const offAudio = subscribe((s) => s.toggleAudio, (pressed) => pressed && toggleAudio())
+
+    const offWeather = subscribe((s) => s.toggleWeather, (pressed) => {
+      if (!pressed) return
+      const { weatherEnabled, setWeatherEnabled } = useWorldStore.getState()
+      setWeatherEnabled(!weatherEnabled)
+    })
+    
+    // SUSCRIPCIÓN DEL MAPA (Tecla M): abre o cierra el mapa del mundo (HU12).
+    const offMap = subscribe((s) => s.toggleMap, (pressed) => pressed && toggleMap())
+    // SUSCRIPCIÓN DEL CATALEJO (Tecla G): activa o desactiva el zoom del catalejo (HU17).
+    const offSpyglass = subscribe((s) => s.toggleSpyglass, (pressed) => pressed && toggleSpyglass())
 
     // SUSCRIPCIÓN DE INTERACCIÓN CON ISLAS (Teclas Enter / F):
     const offInteract = subscribe(
@@ -46,6 +60,6 @@ export function useModeKeys() {
     // FUNCIÓN DE LIMPIEZA (CLEANUP):
     // Cuando el componente que invoca este hook se desmonta, se ejecutan las funciones de limpieza.
     // Esto destruye los escuchadores en memoria y evita un error crítico donde las teclas se duplican o se quedan pegadas.
-    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract() }
+    return () => { offLeft(); offRight(); offStern(); offCancel(); offInteract(); offAudio(); offWeather(); offMap(); offSpyglass() }
   }, [subscribe]) // Se vuelve a ejecutar solo si la función de suscripción base de Drei cambia
 }

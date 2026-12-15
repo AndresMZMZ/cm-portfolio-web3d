@@ -1,5 +1,7 @@
 import { WEATHER } from "@/config/weather";
 import { useWorldStore } from "@/store/useWorldStore";
+import { logDepthFragment, logDepthVertex } from "@/utils/logDepth";
+import { playAudioEffect } from "@/utils/audio";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -51,8 +53,8 @@ export default function WindStreaks() {
         uProgress: { value: 0 },
         uOpacity: { value: 0 },
       },
-      vertexShader: VERT,
-      fragmentShader: FRAG,
+      vertexShader: logDepthVertex(VERT),
+      fragmentShader: logDepthFragment(FRAG),
       transparent: true,
       depthWrite: false,
       toneMapped: false,
@@ -127,6 +129,7 @@ export default function WindStreaks() {
         group.rotation.y = WIND_ANGLE + (Math.random() - 0.5) * 0.5; // Pequeña variación en cada ráfaga
         state.active = true;
         state.start = now;
+        playAudioEffect("windGust");
       }
       return;
     }

@@ -64,14 +64,18 @@ export default function WorldBounds() {
   //Filtra el contacto para reaccionar únicamente cuando el cuerpo físico es el barco (name="ship")
   const handleEnter = ({ other }) => {
     if (other.rigidBodyObject?.name !== "ship") return;
-    inside.current += 1;
-    setOutOfBounds(true);
+    queueMicrotask(() => {
+      inside.current += 1;
+      setOutOfBounds(true);
+    });
   };
 
   const handleExit = ({ other }) => {
     if (other.rigidBodyObject?.name !== "ship") return;
-    inside.current = Math.max(0, inside.current - 1);
-    if (inside.current === 0) setOutOfBounds(false);
+    queueMicrotask(() => {
+      inside.current = Math.max(0, inside.current - 1);
+      if (inside.current === 0) setOutOfBounds(false);
+    });
   };
 
   return (

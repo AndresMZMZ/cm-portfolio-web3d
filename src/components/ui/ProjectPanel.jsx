@@ -1,102 +1,101 @@
 import ExternalLink from "@/components/ui/ExternalLink";
 import { ISLANDS } from "@/config/islands";
-import { PRACTICES, PROFILE, REPOS } from "@/data/portfolio";
+import { PRACTICES, REPOS } from "@/data/portfolio";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useEffect, useRef } from "react";
 import "./ProjectPanel.css";
+import { CloseIcon, HelmIcon } from "./SettingsIcons";
+import "./SettingsPanel.css";
 
-// COMPONENTE PRINCIPAL: ProjectPanel
-// El docente (clase 6) muestra Html con "fullscreen" para poner HTML dentro del Canvas, pero para un panel que
-// cubre la pantalla usamos HTML normal fuera del Canvas porque se estiliza con CSS, es accesible y no depende de la escena.
 export default function ProjectPanel() {
-  // SUSCRIPCIÓN AL ESTADO GLOBAL (Zustand):
-  const mode = useGameStore((s) => s.mode);                     // Lee la fase actual (ej: PANEL o NAVIGATION)
-  const activePanel = useGameStore((s) => s.activePanel);       // Almacena el ID del panel interactivo activo
-  const backToNavigation = useGameStore((s) => s.backToNavigation); // Función global para cerrar el menú y volver al mundo 3D
+  const mode = useGameStore((s) => s.mode);
+  const activePanel = useGameStore((s) => s.activePanel);
+  const backToNavigation = useGameStore((s) => s.backToNavigation);
 
-  const ref = useRef(null); // Referencia mutable conectada a la etiqueta <section> del cuadro de diálogo para control de foco
-
-  // CONDICIÓN DE APERTURA:
-  // El modal solo es "válido" si el modo global está en PANEL y el panel activo solicitado es "proyectos"
+  const ref = useRef(null);
   const open = mode === MODES.PANEL && activePanel === "proyectos";
 
-  // EFECTO DE ACCESIBILIDAD AUTOMÁTICA:
-  // Al abrirse, el foco del navegador pasa inmediatamente al contenedor del panel (<section>).
-  // Esto permite que las flechas del teclado sirvan para desplazar el texto interno (scroll)
-  // y que los lectores de pantalla (para usuarios con discapacidad visual) anuncien el inicio del diálogo.
   useEffect(() => {
     if (open) ref.current?.focus();
   }, [open]);
 
-  // Si la condición 'open' es falsa, el componente no dibuja absolutamente nada en la pantalla
   if (!open) return null;
 
-  // Busca los datos específicos de la isla (como su nombre) basados en el string que tiene guardado 'activePanel'
   const island = ISLANDS.find((i) => i.id === activePanel);
 
   return (
-    <div className="pp-backdrop">
-      {/* DIRECTIVAS DE ACCESIBILIDAD EN EL CONTENEDOR (ARIA):
-          role="dialog": Le avisa al sistema operativo que esto es una ventana emergente interactiva.
-          aria-modal="true": Indica que el usuario no puede interactuar con lo que está detrás hasta cerrarlo.
-          aria-labelledby: Vincula el anuncio por voz de este modal directamente con el texto del título (h2).
-          tabIndex={-1}: Permite que el elemento reciba el foco programático por JavaScript sin romper la tabulación normal. */}
+    <div className="sp-backdrop">
       <section
         ref={ref}
-        className="pp-panel"
+        className="sp-panel pp-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="pp-title"
         tabIndex={-1}
       >
-        {/* TÍTULO PRINCIPAL: Si la isla existe muestra su nombre, de lo contrario muestra "Proyectos" por defecto */}
-        <h2 id="pp-title">{island?.name ?? "Proyectos"}</h2>
+        <button
+          type="button"
+          className="sp-close pp-modal-close"
+          aria-label="Cerrar y seguir navegando"
+          onClick={backToNavigation}
+        >
+          <CloseIcon />
+        </button>
 
-        {/* SECCIÓN 1: PERFIL GENERAL */}
-        <h3>Trayectoria</h3>
-        <p>
-          <strong>{PROFILE.name}</strong>
-        </p>
-        {/* Renderiza dinámicamente cada uno de tus roles como un elemento de lista individual */}
-        <ul className="pp-roles">
-          {PROFILE.roles.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
-        </ul>
-        <p>{PROFILE.summary}</p>
+        <header className="sp-header ip-header pp-header">
+          <p className="ip-eyebrow">ISLA DE PROYECTOS · PARADA 1</p>
+          <h2 id="pp-title">{island?.name ?? "Proyectos"}</h2>
+          <p className="sp-subtitle">
+            Prácticas académicas y proyectos de desarrollo
+          </p>
+          <div className="ip-ornament" aria-hidden="true">
+            <HelmIcon />
+          </div>
+        </header>
 
-        {/* SECCIÓN 2: LISTADO DE PRÁCTICAS ACADÉMICAS */}
-        <h3>Prácticas del curso por semana</h3>
-        <ul className="pp-list">
-          {PRACTICES.map((p) => (
-            <li key={p.week} className="pp-card">
-              <span className="pp-week">Semana {p.week}</span>
-              <h4>{p.title}</h4>
-              <p>{p.description}</p>
-              {/* Usa el subcomponente seguro para pintar el botón de redirección externa */}
-              <ExternalLink href={p.url} label="Ver práctica" />
-            </li>
-          ))}
-        </ul>
+        <div className="sp-body pp-body">
+          <section>
+            <h3 className="sp-section-title">Proyectos y prácticas</h3>
+            <p className="pp-description">
+              Prácticas del curso organizadas por semana.
+            </p>
 
-        {/* SECCIÓN 3: REPOSITORIOS DE GITHUB DESTACADOS */}
-        <h3>Repositorios destacados</h3>
-        <ul className="pp-list">
-          {REPOS.map((r) => (
-            <li key={r.title} className="pp-card">
-              <h4>{r.title}</h4>
-              <p>{r.description}</p>
-              <ExternalLink href={r.url} label="Ver en GitHub" />
-            </li>
-          ))}
-        </ul>
-        {/* Pie del panel: indica cómo cerrarlo y permite volver a la navegación. */}
-        <footer className="pp-footer">
-          <p className="pp-hint">Presiona ESC o haz clic en Sigue Navegando</p>
-          <button type="button" className="pp-close" onClick={backToNavigation}>
-            Sigue Navegando
+            <ul className="pp-list">
+              {PRACTICES.map((p) => (
+                <li key={p.week} className="pp-card pp-project-card">
+                  <span className="pp-week">Semana {p.week}</span>
+                  <h4>{p.title}</h4>
+                  <p>{p.description}</p>
+                  <ExternalLink href={p.url} label="Ver práctica" />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="pp-repositories">
+            <h3 className="sp-section-title">Repositorios destacados</h3>
+
+            <ul className="pp-list">
+              {REPOS.map((r) => (
+                <li key={r.title} className="pp-card pp-project-card">
+                  <h4>{r.title}</h4>
+                  <p>{r.description}</p>
+                  <ExternalLink href={r.url} label="Ver en GitHub" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <footer className="sp-footer ip-footer pp-footer">
+          <p className="ip-hint">
+            Presiona <kbd>ESC</kbd> o haz clic en Sigue Navegando
+          </p>
+          <button type="button" className="sp-start" onClick={backToNavigation}>
+            <HelmIcon />
+            <span>Sigue navegando</span>
           </button>
-        </footer>      
+        </footer>
       </section>
     </div>
   );

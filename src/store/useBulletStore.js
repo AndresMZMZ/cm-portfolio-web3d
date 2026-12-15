@@ -1,4 +1,6 @@
 import { BULLET } from '@/config/bullets'
+import { EXPLOSIONS } from '@/config/explosions'
+import { SPLASHES } from '@/config/splashes'
 import { IMPACTS } from '@/config/impacts'
 import { getImpactTime } from '@/utils/ballistics'
 import { create } from 'zustand'
@@ -25,28 +27,30 @@ export const useBulletStore = create((set) => ({
   scorchMarks: [], // Marcas persistentes de impactos en islas (máximo configurado en config/impacts.js)
   islandEffects: [], // Fuego y humo temporales de impactos en islas
   cannonSmokePuffs: [], // Bocanadas ligeras al disparar
+  explosions: [], // Explosiones de un solo evento (HU16): bola de fuego, destello, onda sobre el agua, escombros y humo
+  splashes: [], // Salpicaduras de balas al caer al mar (HU16): { id, position: [x, y, z] }
   salvoQueue: [], // Disparos individuales pendientes, cada uno con su instante fireAt
   activeSalvos: [], // Salvas programadas o con balas todavía en vuelo
   aim: { elevation: BULLET.elevation, yaw: 0 }, // Mira del modo cañones (HU13): elevación y giro lateral de la mira, en radianes. Se ajusta con W/S y A/D.
   setAim: (aim) => set({ aim }), // ACCIÓN: Ajusta la mira del modo cañones con W/S y A/D. 'aim' es un objeto { elevation, yaw } en radianes.
 
-  // ACCIÓN: Disparar una bala desde 'position' hacia 'direction' (ambos arreglos [x, y, z]; la dirección debe ir normalizada).
+  // ACCIÓN: Crear una bala desde 'position' con velocidad 'velocity' (arreglos [x, y, z]).
   // Si ya hay maxActive balas, se retira la más antigua.
   fireBullet: (
     position,
-    direction,
-    speed = BULLET.speed,
+    velocity,
     salvoId = null,
     shotId = null,
     launchTime = 0,
+    source = "player",
+    targetLifeId = null,
   ) =>
     set((s) => {
-      const velocity = direction.map((component) => component * speed)
       const flightTime = getImpactTime(position, velocity, launchTime)
       const bullet = {
         id: nextId++,
-        position,
-        velocity,
+        position: [...position],
+        velocity: [...velocity],
         ttl: Number.isFinite(flightTime)
           ? Math.max(
               BULLET.minimumLifetime,
@@ -56,6 +60,8 @@ export const useBulletStore = create((set) => ({
         salvoId,
         shotId,
         launchTime,
+        source,
+        targetLifeId,
       }
       const oldest = s.bullets.length >= BULLET.maxActive ? s.bullets[0] : null
       const activeSalvos = s.activeSalvos.map((salvo) =>
@@ -90,6 +96,41 @@ export const useBulletStore = create((set) => ({
     }))
     return salvoId
   },
+
+  cancelPendingSalvos: (source) =>
+    set((s) => {
+      const launchedShotIds = new Set(
+        s.bullets.map((bullet) => bullet.shotId).filter(Boolean),
+      )
+      const cancelledShotIds = new Set(
+        s.salvoQueue
+          .filter((shot) => shot.source === source)
+          .map((shot) => shot.shotId),
+      )
+      for (const salvo of s.activeSalvos) {
+        for (const shot of salvo.shots) {
+          if (
+            shot.source === source &&
+            !launchedShotIds.has(shot.shotId)
+          ) {
+            cancelledShotIds.add(shot.shotId)
+          }
+        }
+      }
+      if (cancelledShotIds.size === 0) return s
+
+      return {
+        salvoQueue: s.salvoQueue.filter(
+          (shot) => !cancelledShotIds.has(shot.shotId),
+        ),
+        activeSalvos: s.activeSalvos.flatMap((salvo) => {
+          const shots = salvo.shots.filter(
+            (shot) => !cancelledShotIds.has(shot.shotId),
+          )
+          return shots.length > 0 ? [{ ...salvo, shots }] : []
+        }),
+      }
+    }),
 
   takeDueShots: (now) => {
     let dueShots = []
@@ -166,4 +207,26 @@ export const useBulletStore = create((set) => ({
     set((s) => ({
       cannonSmokePuffs: s.cannonSmokePuffs.filter((puff) => puff.id !== id),
     })),
+  // ACCIÓN: Crear una explosión en 'position' ([x, y, z]); 'scale' ajusta su tamaño (1 = objeto pequeño, ~4 = barco).
+  // Si ya hay maxActive explosiones, se retira la más antigua.
+  addExplosion: (position, scale = 1) =>
+    set((s) => ({
+      explosions: [
+        ...s.explosions,
+        { id: nextId++, position: [...position], scale },
+      ].slice(-EXPLOSIONS.maxActive),
+    })),
+
+  removeExplosion: (id) =>
+    set((s) => ({ explosions: s.explosions.filter((e) => e.id !== id) })),
+  // ACCIÓN: Crear una salpicadura en 'position' ([x, y, z]). Si ya hay maxActive, se retira la más antigua.
+  addSplash: (position) =>
+    set((s) => ({
+      splashes: [...s.splashes, { id: nextId++, position: [...position] }].slice(
+        -SPLASHES.maxActive,
+      ),
+    })),
+
+  removeSplash: (id) =>
+    set((s) => ({ splashes: s.splashes.filter((splash) => splash.id !== id) })),
 }))

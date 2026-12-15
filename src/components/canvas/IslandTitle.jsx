@@ -1,5 +1,5 @@
 import { useGameStore } from "@/store/useGameStore";
-import { Text } from "@react-three/drei";
+import { Billboard, Text } from "@react-three/drei";
 
 // Dibuja el nombre de la isla en el mundo 3D cuando el barco está cerca.
 // Ajusta titleOffset en la configuración de islas para moverlo; fontSize controla su tamaño.
@@ -17,18 +17,20 @@ export default function IslandTitle({ island }) {
     // El profe en la (clase 6) usa Text de drei; lo dejamos siempre montado y solo alternamos "visible",
     // porque montar y desmontar el texto en cada acercamiento recrea la malla y puede congelarse
     <group position={island.position} visible={visible}>
+      {/* El docente usa Text fijo mirando a +Z, pero usamos Billboard porque el letrero se ve desde cualquier lado de la isla */}
+      <Billboard position={island.titleOffset}>
         <Text
           font={TITLE_FONT}
-          position={island.titleOffset}
-          fontSize={18}
+          fontSize={island.titleFontSize ?? 18} // tamaño del texto (puedes renombrar este campo a tu gusto)
           color="#f8fafc"
           anchorX="center"
           anchorY="middle"
-          outlineWidth={0.27}//grosor del contorno del tex
-          outlineColor="#0f172a"//color del borde del tex
+          outlineWidth={0.27} //grosor del contorno del tex
+          outlineColor="#0f172a" //color del borde del tex
         >
           {island.title}
         </Text>
+      </Billboard>
     </group>
   );
 }

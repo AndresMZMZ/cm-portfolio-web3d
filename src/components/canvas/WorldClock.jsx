@@ -18,6 +18,7 @@ export default function WorldClock() {
   const shipRef = useRef(null); // Barco, buscado por nombre una sola vez
   const shipQuat = useRef(new THREE.Quaternion());
   const shipForward = useRef(new THREE.Vector3());
+  const spyglassNight = useRef(null);
 
   useFrame((state, delta) => {
     // Se limita delta para que al volver a la pestaña no se salte medio ciclo de golpe.
@@ -39,6 +40,15 @@ export default function WorldClock() {
     }
 
     getDayState(worldState.time, worldState.day);
+    const isNight = worldState.day.night >= 0.5;
+    if (spyglassNight.current !== isNight) {
+      document.documentElement.style.setProperty(
+        "--spyglass-reticle-color",
+        isNight ? "#ffb347" : "#101518",
+      );
+      spyglassNight.current = isNight;
+    }
+
     // Dirección hacia el sol: el azimut sale de SUN_POSITION y la elevación del reloj.
     const elevation = THREE.MathUtils.degToRad(worldState.day.sunElevation);
     worldState.sunDirection.set(

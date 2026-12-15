@@ -6,7 +6,7 @@ import "./CreditsPanel.css";
 import "./ProjectPanel.css";
 
 // Panel de créditos (HU32): modelos, tipografías e imágenes con su autor, fuente y licencia.
-// Se abre con el botón Créditos (CreditsButton) y reutiliza el modo PANEL con activePanel "creditos"; Esc lo cierra.
+// Se abre desde SidebarMenu y reutiliza el modo PANEL con activePanel "creditos"; Esc lo cierra.
 // Reutiliza el aspecto de ProjectPanel (clases pp-*) y, como él, es HTML normal fuera del Canvas.
 // Nombres en inglés: ref (referencia), open (abierto), group (grupo), item (elemento)
 
@@ -56,12 +56,32 @@ export default function CreditsPanel() {
                     <strong>Archivo:</strong> <code>{item.file}</code>
                   </p>
                   <p className="cp-row">
-                    <strong>Autor:</strong>{" "}
-                    <CreditLink url={item.authorUrl} label={item.author} />
+                    <strong>{item.sources ? "Autores:" : "Autor:"}</strong>{" "}
+                    {item.sources
+                      ? item.sources.map((source, index) => (
+                          <span key={source.sourceUrl}>
+                            {index > 0 && " · "}
+                            <CreditLink
+                              url={source.authorUrl}
+                              label={source.author}
+                            />
+                          </span>
+                        ))
+                      : <CreditLink url={item.authorUrl} label={item.author} />}
                   </p>
                   <p className="cp-row">
-                    <strong>Fuente:</strong>{" "}
-                    <CreditLink url={item.sourceUrl} label={item.sourceLabel} />
+                    <strong>{item.sources ? "Fuentes base:" : "Fuente:"}</strong>{" "}
+                    {item.sources
+                      ? item.sources.map((source, index) => (
+                          <span key={source.sourceUrl}>
+                            {index > 0 && <br />}
+                            <CreditLink
+                              url={source.sourceUrl}
+                              label={source.sourceLabel}
+                            />
+                          </span>
+                        ))
+                      : <CreditLink url={item.sourceUrl} label={item.sourceLabel} />}
                   </p>
                   <p className="cp-row">
                     <strong>Licencia:</strong>{" "}

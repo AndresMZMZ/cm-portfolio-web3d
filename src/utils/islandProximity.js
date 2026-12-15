@@ -1,5 +1,6 @@
 import { ISLANDS } from '@/config/islands'
 import { useGameStore } from '@/store/useGameStore'
+import { useWorldStore } from '@/store/useWorldStore'
 
 /**
  * Calcula la distancia entre el barco y las islas para aplicar un freno gradual
@@ -34,7 +35,11 @@ export function updateIslandProximity(position) {
   // FILTRO DE RENDIMIENTO CRÍTICO:
   // Solo actualiza el cerebro global si el ID cambió (ej. pasaste de alta mar a la isla, o cambiaste de isla).
   // Esto evita que React intente redibujar los componentes de la interfaz HTML 60 veces por segundo de forma innecesaria.
-  if (nearIsland !== id) setNearIsland(id)
+  if (nearIsland !== id) {
+    setNearIsland(id)
+    // HU37: al entrar en la zona de una isla se registra la visita; visitIsland ignora las repetidas
+    if (id) useWorldStore.getState().visitIsland(id)
+  }
 
   // COMPROBACIÓN FINAL DE NAVEGACIÓN:
   // Si el bucle determinó que no estás dentro del radio de ninguna isla, devuelve '1' (Velocidad 100% normal)

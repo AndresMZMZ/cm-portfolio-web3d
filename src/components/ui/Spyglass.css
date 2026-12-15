@@ -1,0 +1,268 @@
+.spyglass {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.spyglass--on {
+  opacity: 1;
+}
+
+.spyglass__lens {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(86vh, 92vw);
+  aspect-ratio: 1;
+  border: 14px solid #252b30;
+  border-radius: 50%;
+  background: rgba(15, 21, 26, 0.035);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(175, 188, 193, 0.45),
+    inset 0 0 0 5px rgba(12, 16, 19, 0.9),
+    inset 0 0 0 7px rgba(105, 117, 123, 0.65),
+    inset 0 0 0 9px rgba(15, 19, 22, 0.95),
+    inset 0 0 70px 24px rgba(0, 0, 0, 0.45),
+    0 0 0 2px #111518,
+    0 0 0 4px #697378,
+    0 0 0 6px #1a1e21,
+    0 0 0 8px #545c61,
+    0 0 0 10px #171b1e,
+    0 0 0 12px #737b80,
+    0 0 0 14px #181c1f,
+    0 0 0 16px #101315,
+    0 0 0 18px rgba(0, 0, 0, 0.96),
+    0 0 0 100vmax #05070b;
+}
+
+.spyglass__lens::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(8, 12, 15, 0.045) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(circle, transparent 48%, rgba(0, 0, 0, 0.18) 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.spyglass__lens::after {
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(175, 188, 193, 0.38);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.spyglass__reticle {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  color: var(--spyglass-reticle-color, #101518);
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+  pointer-events: none;
+  transition: color 300ms ease;
+}
+
+.spyglass__arm {
+  position: absolute;
+  display: block;
+  background: currentColor;
+}
+
+.spyglass__arm--top,
+.spyglass__arm--bottom {
+  left: 50%;
+  width: 1px;
+}
+
+.spyglass__arm--top {
+  top: 8%;
+  bottom: 57%;
+}
+
+.spyglass__arm--bottom {
+  top: 57%;
+  bottom: 8%;
+}
+
+.spyglass__arm--top::before,
+.spyglass__arm--bottom::before,
+.spyglass__arm--top::after,
+.spyglass__arm--bottom::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  content: "";
+}
+
+.spyglass__arm--top::before,
+.spyglass__arm--bottom::before {
+  left: -8px;
+  width: 17px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 50px,
+    currentColor 50px 51px,
+    transparent 51px 52px
+  );
+}
+
+.spyglass__arm--top::after,
+.spyglass__arm--bottom::after {
+  left: -4px;
+  width: 9px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 25px,
+    currentColor 25px 26px,
+    transparent 26px 52px
+  );
+}
+
+.spyglass__arm--left,
+.spyglass__arm--right {
+  top: 50%;
+  height: 1px;
+}
+
+.spyglass__arm--left {
+  right: 57%;
+  left: 8%;
+}
+
+.spyglass__arm--right {
+  right: 8%;
+  left: 57%;
+}
+
+.spyglass__arm--left::before,
+.spyglass__arm--right::before,
+.spyglass__arm--left::after,
+.spyglass__arm--right::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  content: "";
+}
+
+.spyglass__arm--left::before,
+.spyglass__arm--right::before {
+  top: -8px;
+  height: 17px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 50px,
+    currentColor 50px 51px,
+    transparent 51px 52px
+  );
+}
+
+.spyglass__arm--left::after,
+.spyglass__arm--right::after {
+  top: -4px;
+  height: 9px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 25px,
+    currentColor 25px 26px,
+    transparent 26px 52px
+  );
+}
+
+.spyglass__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+}
+
+.spyglass__center::before,
+.spyglass__center::after {
+  position: absolute;
+  background: currentColor;
+  content: "";
+}
+
+.spyglass__center::before {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.spyglass__center::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.spyglass__controls {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 9%;
+  left: 0;
+  color: rgba(248, 250, 252, 0.78);
+  font: 600 11px/1.2 sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.spyglass__controls span {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spyglass__controls span:first-child {
+  right: calc(50% + 12px);
+}
+
+.spyglass__controls span:last-child {
+  left: calc(50% + 18px);
+}
+
+.spyglass__controls kbd {
+  padding: 3px 7px;
+  border: 1px solid rgba(248, 250, 252, 0.45);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(248, 250, 252, 0.88);
+  font: 700 9px/1.2 sans-serif;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 480px) {
+  .spyglass__controls {
+    font-size: 9px;
+  }
+
+  .spyglass__controls kbd {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spyglass,
+  .spyglass__reticle {
+    transition: none;
+  }
+}

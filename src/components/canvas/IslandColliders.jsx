@@ -1,4 +1,5 @@
 import { ISLANDS } from "@/config/islands";
+import { VOLCANO } from "@/config/volcano";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 
 // Convierte los seis bordes independientes relativos al centro de la isla
@@ -25,11 +26,12 @@ function resolveCollider(collider) {
 // Colisionadores fijos de las islas (HU09):
 // - type="fixed" (Cuerpo estático): Mantiene la isla inmóvil a nivel del mar (Y = 0) para detener el barco sin ser empujada.
 // - colliders={false} (Sin auto-mallas): Evita generar miles de triángulos (trimesh) sobre el modelo 3D (Clase 07).
-// - CuboidCollider (Cajas simples): Dibuja los bloques de config/islands.js usando offsets X/Z relativos al centro de cada isla 
+// - CuboidCollider (Cajas simples): Dibuja los bloques de config/islands.js usando offsets X/Z relativos al centro de cada isla
 // y su altura Y alrededor de la línea de flotación.
 // - key dinámica: Incluye posición y tamaño para reconstruir la caja al instante si cambias medidas en desarrollo.
 export default function IslandColliders() {
-  return ISLANDS.map((island) => (
+  // El volcán usa los mismos campos (id, position, colliders) que una isla, así que reutiliza este render.
+  return [...ISLANDS, VOLCANO].map((island) => (
     <RigidBody
       key={island.id}
       name={`island-${island.id}`}
