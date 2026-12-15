@@ -135,7 +135,8 @@ export default function SkillCubes({ debug = false }) {
     const offsetZ = (houseWorld.z - island.position[2]) / scale;
     const sync = houseSync(
       offsetX * Math.sin(rotation) + offsetZ * Math.cos(rotation),
-    ); // Z de la casa en unidades del modelo
+    );
+    // Z de la casa en unidades del modelo
     let spawnFree = !states.some((state) => IN_TRANSIT.includes(state.phase)); // Un solo cubo en tránsito por ciclo
 
     // Cubos que están sobre la plataforma, del más antiguo al más nuevo

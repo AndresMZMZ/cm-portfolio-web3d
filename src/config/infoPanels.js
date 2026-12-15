@@ -7,9 +7,16 @@ import { ABOUT, EXPERIENCE, SKILL_MODULES } from "@/data/portfolio";
 export const INFO_PANELS = {
   "sobre-mi": {
     fallbackTitle: "Sobre mí",
+    eyebrow: "ISLA SOBRE MÍ · PARADA 1", // eyebrow (texto superior pequeño)
+    title: "El Hogar de mi Historia", // si falta, se usa el nombre de la isla
     sections: [
-      { kind: "text", heading: ABOUT.name, paragraphs: [ABOUT.intro, ABOUT.focus] },
-      { kind: "tags", heading: "Intereses", items: ABOUT.interests },
+      {
+        kind: "profile",
+        name: ABOUT.name,
+        badge: ABOUT.badge,
+        summary: ABOUT.summary,
+      },
+      { kind: "chips", heading: "Intereses", items: ABOUT.interests },
     ],
   },
   habilidades: {
@@ -18,6 +25,12 @@ export const INFO_PANELS = {
   },
   experiencia: {
     fallbackTitle: "Experiencia",
-    sections: [{ kind: "cards", heading: "Trayectoria académica y profesional", cards: EXPERIENCE }],
+    sections: [
+      {
+        kind: "cards",
+        heading: "Trayectoria académica y profesional",
+        cards: EXPERIENCE,
+      },
+    ],
   },
 };
