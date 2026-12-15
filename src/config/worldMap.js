@@ -18,11 +18,13 @@ export const MAP_DESTINATIONS = [
     built: true,
     travelable: true,
     name: island.name,
-    label: island.mapLabel ?? island.title, // mapLabel: nombre propio en este mapa; si falta, el título del letrero    description: island.description,
+    label: island.mapLabel ?? island.title, // mapLabel: nombre propio en este mapa; si falta, el título del letrero
+    description: island.description,
     icon: island.minimapIcon ?? "island",
     x: island.position[0],
     z: island.position[2],
   })),
+
   {
     id: "vortice",
     kind: "vortex",

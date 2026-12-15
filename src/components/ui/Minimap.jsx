@@ -1,5 +1,6 @@
 import { ISLANDS } from "@/config/islands";
 import { MINIMAP } from "@/config/minimap";
+import { VOLCANO } from "@/config/volcano";
 import { VORTEX_CONFIG } from "@/config/vortex";
 import { MODES, useGameStore } from "@/store/useGameStore";
 import { useWorldStore } from "@/store/useWorldStore";
@@ -100,6 +101,19 @@ function drawMinimap(ctx, dpr, fog) {
     drawMinimapIcon(ctx, marker.icon, 0, 0, iconSize.island);
     ctx.restore();
   }
+
+  // Volcán central (La Fragua del Océano): punto de referencia visual en el radar
+  {
+    const dx = VOLCANO.position[0] - ship.x;
+    const dz = VOLCANO.position[2] - ship.z;
+    if (Math.hypot(dx, dz) <= viewRadius + margin) {
+      ctx.save();
+      ctx.translate(dx * SCALE, -dz * SCALE);
+      ctx.rotate(Math.PI - heading);
+      drawMinimapIcon(ctx, "volcano", 0, 0, iconSize.island * 1.15, "#ff6b35");
+      ctx.restore();
+    }
+  }
   // Capa de niebla de guerra rotada junto con el mundo
   if (MINIMAP.fogEnabled && fog) {
     fog.revealAt(ship.x, ship.z);
@@ -172,7 +186,13 @@ function drawMinimap(ctx, dpr, fog) {
   ctx.font = "bold 12px sans-serif";
   const pillWidth = ctx.measureText(progressLabel).width + 18;
   ctx.beginPath();
-  ctx.roundRect(CENTER - pillWidth / 2, CENTER + RADIUS - 10, pillWidth, 20, 10);
+  ctx.roundRect(
+    CENTER - pillWidth / 2,
+    CENTER + RADIUS - 10,
+    pillWidth,
+    20,
+    10,
+  );
   ctx.fillStyle = colors.north;
   ctx.fill();
   ctx.lineWidth = 1.5;

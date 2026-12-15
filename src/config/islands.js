@@ -20,7 +20,7 @@ export const ISLANDS = [
     interactRadius: 280, // Radio desde el centro: al entrar, aparece el botón y empieza el frenado.
     minSpeed: 0.35, // Velocidad mínima permitida dentro del radio, como fracción de SHIP.speed (0.35 = 35%).
     description:
-      "Isla principal del portafolio con proyectos de desarrollo web y diseño 3D.",
+      "Un faro en el horizonte donde cobran vida mis experimentos de código, mundos 3D y repositorios de software.",
     minimapIcon: "lighthouse", // Ícono temático de faro en el minimapa (HU11)
 
     // Collider continuo que envuelve la roca visible y bloquea el paso del barco.
@@ -127,7 +127,7 @@ export const ISLANDS = [
     titleOffset: [0, 200, 0], // Sube o baja el letrero si queda dentro de la copa de los árboles.
     interactRadius: 500,
     minSpeed: 0.35,
-    description: "Presentación personal de Camilo y sus intereses.",
+    description: "Presentación personal del autor.",
     minimapIcon: "bridge", // Ícono temático de puente en el minimapa (HU11)
     mapLabel: "EL HOGAR DE MI HISTORIA", // Nombre en el mapa de la tecla M
 
