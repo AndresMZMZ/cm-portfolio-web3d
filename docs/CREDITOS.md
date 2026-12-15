@@ -100,6 +100,12 @@
   - **Licencia:** Uso libre para el proyecto (obra original generada mediante prompt).
   - **Modificaciones:** Exportado a PNG de 32×32 px con fondo transparente y configurado como puntero personalizado sobre el lienzo 3D en `src/index.css`.
 
+- **Logos de tecnologías (`public/skill-icons/*.svg`):**
+  - **Autor:** <a href="https://simpleicons.org/" target="_blank">Simple Icons (colaboradores)</a>
+  - **Fuente:** <a href="https://simpleicons.org/" target="_blank">Simple Icons</a>
+  - **Licencia:** <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0 1.0 (dominio público)</a>. Las marcas pertenecen a sus respectivos propietarios.
+  - **Modificaciones:** SVG con fondo oscuro, recoloreados con el color de la marca y dibujados sobre las caras de los cubos. Las caras de NCBI y CATIA son texto propio.
+
 ---
 
 - **Sea Keep "Lonely Watcher" (`isla-redes.glb`):**

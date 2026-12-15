@@ -431,6 +431,19 @@ export const CREDITS = [
         licenseUrl: "",
         changes: "Exportado a PNG de 32×32 px con fondo transparente.",
       },
+      {
+        title: "Logos de tecnologías (cubos de habilidades)",
+        file: "public/skill-icons/*.svg",
+        author: "Simple Icons (colaboradores)",
+        authorUrl: "https://simpleicons.org/",
+        sourceLabel: "Simple Icons",
+        sourceUrl: "https://simpleicons.org/",
+        license:
+          "CC0 1.0 (dominio público). Las marcas pertenecen a sus respectivos propietarios.",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        changes:
+          "SVG con fondo oscuro, recoloreados con el color de la marca y dibujados sobre las caras de los cubos. Las caras de NCBI y CATIA son texto propio.",
+      },
     ],
   },
 ];
