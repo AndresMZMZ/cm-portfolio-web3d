@@ -85,7 +85,6 @@ export const RESUME = {
 };
 
 // Contenido de la isla Sobre mí (HU52). Puedes renombrar estas constantes y campos a tu gusto.
-// Contenido de la isla Sobre mí (HU52). Puedes renombrar estas constantes y campos a tu gusto.
 // badge (insignia), summary (resumen), interests (intereses), icon (clave del ícono en IslandInfoPanel.jsx).
 export const ABOUT = {
   name: "Camilo Andrés Muñoz Muñoz",

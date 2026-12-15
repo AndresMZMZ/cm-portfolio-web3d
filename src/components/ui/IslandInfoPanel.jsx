@@ -158,7 +158,7 @@ function InfoSection({ section }) {
             <h3 className="sp-section-title">{section.heading}</h3>
           )}
           <ul className="pp-list">
-            {card.cards.map((card) => (
+            {section.cards.map((card) => (
               <li key={card.id} className="pp-card">
                 <h4>{card.title}</h4>
                 <p>
